@@ -1,4 +1,4 @@
-const SW_VERSION = "v193";
+const SW_VERSION = "v194";
 const CACHE_NAME = `portzot-derech-cache-${SW_VERSION}`;
 
 // ── נכסים שנשמרים ב-Cache בהתקנה ─────────────────────────────────────────
@@ -37,6 +37,7 @@ const CORE_ASSETS = [
   "./buildingmessage.html",
   "./transition.html",
   "./spich.html",
+  "./central-bridge/index.html",
 
   // ── אייקונים ──────────────────────────────────────────────────────────────
   "./icon/favicon.png",
