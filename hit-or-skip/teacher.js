@@ -92,7 +92,7 @@ async function act(action, extra = {}) {
  if (busy) return; busy = true;
  app.querySelectorAll('[data-act]').forEach(b => { b.disabled = true; });
  try { apply(await api(action, { room_id: roomId, step: state.step, ...extra })); }
- catch (e) { toast(e.message); refresh().catch(() => {}); }
+ catch (e) { if (action === 'teacher.close') autoClosedStep = -1; toast(e.message); refresh().catch(() => {}); }
  finally { busy = false; app.querySelectorAll('[data-act]').forEach(b => { b.disabled = false; }); }
 }
 const actBtn = (label, action, cls = 'btn', extra) => el('button', { class: cls, type: 'button', 'data-act': action, onclick: () => act(action, extra) }, label);
