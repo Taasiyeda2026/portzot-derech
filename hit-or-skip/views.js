@@ -58,13 +58,14 @@ export function leaderboardList(entries, myNickname = null) {
 // Shapes, height and colour carry the order; no place numbers are shown.
 export function podium(entries) {
  const icons = ['👑', '✨', '🌟'];
- const box = el('div', { class: 'podium', role: 'list', 'aria-label': 'המובילות' });
+ const box = el('div', { class: `podium podium-${Math.min(entries.length,3)}`, role: 'list', 'aria-label': 'המובילות' });
  entries.slice(0, 3).forEach((e, i) => box.append(el('div', { class: `step p${i + 1}`, role: 'listitem', 'aria-label': `${e.nickname}, ${fmt(e.score)} נקודות` },
   el('span', { class: 'medal', 'aria-hidden': 'true' }, icons[i]), el('span', { class: 'who' }, e.nickname), el('span', { class: 'pts' }, fmt(e.score)))));
  return box;
 }
 
 export function distribution(dist = [0, 0, 0, 0], options, correct) {
+ dist = Array.isArray(dist) ? dist.map(n => Number(n) || 0) : [0,0,0,0];
  const total = Math.max(1, dist.reduce((a, b) => a + b, 0));
  const box = el('div', { class: 'dist', 'aria-label': 'התפלגות התשובות' });
  const colors = ['var(--opt-a)', 'var(--opt-b)', 'var(--opt-c)', 'var(--opt-d)'];
@@ -72,7 +73,7 @@ export function distribution(dist = [0, 0, 0, 0], options, correct) {
   const bar = el('div', { class: 'bar' }); bar.style.background = colors[i]; bar.style.width = '0%';
   requestAnimationFrame(() => { bar.style.width = `${Math.round(100 * n / total)}%`; });
   box.append(el('div', { class: 'row', 'aria-label': `${OPTION_MARKS[i].name} ${options[i]}: ${n}${i === correct ? ' (נכונה)' : ''}` },
-   el('span', { 'aria-hidden': 'true' }, OPTION_MARKS[i].shape + (i === correct ? '✓' : '')), bar, el('b', {}, String(n))));
+   el('span', { 'aria-hidden': 'true' }, OPTION_MARKS[i].shape + (i === correct ? '✓' : '')), el('div', { class: 'bar-track' }, bar), el('b', { dir: 'ltr' }, `${n} · ${Math.round(100*n/total)}%`)));
  });
  return box;
 }
@@ -94,6 +95,7 @@ export function confetti() {
 // Projector stage (also used by the teacher's single-computer projector mode).
 // Takes only the public projection: no tokens, no player list, no settings.
 let stageTimer = null, stageKey = '';
+const participantCount = n => Number(n) === 1 ? 'משתתפת אחת בחדר' : `${n ?? 0} משתתפות בחדר`;
 export function renderStage(root, state, { names = [] } = {}) {
  // Same phase/question: update live counters in place (no flicker, no
  // restarted animations or timer). Anything else re-renders the stage.
@@ -101,23 +103,24 @@ export function renderStage(root, state, { names = [] } = {}) {
  if (key === stageKey && root.firstChild) {
   root.querySelectorAll('[data-live=answered]').forEach(n => { n.textContent = String(state.answered ?? 0); });
   root.querySelectorAll('[data-live=players]').forEach(n => { n.textContent = String(state.players); });
+  root.querySelectorAll('[data-live=count]').forEach(n => { n.textContent = participantCount(state.players); });
   const list = root.querySelector('[data-live=names]');
-  if (list && list.childElementCount !== names.length) clear(list).append(...names.map(n => el('li', {}, n)));
+  if (list && JSON.stringify([...list.children].map(n=>n.textContent)) !== JSON.stringify(names)) clear(list).append(...names.map(n => el('li', {}, n)));
   return;
  }
  stageKey = key;
  stageTimer?.stop(); stageTimer = null;
  const top = el('div', { class: 'stage-top' }, logo(),
-  state.phase !== 'finished' && state.code ? el('div', { class: 'join-hint' }, 'הצטרפות: portzot-derech.org/hit-or-skip · קוד ', el('b', {}, state.code)) : el('span'),
+  state.phase !== 'finished' && state.phase !== 'lobby' && state.code ? el('div', { class: 'join-hint' }, 'הצטרפות: portzot-derech.org/hit-or-skip · קוד ', el('b', {}, state.code)) : el('span'),
   state.test_mode ? el('span', { class: 'test-pill' }, 'חדר בדיקה') : null);
  const body = el('div', { class: 'stage-body' });
  const q = state.question;
  if (state.phase === 'lobby') {
   const code = el('div', { class: 'qr' });
-  body.append(el('div', { class: 'lobby' }, code, el('div', { style: 'display:grid;gap:1.4vw' },
+  body.append(el('div', { class: 'lobby' }, code, el('div', { class: 'lobby-info' },
    el('div', { class: 'tagline' }, 'גאוני או מיותר? אתן מחליטות.'),
-   el('div', {}, 'סרקו או היכנסו עם הקוד'), el('div', { class: 'big-code' }, state.code),
-   el('div', { class: 'count' }, el('span', { 'data-live': 'players' }, String(state.players)), ' משתתפות בחדר'),
+   el('div', {}, 'סרקו את הקוד או היכנסו לאתר והקלידו את קוד החדר'), el('div', { class: 'big-code' }, state.code), el('div', { class: 'join-address', dir:'ltr' }, 'portzot-derech.org/hit-or-skip'),
+   el('div', { class: 'count', 'data-live':'count' }, participantCount(state.players)),
    el('ul', { class: 'names', 'aria-label': 'משתתפות שהצטרפו', 'data-live': 'names' }, names.map(n => el('li', {}, n))))));
   qr(code, joinUrl(state.code));
  } else if ((state.phase === 'question' || state.phase === 'reveal') && q) {
@@ -134,10 +137,12 @@ export function renderStage(root, state, { names = [] } = {}) {
  } else if (state.phase === 'leaderboard') {
   body.append(el('h1', {}, 'טבלת המובילות'), leaderboardList(state.leaderboard || []));
  } else if (state.phase === 'finished') {
-  body.append(el('h1', {}, 'והמנצחות הן…'), podium(state.podium || []), (state.leaderboard || []).length > 3 ? leaderboardList(state.leaderboard.slice(3)) : null);
+  const winners = (state.podium || []).filter(e => e && e.nickname != null);
+  body.append(el('h1', {}, winners.length === 1 ? 'והמנצחת היא…' : winners.length ? 'והמנצחות הן…' : 'המשחק הסתיים'), podium(winners));
+  if ((state.leaderboard || []).length > 3) body.append(leaderboardList(state.leaderboard.slice(3)));
   setTimeout(confetti, 900);
  } else {
   body.append(el('div', { class: 'intro' }, logo(), el('p', { class: 'tagline' }, 'גאוני או מיותר? אתן מחליטות.')));
  }
- clear(root).append(el('div', { class: 'stage' }, top, body));
+ clear(root).append(el('div', { class: `stage stage-${state.phase}` }, top, body));
 }
