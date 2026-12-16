@@ -1,4 +1,4 @@
-const SW_VERSION = "v194";
+const SW_VERSION = "v195";
 const CACHE_NAME = `portzot-derech-cache-${SW_VERSION}`;
 
 // ── נכסים שנשמרים ב-Cache בהתקנה ─────────────────────────────────────────
@@ -388,9 +388,10 @@ self.addEventListener("fetch", function (event) {
   var url;
   try { url = new URL(event.request.url); } catch (e) { return; }
 
-  // Inspiration has authenticated room state and private media. Never cache it,
+  // Inspiration, Pairing and HIT or SKIP? have live room state and answers.
+  // Never cache them,
   // or substitute an unrelated course page when a participant is offline.
-  if (url.pathname.includes("/inspiration/") || url.pathname.includes("/pairing/")) return;
+  if (url.pathname.includes("/inspiration/") || url.pathname.includes("/pairing/") || url.pathname.includes("/hit-or-skip/")) return;
 
   // /api/* — תמיד ישירות לשרת
   if (url.pathname.startsWith("/api/")) return;
