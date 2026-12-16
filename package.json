@@ -12,7 +12,9 @@
     "test:pairing": "node --test pairing/tests/*.test.mjs",
     "test:pairing:browser": "node pairing/tests/browser.mjs",
     "test:pairing:questionnaire": "node pairing/tests/questionnaire-browser.mjs",
-    "test:pairing:management": "node pairing/tests/management-browser.mjs"
+    "test:pairing:management": "node pairing/tests/management-browser.mjs",
+    "test:hit-or-skip": "node --test hit-or-skip/tests/*.test.mjs",
+    "test:hit-or-skip:browser": "node hit-or-skip/tests/browser.mjs"
   },
   "dependencies": {
     "puppeteer": "^25.12.0"

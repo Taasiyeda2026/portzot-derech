@@ -1,0 +1,41 @@
+name: HIT or SKIP checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'hit-or-skip/**'
+      - 'supabase/functions/hit-or-skip/**'
+      - 'supabase/migrations/*hit_or_skip*'
+      - 'steps/product-reels.html'
+      - 'service-worker.js'
+      - 'inspiration/common.js'
+      - '.github/workflows/hit-or-skip.yml'
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      # Real migration in PostgreSQL (PGlite) + real Edge handler.
+      - run: node --test hit-or-skip/tests/*.test.mjs
+      - run: node hit-or-skip/tests/browser.mjs
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+          SCREENSHOTS: ${{ runner.temp }}/hit-or-skip-screens
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hit-or-skip-screenshots
+          path: ${{ runner.temp }}/hit-or-skip-screens
+      # Regression guard for the modules this one reuses.
+      - run: node --test pairing/tests/*.test.mjs
