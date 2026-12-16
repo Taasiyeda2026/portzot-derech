@@ -82,7 +82,7 @@ async function home() {
   const { rooms } = await api('teacher.rooms');
   clear(list).append(...(rooms.length ? rooms.map(r => el('li', {},
    el('span', { class: 'room-meta' }, el('b', { class: 'code', dir: 'ltr' }, r.code), el('span', { class: 'phase-pill' }, PHASE_TEXT[r.phase]),
-    el('span', { class: 'muted' }, `${r.players} משתתפות · ${new Date(r.created_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}`),
+    el('span', { class: 'muted' }, `${r.players === 1 ? 'משתתפת אחת' : `${r.players} משתתפות`} · ${new Date(r.created_at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}`),
     r.test_mode ? el('span', { class: 'test-pill' }, 'חדר בדיקה') : null, !r.mine ? el('span', { class: 'muted' }, '(של עובדת אחרת)') : null),
    el('a', { class: 'btn small teal', href: `?room=${r.room_id}` }, r.phase === 'finished' ? 'צפייה בתוצאות' : 'חזרה לחדר'))) : [el('li', { class: 'muted' }, 'עדיין לא נפתחו חדרים היום.')]));
  } catch (e) { clear(list).append(el('li', { class: 'error' }, e.message)); }
@@ -155,7 +155,7 @@ function playersPanel(s) {
    showScore ? el('td', { class: 'num' }, fmt(p.score)) : null,
    el('td', {}, el('details', { class: 'manage', 'data-player': p.id }, el('summary', {}, 'ניהול'), manage(p))));
  });
- const summary = [`${s.players} משתתפות`, `${connected} מחוברות`];
+ const summary = [s.players === 1 ? 'משתתפת אחת' : `${s.players} משתתפות`, connected === 1 ? 'מחוברת אחת' : `${connected} מחוברות`];
  if (!lobby && (inRound || s.phase === 'reveal')) summary.push(`ענו ${s.answered}`);
  return el('section', { class: 'panel', id: 'players-panel' },
   el('div', { class: 'panel-head' }, el('h2', {}, 'משתתפות'), el('span', { class: 'muted' }, summary.join(' · '))),
@@ -213,7 +213,7 @@ function render() {
   const revealed = s.phase === 'reveal';
   const meta = el('div', { class: 'q-meta' }, el('span', {}, 'ענו ', el('b', { 'data-live': 'answered' }, String(s.answered)), ' מתוך ', el('span', { 'data-live': 'players' }, String(s.players))));
   if (!revealed) { roundTimer = timer(q, { onEnd: maybeAutoClose }); meta.append(roundTimer.node); }
-  main.append(el('div', { class: 'grid-2' }, productFigure(q.product_key), el('div', { style: 'display:grid;gap:14px;align-content:start' }, meta,
+  main.append(el('div', { class: 'grid-2 teacher-question' }, productFigure(q.product_key), el('div', { style: 'display:grid;gap:8px;align-content:start' }, meta,
    el('h2', { class: 'prompt' }, q.prompt), optionsGrid(q.options, { correct: revealed ? q.correct : null, locked: true }),
    revealed ? el('p', { class: 'explain' }, el('strong', {}, 'הסבר: '), q.explanation) : el('p', { class: 'muted' }, 'התשובה הנכונה תיחשף אחרי סגירת הסיבוב.'),
    revealed ? distribution(q.distribution, q.options, q.correct) : null,
