@@ -37,11 +37,16 @@ export function optionsGrid(options, { onPick, chosen = null, correct = null, lo
  return grid;
 }
 
+// Names and scores only — no place numbers. Order is the server ranking
+// (score → correct answers → speed). Leaders are highlighted visually.
 export function leaderboardList(entries, myNickname = null) {
- const list = el('ol', { class: 'board', 'aria-label': 'טבלת מובילות' });
+ const list = el('ol', { class: 'board', 'aria-label': 'טבלת מובילות: שמות וניקוד' });
  entries.forEach((e, i) => {
-  const item = el('li', { class: e.nickname === myNickname ? 'me' : '' },
-   el('span', { class: 'rank' }, `#${e.rank}`), el('span', { class: 'name' }, e.nickname), el('span', { class: 'pts' }, fmt(e.score)));
+  const lead = e.rank === 1 ? ' lead' : e.rank <= 3 ? ' top' : '';
+  const item = el('li', { class: (e.nickname === myNickname ? 'me' : '') + lead },
+   el('span', { class: 'badge', 'aria-hidden': 'true' }, e.rank === 1 ? '👑' : e.rank <= 3 ? '✦' : ''),
+   el('span', { class: 'name' }, e.nickname, e.nickname === myNickname ? el('span', { class: 'you' }, ' (את)') : null),
+   el('span', { class: 'pts' }, fmt(e.score)));
   item.style.animationDelay = `${i * 60}ms`;
   list.append(item);
  });
@@ -49,11 +54,13 @@ export function leaderboardList(entries, myNickname = null) {
  return list;
 }
 
+// Final podium: the three leaders by name and score, centre is highest.
+// Shapes, height and colour carry the order; no place numbers are shown.
 export function podium(entries) {
- const medals = ['🥇', '🥈', '🥉'];
- const box = el('div', { class: 'podium', role: 'list', 'aria-label': 'שלוש המובילות' });
- entries.slice(0, 3).forEach((e, i) => box.append(el('div', { class: `step p${i + 1}`, role: 'listitem', 'aria-label': `מקום ${e.rank}: ${e.nickname}, ${fmt(e.score)} נקודות` },
-  el('span', { class: 'medal', 'aria-hidden': 'true' }, medals[i]), el('span', { class: 'who' }, e.nickname), el('span', {}, fmt(e.score)))));
+ const icons = ['👑', '✨', '🌟'];
+ const box = el('div', { class: 'podium', role: 'list', 'aria-label': 'המובילות' });
+ entries.slice(0, 3).forEach((e, i) => box.append(el('div', { class: `step p${i + 1}`, role: 'listitem', 'aria-label': `${e.nickname}, ${fmt(e.score)} נקודות` },
+  el('span', { class: 'medal', 'aria-hidden': 'true' }, icons[i]), el('span', { class: 'who' }, e.nickname), el('span', { class: 'pts' }, fmt(e.score)))));
  return box;
 }
 
@@ -102,7 +109,7 @@ export function renderStage(root, state, { names = [] } = {}) {
  stageTimer?.stop(); stageTimer = null;
  const top = el('div', { class: 'stage-top' }, logo(),
   state.phase !== 'finished' && state.code ? el('div', { class: 'join-hint' }, 'הצטרפות: portzot-derech.org/hit-or-skip · קוד ', el('b', {}, state.code)) : el('span'),
-  state.test_mode ? el('span', { class: 'test-pill' }, 'TEST ONLY · חדר בדיקה') : null);
+  state.test_mode ? el('span', { class: 'test-pill' }, 'חדר בדיקה') : null);
  const body = el('div', { class: 'stage-body' });
  const q = state.question;
  if (state.phase === 'lobby') {
@@ -128,6 +135,7 @@ export function renderStage(root, state, { names = [] } = {}) {
   body.append(el('h1', {}, 'טבלת המובילות'), leaderboardList(state.leaderboard || []));
  } else if (state.phase === 'finished') {
   body.append(el('h1', {}, 'והמנצחות הן…'), podium(state.podium || []), (state.leaderboard || []).length > 3 ? leaderboardList(state.leaderboard.slice(3)) : null);
+  setTimeout(confetti, 900);
  } else {
   body.append(el('div', { class: 'intro' }, logo(), el('p', { class: 'tagline' }, 'גאוני או מיותר? אתן מחליטות.')));
  }

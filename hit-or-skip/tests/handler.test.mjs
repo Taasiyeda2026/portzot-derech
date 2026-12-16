@@ -22,13 +22,16 @@ test('gateway: origin, auth, validation, headers and error mapping', async () =>
   assert.equal((await h.call('nope', {}, { staff: 'a' })).status, 400);
   assert.equal((await h.call('teacher.me', {}, { staff: 'a', raw: '{bad json' })).status, 400);
   assert.equal((await h.call('teacher.me', {}, { staff: 'a', raw: JSON.stringify({ action: 'teacher.me', payload: { x: 'y'.repeat(20000) } }) })).status, 400);
-  const created = await h.call('teacher.create', { test_mode: true, settings: { time_limit: 30 } }, { staff: 'a' });
+  const created = await h.call('teacher.create', { settings: { time_limit: 30 } }, { staff: 'a' });
   assert.equal(created.status, 200);
   assert.equal(created.headers.get('cache-control'), 'no-store, private');
   const room = created.body;
   assert.equal((await h.call('teacher.state', { room_id: room.room_id }, { staff: 'b' })).status, 403);
   assert.equal((await h.call('teacher.state', { room_id: 'not-a-uuid' }, { staff: 'a' })).status, 400);
   assert.equal((await h.call('teacher.create', { settings: { time_limit: 1 } }, { staff: 'a' })).body.error.code, 'invalid_settings');
+  // A regular employee cannot open a test room even by calling the API directly.
+  const sneaky = await h.call('teacher.create', { test_mode: true }, { staff: 'b' });
+  assert.equal(sneaky.status, 403); assert.equal(sneaky.body.error.code, 'forbidden');
   // Participants: tokens must be well-formed; nicknames are validated.
   const token = randomToken();
   assert.equal((await h.call('participant.join', { code: room.code, nickname: 'x' }, { token: 'short' })).status, 401);
@@ -71,7 +74,7 @@ test('gateway rate limits per device token and per staff account', async () => {
  const h = await harness({ limits: { staff: 5, ip: 1000, token: 3 } });
  try {
   await seed(h.rpc, 1);
-  const room = (await h.call('teacher.create', { test_mode: true }, { staff: 'a' })).body;
+  const room = (await h.call('teacher.create', {}, { staff: 'a' })).body;
   const token = randomToken();
   for (let i = 0; i < 3; i++) assert.equal((await h.call('participant.join', { code: room.code, nickname: 'קצב' }, { token })).status, 200);
   assert.equal((await h.call('participant.state', {}, { token })).status, 429);
@@ -101,7 +104,7 @@ test('load: 3 parallel rooms × 35 phones through the gateway, one round each', 
  try {
   await seed(h.rpc, 12);
   const staff = ['a', 'b', 'admin'];
-  const rooms = await Promise.all(staff.map(s => h.call('teacher.create', { test_mode: true }, { staff: s }).then(r => r.body)));
+  const rooms = await Promise.all(staff.map(s => h.call('teacher.create', {}, { staff: s }).then(r => r.body)));
   const phones = rooms.map(() => Array.from({ length: 35 }, () => randomToken()));
   const joins = await Promise.all(rooms.flatMap((r, i) => phones[i].map((t, j) => h.call('participant.join', { code: r.code, nickname: `טלפון ${j + 1}` }, { token: t }))));
   assert.ok(joins.every(j => j.status === 200));

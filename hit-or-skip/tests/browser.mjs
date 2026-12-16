@@ -15,7 +15,8 @@ const shots = resolve(process.env.SCREENSHOTS || resolve(root, '../work/hit-or-s
 await mkdir(shots, { recursive: true });
 const ORIGIN = 'http://127.0.0.1:4174';
 const h = await harness();
-await seed(h.rpc, 12);
+await seed(h.rpc, 12);                       // regular bank (test DB only)
+await seed(h.rpc, 2, { test_only: true });   // test-room bank
 const realtimeStub = `
 globalThis.supabase={createClient:()=>({
  channel(topic){const handlers=[];let seen=null,timer;return{on(type,filter,cb){handlers.push(cb);return this},
@@ -63,7 +64,12 @@ async function clickText(p, text, selector = 'button') {
  await p.waitForFunction((t, s) => [...document.querySelectorAll(s)].some(b => b.textContent.includes(t) && !b.disabled), { timeout: 15000 }, text, selector);
  await p.evaluate((t, s) => [...document.querySelectorAll(s)].find(b => b.textContent.includes(t) && !b.disabled).click(), text, selector);
 }
-const noHorizontalScroll = p => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+const noHorizontalScroll = async p => {
+ const wide = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1
+  ? [...document.querySelectorAll('body *')].filter(n => n.getBoundingClientRect().right > window.innerWidth + 1 || n.getBoundingClientRect().left < -1).slice(0, 5).map(n => n.tagName + '.' + n.className + ' ' + Math.round(n.getBoundingClientRect().width)) : []);
+ if (wide.length) console.error('overflow:', wide);
+ return !wide.length;
+};
 
 try {
  browser = await puppeteer.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
@@ -88,7 +94,7 @@ try {
  // Admin bank screen.
  const admin = await page({ staff: 'admin' });
  await admin.goto(`${ORIGIN}/hit-or-skip/admin.html`);
- await admin.waitForFunction(() => document.querySelectorAll('.room-list li').length === 12);
+ await admin.waitForFunction(() => document.querySelectorAll('.room-list li').length === 14);
  await shot(admin, '01-admin-bank');
  await clickText(admin, 'עריכה');
  await admin.waitForSelector('form textarea');
@@ -100,9 +106,31 @@ try {
  // Teacher opens a TEST ONLY room.
  const teacher = await page({ staff: 'a' });
  await teacher.goto(`${ORIGIN}/hit-or-skip/teacher.html`);
- await teacher.waitForSelector('form input[type=checkbox]');
- await teacher.click('form input[type=checkbox]');
- await clickText(teacher, 'פתיחת חדר חדש');
+ // Admin: test room is available only under advanced settings and unchecked.
+ const adminHome = await page({ staff: 'admin' });
+ await adminHome.goto(`${ORIGIN}/hit-or-skip/teacher.html`);
+ await adminHome.waitForSelector('.gate .btn.mega');
+ assert.equal(await adminHome.$eval('details.advanced', d => d.open), false);
+ await adminHome.click('details.advanced > summary');
+ assert.equal(await adminHome.$eval('.check-row input', c => c.checked), false);
+ await shot(adminHome, '03-admin-advanced-settings');
+ await adminHome.click('.check-row input');
+ await clickText(adminHome, 'פתיחת חדר עם ההגדרות');
+ await adminHome.waitForSelector('.join-box .qr svg');
+ assert.ok(await adminHome.evaluate(() => document.body.textContent.includes('חדר בדיקה') && !document.body.textContent.includes('TEST ONLY')));
+ assert.equal((await h.call('teacher.state', { room_id: new URL(adminHome.url()).searchParams.get('room') }, { staff: 'admin' })).body.total, 2);
+
+ // Regular employee: one click on "משחק חדש" with defaults; no test option.
+ await teacher.waitForSelector('.gate .btn.mega');
+ assert.equal(await teacher.$eval('details.advanced', d => d.open), false);
+ assert.equal(await teacher.$('.check-row'), null);
+ await shot(teacher, '19-teacher-gate');
+ await teacher.click('details.advanced > summary');
+ assert.deepEqual(await teacher.$$eval('.chip-toggle input:checked', n => n.map(x => Number(x.value))), [3, 6, 9]);
+ const chipX = await teacher.$$eval('.chip-toggle', n => n.slice(2, 9).map(x => x.getBoundingClientRect().x));
+ assert.deepEqual(chipX, [...chipX].sort((a, b) => a - b), 'question numbers run left-to-right');
+ await teacher.click('details.advanced > summary');
+ await clickText(teacher, 'משחק חדש');
  await teacher.waitForSelector('.join-box .qr svg');
  const roomId = new URL(teacher.url()).searchParams.get('room');
  const code = await teacher.$eval('.join-box .big-code', n => n.textContent);
@@ -129,6 +157,9 @@ try {
   if (i === 2) await p.evaluateOnNewDocument(() => { const real = Date.now, skew = 7 * 60000; Date.now = () => real() + skew; });
   await p.goto(`${ORIGIN}/hit-or-skip/index.html?code=${code}`);
   await p.waitForSelector('#nickname');
+  // QR entry: code shown, not retyped; no score anywhere on the join screen.
+  assert.equal(await p.$eval('.code-chip b', n => n.textContent), code);
+  assert.ok(await p.evaluate(() => !document.body.innerText.includes('נק׳') && document.querySelector('#topbar').hidden));
   if (i === 0) await shot(p, '10-student-join');
   await p.type('#nickname', i === 1 ? '<script>x</script>' : `בודקת ${i + 1}`);
   await p.click('button[type=submit]');
@@ -138,12 +169,14 @@ try {
    await p.type('#nickname', 'כוכבת 🌟');
    await p.click('button[type=submit]');
   }
-  await p.waitForFunction(() => document.body.textContent.includes('את בפנים'));
+  await p.waitForFunction(() => document.body.textContent.includes('הצטרפת למשחק'));
+  assert.ok(await p.evaluate(() => !document.body.innerText.includes('נק׳') && !/#\d/.test(document.body.innerText)), 'no score in lobby');
   students.push(p);
  }
  await shot(students[0], '11-student-lobby');
- await teacher.waitForFunction(() => document.querySelectorAll('#players-panel li').length === 6, { timeout: 15000 });
+ await teacher.waitForFunction(() => document.querySelectorAll('#players-panel tbody tr').length === 6, { timeout: 15000 });
  await display.waitForFunction(() => document.querySelectorAll('.stage .names li').length === 6, { timeout: 15000 });
+ assert.ok(await teacher.$$eval('#players-panel thead th', n => !n.some(x => x.textContent === 'ניקוד')), 'no score column in lobby');
  await shot(teacher, '20-teacher-lobby');
  await shot(display, '30-display-lobby');
 
@@ -154,6 +187,8 @@ try {
   // Nothing in any DOM marks the correct answer while the round is open.
   for (const p of [teacher, display, students[0]]) assert.equal(await p.$$eval('.is-correct, .is-wrong', n => n.length), 0);
   if (qi === 0) {
+   assert.ok(await students[0].evaluate(() => !document.querySelector('#topbar').hidden && document.body.innerText.includes('נק׳')));
+   assert.deepEqual(await teacher.$$eval('#players-panel thead th', n => n.map(x => x.textContent)), ['שם במשחק', 'מצב השתתפות', 'מצב מענה', 'ניקוד', 'פעולות']);
    await shot(students[0], '12-student-question');
    assert.ok(await students[0].$eval('.product img', img => img.complete && img.naturalWidth > 0));
    assert.ok(await display.$eval('.product img', img => img.complete && img.naturalWidth > 0));
@@ -175,6 +210,9 @@ try {
   if ([2, 5, 8].includes(qi)) {
    await display.waitForFunction(() => document.querySelector('.stage h1')?.textContent.includes('טבלת המובילות'), { timeout: 15000 });
    await students[0].waitForSelector('.board', { timeout: 15000 });
+   for (const p of [display, students[0], teacher]) assert.ok(await p.$$eval('.board, .podium', n => n.every(x => !/#\d|מקום/.test(x.innerText))), 'no place numbers');
+   const order = (await h.call('teacher.state', { room_id: roomId }, { staff: 'a' })).body.leaderboard.map(e => e.nickname);
+   assert.deepEqual(await display.$$eval('.stage .board .name', n => n.map(x => x.textContent)), order);
    if (qi === 2) { await shot(display, '33-display-leaderboard'); await shot(students[0], '16-student-leaderboard'); await shot(teacher, '23-teacher-leaderboard'); }
    await clickText(teacher, 'לשאלה הבאה');
   }
@@ -184,6 +222,8 @@ try {
  await shot(display, '34-display-podium');
  await shot(students[0], '17-student-final');
  await teacher.waitForSelector('.podium');
+ assert.ok(await teacher.$$eval('.finale button', n => n.some(b => b.textContent.includes('משחק חדש'))));
+ assert.equal(await teacher.$$eval('.finale .board li', n => n.length), 6);
  await shot(teacher, '24-teacher-final');
  // Results consistent across teacher, projector and phones.
  const final = (await h.call('teacher.state', { room_id: roomId }, { staff: 'a' })).body;
@@ -192,7 +232,8 @@ try {
  for (const p of students) {
   const nickname = await p.$eval('#me', n => n.textContent);
   const row = final.players_list.find(x => x.nickname === nickname);
-  assert.ok(await p.evaluate(r => document.body.textContent.includes(`#${r}`), row.rank));
+  assert.ok(row && await p.evaluate(score => document.body.innerText.includes(score), row.score.toLocaleString('he-IL')));
+  assert.ok(await p.$$eval('.board, .podium', n => n.every(x => !/#\d|מקום/.test(x.innerText))));
   assert.ok(await noHorizontalScroll(p), 'student horizontal scroll');
  }
  assert.ok(final.players_list[0].score > 12 * 1000);

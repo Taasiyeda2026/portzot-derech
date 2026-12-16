@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { database, seed, testQuestion, age, randomToken, TEACHER_A, TEACHER_B, ADMIN, DISABLED, STRANGER } from './database.mjs';
 
 const tokens = n => Array.from({ length: n }, () => randomToken());
-async function room(rpc, actor = TEACHER_A, payload = { test_mode: true }) { return rpc('teacher.create', actor, null, payload); }
+async function room(rpc, actor = TEACHER_A, payload = {}) { return rpc('teacher.create', actor, null, payload); }
 async function act(rpc, action, state, actor = TEACHER_A) { return rpc(action, actor, null, { room_id: state.room_id, step: state.step }); }
 const correctOf = i => i % 4; // testQuestion(i).correct
 // Every key named correct/explanation/distribution anywhere in a projection.
@@ -55,7 +55,6 @@ test('question bank validation, drafts, TEST ONLY isolation and immutable snapsh
   const draft = await rpc('admin.save', ADMIN, null, { question: { ...testQuestion(0), status: 'draft', correct: null, explanation: '' } });
   assert.equal(draft.problem, 'correct');
   await assert.rejects(() => room(rpc), /no_questions/);
-  await assert.rejects(() => room(rpc, TEACHER_A, {}), /no_questions/); // TEST ONLY never enters a real room
   const saved = await seed(rpc, 3);
   const r = await room(rpc);
   assert.equal(r.total, 3);
@@ -68,6 +67,25 @@ test('question bank validation, drafts, TEST ONLY isolation and immutable snapsh
   const bank = await rpc('admin.questions', ADMIN);
   assert.equal(bank.questions.length, 3);
   assert.equal(bank.products.length, 19);
+ } finally { await db.close(); }
+});
+
+test('test rooms: admin only (server-enforced) and fully separated from the official bank', async () => {
+ const { db, rpc } = await database();
+ try {
+  await seed(rpc, 2);                        // official bank
+  await seed(rpc, 3, { test_only: true });   // test bank
+  for (const actor of [TEACHER_A, TEACHER_B]) await assert.rejects(() => room(rpc, actor, { test_mode: true }), /forbidden/);
+  assert.equal((await db.query('select count(*)::int n from public.hos_rooms')).rows[0].n, 0);
+  const regular = await room(rpc, TEACHER_A);
+  assert.equal(regular.total, 2); assert.equal(regular.test_mode, false);
+  const test = await room(rpc, ADMIN, { test_mode: true });
+  assert.equal(test.total, 3); assert.equal(test.test_mode, true);
+  const adminRegular = await room(rpc, ADMIN);
+  assert.equal(adminRegular.total, 2);
+  // Admin may still manage a teacher's room; teachers only their own.
+  assert.equal((await rpc('teacher.state', ADMIN, null, { room_id: regular.room_id })).room_id, regular.room_id);
+  await assert.rejects(() => rpc('teacher.state', TEACHER_A, null, { room_id: test.room_id }), /forbidden/);
  } finally { await db.close(); }
 });
 
@@ -161,7 +179,7 @@ test('server clock decides: deadline, speed bonus and tie-break by response time
  const { db, rpc } = await database();
  try {
   await seed(rpc, 2);
-  let s = await room(rpc, TEACHER_A, { test_mode: true, settings: { points_correct: 1000, speed_bonus: 500, time_limit: 20, leaderboard_after: [] } });
+  let s = await room(rpc, TEACHER_A, { settings: { points_correct: 1000, speed_bonus: 500, time_limit: 20, leaderboard_after: [] } });
   const [fast, slow, late] = tokens(3);
   for (const [i, t] of [fast, slow, late].entries()) await rpc('participant.join', null, t, { code: s.code, nickname: 'n' + i });
   s = await act(rpc, 'teacher.start', s);

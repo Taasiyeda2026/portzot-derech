@@ -10,7 +10,8 @@
 </head>
 <body>
 <div class="player">
- <div class="player-top"><span class="me" id="me"></span><span id="connection" class="connection" role="status"></span><span class="score"><span id="score">0</span> נק׳</span></div>
+ <!-- Name and score appear only once the game has started. -->
+ <div class="player-top" id="topbar" hidden><span class="me" id="me"></span><span id="connection" class="connection" role="status"></span><span class="score" id="score-box" hidden><span id="score">0</span> נק׳</span></div>
  <main id="app" class="screen" aria-live="polite"><p>טוענות…</p></main>
 </div>
 <div id="notice" class="notice" role="alert" hidden></div>
