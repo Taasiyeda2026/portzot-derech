@@ -2,7 +2,7 @@
 // platform pieces that do not exist outside Supabase are stubbed (auth.users,
 // public.users from the dashboard, realtime.send, pg_cron).
 import { PGlite } from '@electric-sql/pglite';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 export const TEACHER_A = '11111111-1111-4111-8111-111111111111';
 export const TEACHER_B = '22222222-2222-4222-8222-222222222222';
 export const ADMIN = '33333333-3333-4333-8333-333333333333';
@@ -25,17 +25,20 @@ export async function database() {
   insert into public.users values('${TEACHER_A}','מדריכת בדיקה א','א','instructor',true),('${TEACHER_B}','מדריכת בדיקה ב','ב','employee',true),
    ('${ADMIN}','אדמין בדיקה','אדמין','admin',true),('${DISABLED}','מושבתת','מושבתת','instructor',false);
  `);
- await db.exec(await readFile(new URL('../../supabase/migrations/20261216120000_hit_or_skip.sql', import.meta.url), 'utf8'));
+ // Every HIT or SKIP migration, in order, exactly as applied in production.
+ const dir = new URL('../../supabase/migrations/', import.meta.url);
+ for (const name of (await readdir(dir)).filter(n => /_hit_or_skip/.test(n)).sort()) await db.exec(await readFile(new URL(name, dir), 'utf8'));
  const rpc = async (action, actor = null, token = null, payload = {}) =>
   (await db.query('select public.hos_rpc($1,$2,$3,$4) as value', [action, actor, token, JSON.stringify(payload)])).rows[0].value;
  return { db, rpc };
 }
 export const randomToken = (bytes = 32) => Array.from(crypto.getRandomValues(new Uint8Array(bytes)), b => b.toString(16).padStart(2, '0')).join('');
-// TEST ONLY questions. Not official content; never loaded outside tests.
+// Test questions (prompts marked TEST ONLY) live only in the throwaway
+// in-memory test database. Not official content; never loaded outside tests.
 export const PRODUCTS = ['stanley','raincoat','rhode','starface','bangs','shoes','waze','kitchen','headphones','noodles','food','airtag'];
 export function testQuestion(i, extra = {}) {
  return { product_key: PRODUCTS[i % PRODUCTS.length], prompt: `TEST ONLY — שאלת בדיקה ${i + 1}`, options: ['תשובה א', 'תשובה ב', 'תשובה ג', 'תשובה ד'],
-  correct: i % 4, explanation: `TEST ONLY — הסבר לשאלה ${i + 1}`, sort_order: i, status: 'active', test_only: true, ...extra };
+  correct: i % 4, explanation: `TEST ONLY — הסבר לשאלה ${i + 1}`, sort_order: i, status: 'active', test_only: false, ...extra };
 }
 export async function seed(rpc, count = 12, extra = {}) {
  const saved = [];

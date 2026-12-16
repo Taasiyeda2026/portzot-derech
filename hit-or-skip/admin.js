@@ -28,11 +28,11 @@ function list() {
  const rows = questions.map(q => el('li', {},
   el('span', { style: 'display:flex;gap:10px;align-items:center;flex-wrap:wrap' }, el('b', {}, `#${q.sort_order}`), el('span', {}, product(q.product_key)?.title || q.product_key),
    el('span', { class: 'muted' }, q.prompt || '(ללא נוסח)'), el('span', { class: q.status === 'active' ? 'phase-pill' : 'muted' }, q.status === 'active' ? 'פעילה' : 'טיוטה'),
-   q.test_only ? el('span', { class: 'test-pill' }, 'TEST ONLY') : null, q.problem ? el('span', { class: 'error', style: 'padding:2px 8px' }, PROBLEMS[q.problem] || q.problem) : null),
+   q.test_only ? el('span', { class: 'test-pill' }, 'שאלת בדיקה') : null, q.problem ? el('span', { class: 'error', style: 'padding:2px 8px' }, PROBLEMS[q.problem] || q.problem) : null),
   el('span', { class: 'actions' }, el('button', { class: 'btn small teal', type: 'button', onclick: () => edit(q) }, 'עריכה'),
    el('button', { class: 'btn small danger', type: 'button', onclick: () => remove(q) }, 'מחיקה'))));
  clear(app).append(el('section', { class: 'panel' }, el('div', { class: 'actions', style: 'justify-content:space-between' },
-  el('div', {}, el('h2', { style: 'margin:0' }, 'מאגר השאלות'), el('p', { class: 'muted', style: 'margin:4px 0 0' }, `${active} שאלות פעילות רשמיות ייכנסו לחדר חדש, לפי סדר ההופעה. שאלות TEST ONLY נכנסות רק לחדרי בדיקה.`)),
+  el('div', {}, el('h2', { style: 'margin:0' }, 'מאגר השאלות'), el('p', { class: 'muted', style: 'margin:4px 0 0' }, `${active} שאלות פעילות רשמיות ייכנסו לחדר חדש, לפי סדר ההופעה. שאלות בדיקה נכנסות רק לחדרי בדיקה (אדמין).`)),
   el('button', { class: 'btn', type: 'button', onclick: () => edit(null) }, '+ שאלה חדשה')),
   el('ul', { class: 'room-list', style: 'margin-top:16px' }, rows.length ? rows : [el('li', { class: 'muted' }, 'המאגר ריק. התוכן הפדגוגי המאושר יוזן כאן.')])));
 }
@@ -65,7 +65,7 @@ function edit(q) {
    options.map((input, i) => el('div', { style: 'display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:center' }, radios[i], el('span', { 'aria-hidden': 'true', style: 'font-size:22px' }, OPTION_MARKS[i].shape), input))),
   el('label', { class: 'field' }, 'הסבר פדגוגי (מוצג אחרי החשיפה)', explanation),
   el('div', { class: 'grid-4' }, el('label', { class: 'field' }, 'זמן מענה (שניות)', time), el('label', { class: 'field' }, 'סדר הופעה', order), el('label', { class: 'field' }, 'סטטוס', status),
-   el('label', { class: 'field', style: 'grid-template-columns:auto 1fr;align-items:center' }, test, 'TEST ONLY (לבדיקות בלבד)')),
+   el('label', { class: 'field', style: 'grid-template-columns:auto 1fr;align-items:center' }, test, 'שאלת בדיקה — תופיע רק בחדר בדיקה')),
   error, el('div', { class: 'actions' }, save, el('button', { class: 'btn ghost', type: 'button', onclick: list }, 'ביטול')));
  form.addEventListener('submit', async event => {
   event.preventDefault(); error.textContent = '';
