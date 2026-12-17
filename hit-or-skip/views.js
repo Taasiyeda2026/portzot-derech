@@ -1,15 +1,31 @@
 // Rendering shared by the phone, the projector and the teacher screen.
 // All user-provided text (nicknames, questions) is inserted as text nodes only.
 import { el, clear, OPTION_MARKS, fmt, reducedMotion, timer, qr, joinUrl } from './common.js';
-import { product, productImage } from './products.js';
+import { product, productImage, productAlternateImage } from './products.js';
 
 export const logo = () => el('span', { class: 'logo', 'aria-label': 'HIT or SKIP?' },
  el('span', { class: 'hit' }, 'HIT'), el('span', { class: 'or' }, 'or'), el('span', { class: 'skip' }, 'SKIP'), el('span', { class: 'q' }, '?'));
 
 export function productFigure(key) {
- const info = product(key), src = productImage(key);
+ const info = product(key), src = productImage(key), alternate = productAlternateImage(key);
  const figure = el('figure', { class: 'product' });
- if (src) figure.append(el('img', { src, alt: info ? `תמונת המוצר: ${info.title}` : 'תמונת מוצר', decoding: 'async', draggable: 'false' }));
+ if (src) {
+  const primary = el('img', { src, alt: info ? `תמונת המוצר: ${info.title}` : 'תמונת מוצר', decoding: 'async', draggable: 'false' });
+  figure.append(primary);
+  if (alternate) {
+   // A second angle is visible without replacing the existing reels image.
+   // On tap/click, the two views swap. An unavailable asset leaves the original intact.
+   const second = el('img', { src: alternate, alt: '', loading: 'eager', decoding: 'async', draggable: 'false' });
+   const swap = el('button', { type: 'button', class: 'product-angle', 'aria-label': 'החלפת זווית הצילום של המוצר',
+    title: 'זווית נוספת', onclick: () => {
+     const next = primary.src;
+     primary.src = second.src;
+     second.src = next;
+    } }, second, el('span', { class: 'product-angle-label' }, 'זווית נוספת'));
+   second.addEventListener('error', () => { swap.hidden = true; });
+   figure.append(swap);
+  }
+ }
  if (info) figure.append(el('figcaption', {}, info.title));
  figure.style.margin = '0';
  return figure;

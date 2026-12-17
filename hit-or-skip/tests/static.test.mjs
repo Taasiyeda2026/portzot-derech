@@ -57,3 +57,19 @@ test('service worker bypasses every game page and the game API', async () => {
  assert.equal(api, false);
  assert.deepEqual(writes, []);
 });
+
+
+test('optional second-angle pictures are isolated from reels and use existing allowlisted keys', async () => {
+ const { productAlternateImage } = await import('../products.js');
+ const keys = ['umbrella','starface','food','kitchen','stanley','rhode','jbl','airtag','bangs','noodles'];
+ for (const key of keys) {
+  const url = productAlternateImage(key);
+  assert.ok(url && url.endsWith(`/hit-or-skip/images/alternate/${key}-angle-02.webp`), key);
+  const file = await stat(new URL(`hit-or-skip/images/alternate/${key}-angle-02.webp`, root));
+  assert.ok(file.size > 1000, key);
+ }
+ for (const key of ['waze','shoes','toilet','unknown']) assert.equal(productAlternateImage(key), null);
+ const views = await read('hit-or-skip/views.js');
+ assert.match(views, /productAlternateImage\(key\)/);
+ assert.match(views, /second\.addEventListener\('error'/);
+});

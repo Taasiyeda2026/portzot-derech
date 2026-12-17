@@ -16,3 +16,12 @@ export const product = key => byKey.get(key) || null;
 export function productImage(key) {
  return byKey.has(key) ? new URL(`../product-reels-images/${key}.webp`, import.meta.url).href : null;
 }
+
+// Extra angles are optional and live only under the game folder.
+// Keep the reels images unchanged and never guess an alternate path for unknown keys.
+const ALTERNATE_KEYS = new Set(['umbrella', 'starface', 'food', 'kitchen', 'stanley', 'rhode', 'jbl', 'airtag', 'bangs', 'noodles']);
+export function productAlternateImage(key) {
+ return ALTERNATE_KEYS.has(key) && byKey.has(key)
+  ? new URL(`./images/alternate/${key}-angle-02.webp`, import.meta.url).href
+  : null;
+}

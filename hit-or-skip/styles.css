@@ -382,3 +382,12 @@ body.projecting .stage{padding-bottom:76px}
  .stage .podium-1 .step{width:70%}
  .stage .podium-2 .step{width:43%}
 }
+
+/* Second-angle thumbnail: original remains the main shot until explicitly swapped. */
+.product .product-angle{position:absolute;left:10px;top:10px;z-index:2;width:35%;max-width:140px;aspect-ratio:4/5;border:2px solid #fff;border-radius:12px;padding:0;overflow:hidden;background:#111;box-shadow:0 4px 16px #0009;cursor:pointer;display:block}
+.product .product-angle[hidden]{display:none}
+.product .product-angle img{height:100%;width:100%;object-fit:cover;display:block}
+.product .product-angle-label{position:absolute;inset-inline:0;bottom:0;background:#000c;color:white;font-size:11px;font-weight:700;padding:5px 2px;text-align:center}
+.product .product-angle:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.stage .product .product-angle{width:32%;max-width:none;left:1vw;top:1vw;border-radius:1vw;border-width:.18vw}
+.stage .product .product-angle-label{font-size:1vw;padding:.35vw .2vw}
