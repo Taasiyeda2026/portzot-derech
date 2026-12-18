@@ -11,6 +11,8 @@
 <link rel="stylesheet" href="../../css/domains-2027.css?v=2027-10">
 <link rel="stylesheet" href="../../css/course-language.css?v=2027-11">
 <style>
+#card-workspace[hidden],#card-entry[hidden],#card-topic[hidden]{display:none!important}
+#card-entry{padding-block:12px}
 :root{--navy:#192447;--violet:#7255ad;--violet-light:#f0edfa;--cyan:#dff5fb;--rose:#ad557e;--rose-light:#f9eff4;--line:#dcdfea;--muted:#59657e;--bg:#f7f8fc;--white:#fff;--success:#116f68}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:"Heebo",Arial,sans-serif;background:var(--bg);color:var(--navy);line-height:1.62;direction:rtl}button,input,textarea{font:inherit}a{color:inherit}.site-header{background:#fff;border-bottom:1px solid var(--line)}.site-header-inner{max-width:1020px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:12px 22px;gap:14px}.site-logo{max-height:52px;max-width:176px;object-fit:contain}.home-link{display:inline-flex;gap:7px;align-items:center;color:var(--navy);text-decoration:none;font-size:.91rem;font-weight:700;background:#f2f3f9;border:1px solid var(--line);border-radius:12px;padding:8px 14px}.home-link:hover{background:var(--violet-light)}.shell{max-width:1020px;margin:auto;padding:30px 20px 64px}.hero{background:#fff;border:1px solid var(--line);border-radius:24px;padding:30px 32px 26px;box-shadow:0 10px 26px rgba(25,36,71,.05);position:relative;overflow:hidden}.hero:before{content:"";position:absolute;inset-inline-start:0;top:0;width:7px;height:100%;background:linear-gradient(180deg,var(--violet),#5dc3d7,var(--rose))}.kicker{font-size:.88rem;font-weight:800;color:var(--violet)}h1{margin:4px 0 10px;font-size:clamp(1.9rem,4vw,2.6rem);line-height:1.3}h2{margin:0 0 4px;font-size:clamp(1.35rem,2.7vw,1.75rem)}h3{margin:0 0 8px;font-size:1.08rem}.lead{font-size:1.06rem;margin:0 0 14px;max-width:750px}.hero-note{font-size:.92rem;color:var(--muted);margin:0}.progress{margin:22px 0 16px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.step-tab{border:1px solid #d9d8e7;background:white;border-radius:14px;padding:12px 5px;cursor:pointer;color:#4a5069;font-weight:700;font-size:.84rem;line-height:1.35;min-height:64px}.step-tab .step-no{display:block;font-size:.72rem;font-weight:800;color:var(--violet);margin-bottom:2px}.step-tab[aria-current="step"]{background:var(--navy);border-color:var(--navy);color:#fff}.step-tab[aria-current="step"] .step-no{color:#aef0f5}.step-tab:hover:not([aria-current="step"]){background:var(--violet-light)}.workcard{background:white;border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:0 10px 26px rgba(25,36,71,.04)}.step{display:none}.step.active{display:block}.step-head{padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid var(--line)}.step-sub{font-size:.97rem;color:var(--muted);margin:5px 0 0}.field{margin:0 0 19px}.field label,.question{font-size:1rem;font-weight:750;display:block;margin:0 0 7px}.hint{color:var(--muted);font-size:.87rem;margin:0 0 9px}.field input[type=text],.field textarea{width:100%;border:1.5px solid #cbd1e1;background:#fff;border-radius:12px;padding:10px 12px;color:var(--navy);font-size:1rem;min-height:47px;transition:border-color .2s,box-shadow .2s}.field textarea{min-height:80px;resize:vertical}.field input:focus,.field textarea:focus{outline:0;border-color:var(--violet);box-shadow:0 0 0 3px #7255ad26}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.choice-list{display:grid;gap:9px;margin:10px 0 22px}.choice-list.twocol{grid-template-columns:repeat(2,minmax(0,1fr))}.choice{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);padding:11px 12px;border-radius:12px;cursor:pointer;background:#fff}.choice:has(input:checked){border-color:#9b86cd;background:#f6f2fd}.choice input{accent-color:var(--violet);min-width:17px;width:17px;height:17px;margin-top:5px}.choice strong{display:block}.choice .small{font-size:.84rem;color:var(--muted);display:block}.info{background:var(--violet-light);border-right:4px solid var(--violet);padding:14px 17px;border-radius:12px;margin:8px 0 21px}.info.rose{background:var(--rose-light);border-color:var(--rose)}.info p{margin:2px 0 0}.info strong{font-weight:800}.feature{background:#f8f9fc;border:1px solid var(--line);border-radius:14px;padding:14px 15px;margin:0 0 14px}.feature .field{margin:0}.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.flow .field{margin:0 0 12px}.flow-num{font-size:.78rem;font-weight:800;color:var(--violet)}.divider{border-top:1px solid var(--line);padding-top:20px;margin-top:16px}.task{background:#e9f7fa;border:1px solid #b9e3eb;padding:14px 17px;border-radius:14px;margin-bottom:20px}.task p{margin:0}.foot-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:21px;margin-top:26px;flex-wrap:wrap}.btn{appearance:none;border:1px solid var(--line);padding:10px 18px;min-height:46px;border-radius:12px;background:white;color:var(--navy);font-weight:750;cursor:pointer}.btn:hover{background:#f2f2fa}.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}.btn.primary:hover{background:#33416e}.btn.secondary{background:var(--violet-light);border-color:#c8bde5}.bottom-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;padding:16px 3px}.tool-group{display:flex;gap:8px;flex-wrap:wrap}.status{font-size:.86rem;color:var(--success);font-weight:700}.storage-warning{font-size:.85rem;color:var(--muted);margin:2px 4px 0}.site-footer{text-align:center;color:var(--muted);padding:0 20px 28px;font-size:.83rem}.checklist-title{font-weight:800;margin:16px 0 8px}.print-header{display:none}.step-counter{color:var(--muted);font-size:.89rem}.hidden{display:none!important}
 @media(max-width:760px){.shell{padding:17px 12px 40px}.site-header-inner{padding:10px 12px}.hero{padding:24px 18px}.workcard{padding:21px 17px}.progress{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.step-tab{min-height:58px;padding:9px 4px;font-size:.78rem}.cols,.choice-list.twocol{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -301,6 +303,8 @@ body{background:#fff!important}
 <div class="prd-hero__visual" aria-hidden="true"><div class="prd-hero__symbol"><svg viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="63" y="22" width="146" height="179" rx="18" fill="white" stroke="#9472b1" stroke-width="3"/><rect x="108" y="14" width="56" height="22" rx="8" fill="#f5e5f0" stroke="#9472b1" stroke-width="3"/><path d="M88 73l9 9 15-18M123 74h61M88 113l9 9 15-18M123 114h61M88 153l9 9 15-18M123 154h49" stroke="#73529e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="199" cy="166" r="24" fill="#ffeef6" stroke="#b4527f" stroke-width="3"/><path d="M191 166h16M199 158v16" stroke="#b4527f" stroke-width="3" stroke-linecap="round"/><circle cx="59" cy="149" r="22" fill="#e0f6fa" stroke="#218ca6" stroke-width="3"/><path d="M50 149h18M59 140v18" stroke="#218ca6" stroke-width="3"/></svg></div></div>
 </section>
 <div class="article-return"><a href="prd.html">العودة إلى قراءة «توصيف المنتج»</a></div>
+<div id="card-entry"><button type="button" class="btn primary" id="enter-card">إدخال رمز المجموعة</button><p id="entry-status" role="status"></p></div>
+<div id="card-workspace" hidden>
 <nav class="progress" aria-label="مراحل التوصيف">
 <button type="button" class="step-tab" data-tab="0" aria-current="step"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 13v3h8v-3a7 7 0 0 0-4-13Z"/></svg></span><span class="step-no">المرحلة 1</span>فكرتنا</button>
 <button type="button" class="step-tab" data-tab="1"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="2"/><rect x="13" y="2" width="9" height="9" rx="2"/><rect x="2" y="13" width="9" height="9" rx="2"/><rect x="13" y="13" width="9" height="9" rx="2"/></svg></span><span class="step-no">المرحلة 2</span>نوع المنتج</button>
@@ -315,7 +319,8 @@ body{background:#fff!important}
 <section class="step active" data-step="0">
 <div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 13v3h8v-3a7 7 0 0 0-4-13Z"/></svg></span><h2>1. نبدأ بالفكرة</h2><p class="step-sub">نعود إلى ما تعلّمناه عن المشكلة والمستخدمات والحلّ.</p></div>
 <div class="cols">
-<div class="field"><label for="team_name">اسم الفريق</label><input data-save id="team_name" type="text" placeholder="اسم فريقكنّ"></div>
+<div class="field"><label for="team_name">اسم الفريق</label><input id="team_name" type="text" readonly placeholder="اسم فريقكنّ"></div>
+<p id="card-members"></p><p id="card-feedback" hidden></p>
 <div class="field"><label for="product_name">ما اسم منتجكنّ؟</label><input data-save id="product_name" type="text" placeholder="يمكن اختيار اسم مؤقّت"></div>
 </div>
 <div class="field"><label for="problem">ما المشكلة التي يحلّها المنتج؟</label><p class="hint">ما الصعوبة التي تردن حلّها؟</p><textarea data-save id="problem" placeholder="صفن المشكلة بجملة أو جملتين"></textarea></div>
@@ -406,89 +411,18 @@ body{background:#fff!important}
 <label class="choice"><input data-save type="checkbox" id="check_flow">وصفنا مسار الاستخدام وفكّرنا كيف نحسّنه.</label>
 <label class="choice"><input data-save type="checkbox" id="check_tech">شرحنا ما يستقبله المنتج وما يفعله وما النتيجة التي ينتجها.</label>
 </div>
+<div class="field" id="card-topic" hidden><label for="topic_fit" id="card-topic-label"></label><textarea data-save id="topic_fit"></textarea></div>
 <div class="task"><p><strong>بطاقة التوصيف الأوّلية جاهزة!</strong> سنستخدمها لاحقًا لتحسين الحلّ وإعداد محاكاة رقمية بمساعدة الذكاء الاصطناعي.</p></div>
 </section>
 <div class="foot-actions"><button type="button" id="prev" class="btn">المرحلة السابقة</button><span id="step-counter" class="step-counter">المرحلة 1 من 6</span><button type="button" id="next" class="btn primary">إلى المرحلة التالية</button></div>
 </form>
 </div>
 <div class="bottom-tools"><div class="tool-group"><button type="button" class="btn secondary" id="download">تنزيل نسخة احتياطية</button><button type="button" class="btn" id="upload">استيراد نسخة احتياطية</button><button type="button" class="btn" id="print">طباعة / PDF</button><input type="file" id="backup-file" accept=".json,application/json" class="hidden"></div><div id="save-status" class="status" role="status" aria-live="polite">جاهز للحفظ</div></div>
-<p class="storage-warning">تُحفظ الإجابات في متصفّح هذا الجهاز. للمتابعة من جهاز آخر، نزّلن نسخة احتياطية واستوردنها هناك.</p>
+<p><a id="card-poster-link" href="../../poster-builder/?workspace=1">الانتقال إلى الملصق</a> · <button type="button" class="btn" id="leave-card">الخروج من المجموعة</button></p>
+</div>
 </main>
 <footer class="site-footer">رائدات الطريق • بطاقة توصيف المنتج</footer>
-<script>
-(function(){
-"use strict";
-var key="portzot-prd-lesson6-2027-v1",step=0,form=document.getElementById("product-form");
-var pages=Array.from(document.querySelectorAll(".step"));
-var tabs=Array.from(document.querySelectorAll("[data-tab]"));
-var status=document.getElementById("save-status");
-function collect(){
- var data={};
- form.querySelectorAll("[data-save]").forEach(function(el){
-  var name=el.name||el.id;
-  if(el.type==="radio"){if(el.checked){data[name]=el.value;}else if(!(name in data)){data[name]="";}}
-  else if(el.type==="checkbox"){data[name]=el.checked;}
-  else{data[name]=el.value;}
- });
- return data;
-}
-function restore(data){
- if(!data||typeof data!=="object")return;
- form.querySelectorAll("[data-save]").forEach(function(el){
-  var name=el.name||el.id;
-  if(!(name in data))return;
-  if(el.type==="radio"){el.checked=data[name]===el.value;}
-  else if(el.type==="checkbox"){el.checked=data[name]===true;}
-  else{el.value=typeof data[name]==="string"?data[name]:"";}
- });
-}
-function save(){
- try{localStorage.setItem(key,JSON.stringify({version:1,step:step,data:collect()}));status.textContent="حُفظت التغييرات على هذا الجهاز";status.style.color="var(--success)";}
- catch(err){status.textContent="تعذّر الحفظ في المتصفّح. نزّلن نسخة احتياطية.";status.style.color="#ad3157";}
-}
-function show(n){
- step=Math.max(0,Math.min(5,n));
- pages.forEach(function(p,i){p.classList.toggle("active",i===step);});
- tabs.forEach(function(t,i){if(i===step)t.setAttribute("aria-current","step");else t.removeAttribute("aria-current");});
- document.getElementById("prev").disabled=step===0;
- document.getElementById("next").textContent=step===5?"انتهينا – حفظ البطاقة":"إلى المرحلة التالية";
- document.getElementById("step-counter").textContent="المرحلة "+(step+1)+" من 6";
- save();document.querySelector(".progress").scrollIntoView({behavior:"smooth",block:"start"});
-}
-tabs.forEach(function(t){t.addEventListener("click",function(){show(Number(t.dataset.tab));});});
-document.getElementById("prev").addEventListener("click",function(){show(step-1);});
-document.getElementById("next").addEventListener("click",function(){if(step<5)show(step+1);else{save();status.textContent="حُفظت بطاقة التوصيف. يُفضّل تنزيل نسخة احتياطية أيضًا.";document.getElementById("download").focus();}});
-form.addEventListener("input",save);form.addEventListener("change",save);
-document.getElementById("print").addEventListener("click",function(){save();window.print();});
-document.getElementById("download").addEventListener("click",function(){
- var backup={kind:"portzot-product-spec",version:1,exported_at:new Date().toISOString(),data:collect()};
- var blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json;charset=utf-8"});
- var url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="بطاقة-توصيف-المنتج.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},2500);
-});
-document.getElementById("upload").addEventListener("click",function(){document.getElementById("backup-file").click();});
-document.getElementById("backup-file").addEventListener("change",function(e){
- var file=e.target.files&&e.target.files[0];if(!file)return;
- file.text().then(function(raw){
-  var parsed=JSON.parse(raw);
-  if(!parsed||parsed.kind!=="portzot-product-spec"||parsed.version!==1||typeof parsed.data!=="object"||Array.isArray(parsed.data)){throw Error("invalid");}
-  if(!window.confirm("هل تريدن استيراد النسخة الاحتياطية؟ ستُستبدل الإجابات الحالية."))return;
-  restore(parsed.data);document.dispatchEvent(new Event("product-card-restored"));save();status.textContent="تمّ استيراد النسخة الاحتياطية وحفظها";show(0);
- }).catch(function(){alert("ملفّ النسخة الاحتياطية غير مناسب لبطاقة التوصيف.");}).finally(function(){e.target.value="";});
-});
-try{
- var raw=localStorage.getItem(key);
- if(raw){var item=JSON.parse(raw);if(item&&item.version===1){restore(item.data);/* Keep saved answers, always reopen at step 1. */}}
-}catch(err){status.textContent="الحفظ في المتصفّح غير متاح؛ يمكن تنزيل نسخة احتياطية.";status.style.color="#ad3157";}
-pages.forEach(function(p,i){p.classList.toggle("active",i===step);});
-tabs.forEach(function(t,i){if(i===step)t.setAttribute("aria-current","step");else t.removeAttribute("aria-current");});
-document.getElementById("prev").disabled=step===0;
-document.getElementById("next").textContent=step===5?"انتهينا – حفظ البطاقة":"إلى المرحلة التالية";
-document.getElementById("step-counter").textContent="المرحلة "+(step+1)+" من 6";
-window.addEventListener("pageshow",function(event){if(event.persisted&&step!==0)show(0);});
-status.textContent=status.textContent==="جاهز للحفظ"?"تُحفظ الإجابات تلقائيًا على هذا الجهاز":status.textContent;
-})();
-</script>
+<script type="module" src="../../js/research-product-card.js"></script>
 <script src="../../js/product-journey-experience.js?v=1" defer></script>
 </body>
 </html>

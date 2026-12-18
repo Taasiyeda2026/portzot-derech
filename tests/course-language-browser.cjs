@@ -48,8 +48,10 @@ const chromium={launch:async options=>{
   return {route:async(pattern,fn)=>routes.push({pattern,fn}),addInitScript:async(fn,arg)=>init.push({fn,arg}),newPage:async()=>{
    const page=await c.newPage();await page.setViewport(options.viewport);for(const i of init)await page.evaluateOnNewDocument(i.fn,i.arg);
    await page.setRequestInterception(true);page.on('request',async req=>{
-    const route=routes.find(r=>r.pattern.includes('firebasejs')?req.url().includes('/firebasejs/'):req.url().endsWith('/__mock_db'));
-    if(route)await route.fn({request:()=>({postDataJSON:()=>JSON.parse(req.postData())}),fulfill:async x=>req.respond({status:200,headers:{'access-control-allow-origin':'*'},contentType:x.contentType,body:x.body})});else await req.continue();
+    const route=routes.find(r=>r.pattern.includes('firebasejs')?req.url().includes('/firebasejs/'):req.url().endsWith(r.pattern.replace(/^\*\*/,'')));
+    const cors={'access-control-allow-origin':'*','access-control-allow-methods':'GET, POST, OPTIONS','access-control-allow-headers':'apikey, content-type'};
+    if(route && req.method()==='OPTIONS') await req.respond({status:204,headers:cors});
+    else if(route)await route.fn({request:()=>({postDataJSON:()=>JSON.parse(req.postData())}),fulfill:async x=>req.respond({status:200,headers:cors,contentType:x.contentType,body:x.body})});else await req.continue();
    });return new Page(page)
   }}
  },close:async()=>{await b.close();await new Promise(r=>server.close(r))}};
@@ -89,6 +91,25 @@ export const onSnapshot=(ref,callback)=>{let active=true;const run=async()=>{con
    if(op==='delete'){delete data[ref.name][ref.id];result={};}
    await route.fulfill({contentType:'application/json',body:JSON.stringify(result)});
   });
+  const groupId='60000000-0000-0000-0000-000000000001';
+  const sessions=new Set();
+  const spec={linked:true,name:'فريق',members:['طالبة'],card:null,step:0,version:0,proposal:{},topics:[]};
+  const json=(route,body)=>route.fulfill({contentType:'application/json',body:JSON.stringify(body)});
+  await ctx.route('**/app/cloud-runtime.json',route=>json(route,{url:'https://szinlhjuwyiyszdpsdop.supabase.co',publishableKey:'fixture'}));
+  await ctx.route('**/rest/v1/rpc/research_group_workspace', route=>{
+   const {p_action,p}=route.request().postDataJSON();
+   if(p_action==='resume'){
+    if(p.code!=='123456'||p.program!=='portzot-derech') return json(route,{error:'code'});
+    sessions.add(p.session);
+    return json(route,{id:groupId,program:p.program,linked:true});
+   }
+   if(p.id!==groupId||!sessions.has(p.session)) return json(route,{error:'denied'});
+   if(p_action==='portzot_card_save'){
+    if(p.version!==spec.version) return json(route,{error:'conflict'});
+    Object.assign(spec,{card:p.card,step:p.step,version:spec.version+1});
+   }
+   return json(route,spec);
+  });
   // Fonts and Tailwind are existing dependencies. Keep their requests real for visual QA.
   await ctx.addInitScript(lang=>{if(!localStorage.getItem('portzot-derech-course-language'))localStorage.setItem('portzot-derech-course-language',lang)},lang);
   const p=await ctx.newPage();p.on('pageerror',e=>{errors.push(e.message);console.error('BROWSER SCRIPT:',e.message)});return {ctx,p};
@@ -125,7 +146,10 @@ export const onSnapshot=(ref,callback)=>{let active=true;const run=async()=>{con
  await p.screenshot({path:'/tmp/product-spec-article-mobile.png'});
  await p.setViewportSize({width:1440,height:1000});
  await p.locator('.prd-story-next a.cta').click();
+ await p.locator('dialog input').fill('123456');
+ await p.locator('dialog button[type="submit"], dialog button.primary').click();
  await p.waitForURL(u=>u.pathname.endsWith('/ar/steps/prd-card.html'));
+ await p.locator('#card-workspace').waitFor();
  assert.equal(await p.locator('.step-tab .tab-icon').count(),6);
  assert.equal(await p.locator('.stage-icon').count(),6);
  assert.equal(await p.locator('.step-example').count(),3);
@@ -134,14 +158,16 @@ export const onSnapshot=(ref,callback)=>{let active=true;const run=async()=>{con
  await p.locator('#audience').fill('طالبات المدرسة');
  await p.locator('#solution').fill('تنبيه عند نقص غرض');
  assert.equal(await p.locator('#journey-meter-track').getAttribute('aria-valuenow'),'1');
- // Returning to the card must always show step 1, even if the previous visit ended at step 6.
+ // Returning and switching languages restore the stage saved for this group.
  await p.locator('[data-tab="5"]').click();
  assert.equal(await p.locator('[data-tab="5"]').getAttribute('aria-current'),'step');
+ await p.page.waitForFunction(()=>document.querySelector('#save-status').textContent.includes('تم الحفظ'));
  await p.goto(base+'ar/steps/prd-card.html?lang=ar');
- assert.equal(await p.locator('[data-tab="0"]').getAttribute('aria-current'),'step');
+ await p.locator('#card-workspace').waitFor();
+ assert.equal(await p.locator('[data-tab="5"]').getAttribute('aria-current'),'step');
  assert.equal(await p.locator('#product_name').evaluate(el=>el.value),'فكرة تجريبية');
  assert.equal(await p.locator('#journey-meter-track').getAttribute('aria-valuenow'),'1');
- // The previous stage must not be carried over when switching to Hebrew.
+ // The same verified group remains active after switching to Hebrew.
  await p.locator('[data-tab="5"]').click();
  await p.setViewportSize({width:390,height:844});
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'product card mobile overflow');
@@ -149,12 +175,14 @@ export const onSnapshot=(ref,callback)=>{let active=true;const run=async()=>{con
  await p.setViewportSize({width:1440,height:1000});
  await p.locator('[data-course-language="he"]').click();
  await p.waitForURL(u=>u.pathname.endsWith('/steps/prd-card.html')&&u.searchParams.get('lang')==='he');
- assert.equal(await p.locator('[data-tab="0"]').getAttribute('aria-current'),'step');
+ await p.locator('#card-workspace').waitFor();
+ assert.equal(await p.locator('[data-tab="5"]').getAttribute('aria-current'),'step');
  assert.equal(await p.locator('#product_name').evaluate(el=>el.value),'فكرة تجريبية');
  assert.equal(await p.locator('#journey-meter-track').getAttribute('aria-valuenow'),'1');
  await p.locator('[data-course-language="ar"]').click();
  await p.waitForURL(u=>u.pathname.endsWith('/ar/steps/prd-card.html')&&u.searchParams.get('lang')==='ar');
- assert.equal(await p.locator('[data-tab="0"]').getAttribute('aria-current'),'step');
+ await p.locator('#card-workspace').waitFor();
+ assert.equal(await p.locator('[data-tab="5"]').getAttribute('aria-current'),'step');
  assert.equal(await p.locator('#product_name').evaluate(el=>el.value),'فكرة تجريبية');
  assert.equal(await p.locator('#journey-meter-track').getAttribute('aria-valuenow'),'1');
  console.log('PASS Arabic journey and language switch retains card answers');
