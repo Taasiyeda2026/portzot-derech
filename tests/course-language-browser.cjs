@@ -106,6 +106,24 @@ export const onSnapshot=(ref,callback)=>{let active=true;const run=async()=>{con
  await p.screenshot({path:'/tmp/menu-mobile.png'});
  await p.setViewportSize({width:1440,height:1000});
  assert.match(await p.locator('a[href*="idea-to-product"]').getAttribute('href'),/\/ar\/idea\/idea-to-product.html\?lang=ar$/);
+ // Lesson 6 pages and the same draft across both course languages.
+ await p.locator('a[href*="idea-to-product"]').click();
+ await p.waitForURL(u=>u.pathname.endsWith('/ar/idea/idea-to-product.html'));
+ assert.equal(await p.locator('.course-lang-switch').count(),1);
+ await p.locator('.next-primary').click();
+ await p.waitForURL(u=>u.pathname.endsWith('/ar/steps/prd.html'));
+ assert.match(await p.locator('.prd-story-article').textContent(),/التوصيف/);
+ await p.locator('.prd-story-next a.cta').click();
+ await p.waitForURL(u=>u.pathname.endsWith('/ar/steps/prd-card.html'));
+ await p.locator('#product_name').fill('فكرة تجريبية');
+ await p.locator('[data-course-language="he"]').click();
+ await p.waitForURL(u=>u.pathname.endsWith('/steps/prd-card.html')&&u.searchParams.get('lang')==='he');
+ assert.equal(await p.locator('#product_name').evaluate(el=>el.value),'فكرة تجريبية');
+ await p.locator('[data-course-language="ar"]').click();
+ await p.waitForURL(u=>u.pathname.endsWith('/ar/steps/prd-card.html')&&u.searchParams.get('lang')==='ar');
+ assert.equal(await p.locator('#product_name').evaluate(el=>el.value),'فكرة تجريبية');
+ console.log('PASS Arabic journey and language switch retains card answers');
+
  await p.goto(base+'ar/start/quiz.html?lang=ar&activity=42#intro');
  await p.locator('.cta-btn').click();
  for(let i=0;i<4;i++){await p.locator('.option').first().click();await p.waitForTimeout(330);}
