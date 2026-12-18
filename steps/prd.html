@@ -1,641 +1,452 @@
 <!doctype html>
-<html lang="he" dir="rtl" class="h-full">
- <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>אפיון מוצר - פורצות דרך</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="/_sdk/element_sdk.js"></script>
-  <script src="/_sdk/data_sdk.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&amp;family=Secular+One&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/print.css" media="print">
-  <style>
-    * { font-family: 'Heebo', sans-serif; }
-    .title-font { font-family: 'Secular One', sans-serif; }
-    
-    @keyframes float {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-20px) rotate(5deg); }
-    }
-    
-    @keyframes pulse-glow {
-      0%, 100% { box-shadow: 0 0 20px rgba(255, 107, 157, 0.4); }
-      50% { box-shadow: 0 0 40px rgba(255, 107, 157, 0.8); }
-    }
-    
-    @keyframes slide-up {
-      from { opacity: 0; transform: translateY(30px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    
-    @keyframes sparkle {
-      0%, 100% { opacity: 0; transform: scale(0); }
-      50% { opacity: 1; transform: scale(1); }
-    }
-    
-    .float-animation { animation: float 6s ease-in-out infinite; }
-    .float-delay-1 { animation-delay: -2s; }
-    .float-delay-2 { animation-delay: -4s; }
-    
-    .slide-up { animation: slide-up 0.8s ease-out forwards; }
-    .slide-delay-1 { animation-delay: 0.2s; opacity: 0; }
-    .slide-delay-2 { animation-delay: 0.4s; opacity: 0; }
-    .slide-delay-3 { animation-delay: 0.6s; opacity: 0; }
-    
-    .card-hover {
-      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-    .card-hover:hover {
-      transform: translateY(-8px) scale(1.02);
-    }
-    
-    .gradient-text {
-      background: linear-gradient(135deg, #FF6B9D 0%, #C44FE2 50%, #6B5BFF 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    
-    .sparkle {
-      position: absolute;
-      width: 10px;
-      height: 10px;
-      background: #FFD700;
-      border-radius: 50%;
-      animation: sparkle 2s ease-in-out infinite;
-    }
-    
-    .progress-step {
-      transition: all 0.5s ease;
-    }
-    .progress-step:hover .step-icon {
-      animation: pulse-glow 1s ease-in-out infinite;
-    }
-    
-    .blob {
-      border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
-    }
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>כרטיס אפיון מוצר | פורצות דרך</title>
+<meta name="description" content="כרטיס אפיון מוצר דיגיטלי לתלמידות פורצות דרך – מתקדמות שלב אחר שלב מהרעיון לתכנון המוצר.">
+<link rel="icon" href="../icon/favicon.png">
+<link rel="stylesheet" href="../css/domains-2027.css?v=2027-10">
+<style>
+:root{--navy:#192447;--violet:#7255ad;--violet-light:#f0edfa;--cyan:#dff5fb;--rose:#ad557e;--rose-light:#f9eff4;--line:#dcdfea;--muted:#59657e;--bg:#f7f8fc;--white:#fff;--success:#116f68}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:"Heebo",Arial,sans-serif;background:var(--bg);color:var(--navy);line-height:1.62;direction:rtl}button,input,textarea{font:inherit}a{color:inherit}.site-header{background:#fff;border-bottom:1px solid var(--line)}.site-header-inner{max-width:1020px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:12px 22px;gap:14px}.site-logo{max-height:52px;max-width:176px;object-fit:contain}.home-link{display:inline-flex;gap:7px;align-items:center;color:var(--navy);text-decoration:none;font-size:.91rem;font-weight:700;background:#f2f3f9;border:1px solid var(--line);border-radius:12px;padding:8px 14px}.home-link:hover{background:var(--violet-light)}.shell{max-width:1020px;margin:auto;padding:30px 20px 64px}.hero{background:#fff;border:1px solid var(--line);border-radius:24px;padding:30px 32px 26px;box-shadow:0 10px 26px rgba(25,36,71,.05);position:relative;overflow:hidden}.hero:before{content:"";position:absolute;inset-inline-start:0;top:0;width:7px;height:100%;background:linear-gradient(180deg,var(--violet),#5dc3d7,var(--rose))}.kicker{font-size:.88rem;font-weight:800;color:var(--violet)}h1{margin:4px 0 10px;font-size:clamp(1.9rem,4vw,2.6rem);line-height:1.3}h2{margin:0 0 4px;font-size:clamp(1.35rem,2.7vw,1.75rem)}h3{margin:0 0 8px;font-size:1.08rem}.lead{font-size:1.06rem;margin:0 0 14px;max-width:750px}.hero-note{font-size:.92rem;color:var(--muted);margin:0}.progress{margin:22px 0 16px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.step-tab{border:1px solid #d9d8e7;background:white;border-radius:14px;padding:12px 5px;cursor:pointer;color:#4a5069;font-weight:700;font-size:.84rem;line-height:1.35;min-height:64px}.step-tab .step-no{display:block;font-size:.72rem;font-weight:800;color:var(--violet);margin-bottom:2px}.step-tab[aria-current="step"]{background:var(--navy);border-color:var(--navy);color:#fff}.step-tab[aria-current="step"] .step-no{color:#aef0f5}.step-tab:hover:not([aria-current="step"]){background:var(--violet-light)}.workcard{background:white;border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:0 10px 26px rgba(25,36,71,.04)}.step{display:none}.step.active{display:block}.step-head{padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid var(--line)}.step-sub{font-size:.97rem;color:var(--muted);margin:5px 0 0}.field{margin:0 0 19px}.field label,.question{font-size:1rem;font-weight:750;display:block;margin:0 0 7px}.hint{color:var(--muted);font-size:.87rem;margin:0 0 9px}.field input[type=text],.field textarea{width:100%;border:1.5px solid #cbd1e1;background:#fff;border-radius:12px;padding:10px 12px;color:var(--navy);font-size:1rem;min-height:47px;transition:border-color .2s,box-shadow .2s}.field textarea{min-height:80px;resize:vertical}.field input:focus,.field textarea:focus{outline:0;border-color:var(--violet);box-shadow:0 0 0 3px #7255ad26}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.choice-list{display:grid;gap:9px;margin:10px 0 22px}.choice-list.twocol{grid-template-columns:repeat(2,minmax(0,1fr))}.choice{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);padding:11px 12px;border-radius:12px;cursor:pointer;background:#fff}.choice:has(input:checked){border-color:#9b86cd;background:#f6f2fd}.choice input{accent-color:var(--violet);min-width:17px;width:17px;height:17px;margin-top:5px}.choice strong{display:block}.choice .small{font-size:.84rem;color:var(--muted);display:block}.info{background:var(--violet-light);border-right:4px solid var(--violet);padding:14px 17px;border-radius:12px;margin:8px 0 21px}.info.rose{background:var(--rose-light);border-color:var(--rose)}.info p{margin:2px 0 0}.info strong{font-weight:800}.feature{background:#f8f9fc;border:1px solid var(--line);border-radius:14px;padding:14px 15px;margin:0 0 14px}.feature .field{margin:0}.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.flow .field{margin:0 0 12px}.flow-num{font-size:.78rem;font-weight:800;color:var(--violet)}.divider{border-top:1px solid var(--line);padding-top:20px;margin-top:16px}.task{background:#e9f7fa;border:1px solid #b9e3eb;padding:14px 17px;border-radius:14px;margin-bottom:20px}.task p{margin:0}.foot-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:21px;margin-top:26px;flex-wrap:wrap}.btn{appearance:none;border:1px solid var(--line);padding:10px 18px;min-height:46px;border-radius:12px;background:white;color:var(--navy);font-weight:750;cursor:pointer}.btn:hover{background:#f2f2fa}.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}.btn.primary:hover{background:#33416e}.btn.secondary{background:var(--violet-light);border-color:#c8bde5}.bottom-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;padding:16px 3px}.tool-group{display:flex;gap:8px;flex-wrap:wrap}.status{font-size:.86rem;color:var(--success);font-weight:700}.storage-warning{font-size:.85rem;color:var(--muted);margin:2px 4px 0}.site-footer{text-align:center;color:var(--muted);padding:0 20px 28px;font-size:.83rem}.checklist-title{font-weight:800;margin:16px 0 8px}.print-header{display:none}.step-counter{color:var(--muted);font-size:.89rem}.hidden{display:none!important}
+@media(max-width:760px){.shell{padding:17px 12px 40px}.site-header-inner{padding:10px 12px}.hero{padding:24px 18px}.workcard{padding:21px 17px}.progress{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.step-tab{min-height:58px;padding:9px 4px;font-size:.78rem}.cols,.choice-list.twocol{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:450px){.flow{grid-template-columns:1fr}.lead{font-size:.97rem}.home-link{padding:6px 9px;font-size:.82rem}}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{background:white;color:#16203b;font-size:11pt}.site-header,.progress,.bottom-tools,.foot-actions,.site-footer,.hero-note,.storage-warning{display:none!important}.shell{max-width:none;padding:0}.hero{box-shadow:none;border:0;border-radius:0;padding:4px 0 14px}.hero:before{display:none}h1{font-size:24pt}.workcard{border:0;box-shadow:none;padding:0}.step{display:block!important;break-before:page;padding-top:12px}.step:first-of-type{break-before:auto}.step-head{margin-bottom:16px}h2{font-size:18pt}.field,.feature,.info,.choice-list{break-inside:avoid}.field input[type=text],.field textarea{border:1px solid #adb2bf!important;box-shadow:none!important;background:white!important}.cols,.flow{break-inside:avoid}.choice input{accent-color:#755bad}.print-header{display:block}.screen-only{display:none!important}}
 
-    .page { display: none; }
-    .page.active { display: block; }
+/* כרטיס האפיון משתמש במערכת העיצוב של עמודי התחומים: Alef, מאסטהד, גוון מדור, כרטיסי מגזין וריווח אחיד. */
+:root{--hue:275;--accent:hsl(var(--hue) 44% 34%);--ink:hsl(var(--hue) 24% 16%);--muted:hsl(var(--hue) 12% 36%);--tint:hsl(var(--hue) 38% 97%);--soft:hsl(var(--hue) 48% 92%);--line:hsl(var(--hue) 24% 84%);--glow:hsl(var(--hue) 35% 26% / .12);--shadow:0 2px 4px hsl(var(--hue) 30% 20% / .03),0 16px 40px var(--glow);--navy:var(--ink);--violet:var(--accent);--violet-light:var(--soft);--rose:#a83d75;--rose-light:#f8eaf2;--success:#116f68}
+html{scroll-padding-top:94px}
+body{font-family:Alef,Arial,sans-serif;font-size:16px;line-height:1.8;color:var(--ink);background:radial-gradient(ellipse at 100% 0,hsl(var(--hue) 50% 91% / .7),transparent 700px),linear-gradient(160deg,#fbfaf7,var(--tint) 55%,#faf9f6)}
+button,input,textarea{font-family:inherit}
+.masthead{position:sticky;top:0;z-index:30;box-shadow:0 2px 18px #24193508}
+.masthead .bar{max-width:1160px}
+.masthead .brand{font-weight:700;text-decoration:none}
+.masthead .brand img{width:42px;height:42px}
+.masthead .home{background:white;border:1px solid var(--line);border-radius:24px;padding:6px 15px;color:var(--accent);text-decoration:none}
+.shell{max-width:1100px;margin:auto;padding:26px 24px 48px}
+.hero.prd-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(225px,.75fr);gap:32px;align-items:center;padding:32px 38px;border:1px solid white;border-radius:28px;background:linear-gradient(125deg,#fff 10%,hsl(var(--hue) 55% 94%) 70%,hsl(var(--hue) 52% 87%));box-shadow:var(--shadow);overflow:hidden;margin:0 0 22px;min-height:230px}
+.hero.prd-hero:before{display:none}
+.prd-hero__copy{min-width:0}
+.prd-hero .hero-icon{display:grid;place-items:center;width:52px;height:52px;margin:0 0 16px;background:white;border:1px solid var(--line);border-radius:16px;color:var(--accent);box-shadow:0 6px 16px var(--glow);transform:rotate(-5deg)}
+.prd-hero .hero-icon svg{width:34px;height:34px;transform:rotate(5deg)}
+.prd-hero .kicker{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.05em;margin:0 0 8px}
+.prd-hero h1{margin:0 0 10px;font-size:clamp(32px,4vw,50px);font-weight:700;letter-spacing:-.025em;color:var(--ink)}
+.prd-hero .lead{font-size:17px;color:var(--muted);line-height:1.85;max-width:52ch;margin:0 0 10px}
+.prd-hero .hero-note{font-size:14px;color:var(--accent);margin:0}
+.prd-hero__visual{min-width:0;display:grid;place-items:center}
+.prd-hero__symbol{height:180px;aspect-ratio:1.15;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#fff 54%,hsl(var(--hue) 50% 92%) 55% 72%,transparent 73%)}
+.prd-hero__symbol svg{width:100%;height:100%}
+.progress{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0 0 20px;scroll-margin-top:92px}
+.step-tab{border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:14px;padding:12px 9px;min-height:78px;background:linear-gradient(105deg,#fff 48%,var(--tint));box-shadow:0 2px 5px #24193505,0 8px 24px var(--glow);color:var(--ink);font-size:.86rem;line-height:1.4;transition:transform .15s,box-shadow .15s}
+.step-tab .step-no{color:var(--accent);font-size:12px}
+.step-tab[aria-current="step"]{background:var(--accent);color:white;border-color:var(--accent);box-shadow:0 8px 26px var(--glow)}
+.step-tab[aria-current="step"] .step-no{color:white}
+.step-tab:hover:not([aria-current="step"]){background:var(--soft);transform:translateY(-2px);box-shadow:0 12px 25px var(--glow)}
+.workcard{position:relative;max-width:990px;margin:0 auto;background:white;border:1px solid white;border-radius:24px;box-shadow:var(--shadow);padding:40px 54px}
+.workcard:before{content:"";display:block;width:54px;height:4px;background:var(--accent);border-radius:4px;margin-bottom:24px}
+.step-head{display:block;border-bottom:1px solid var(--line);padding:0 0 18px;margin:0 0 24px}
+.step-head h2{font-size:clamp(25px,3vw,34px);font-weight:700;color:var(--ink);line-height:1.35}
+.step-sub{font-size:16px;color:var(--muted);line-height:1.75}
+.field label,.question{font-weight:700;color:var(--ink)}
+.hint{color:var(--muted);font-size:14px}
+.field input[type=text],.field textarea{border:1.5px solid var(--line);background:#fff;border-radius:12px;color:var(--ink);font-size:16px;min-height:48px}
+.field input:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px hsl(var(--hue) 35% 65% / .18)}
+.info{background:var(--tint);border-color:var(--accent);border-radius:14px}
+.info.rose{background:var(--rose-light);border-color:var(--rose)}
+.feature{background:var(--tint);border-color:var(--line)}
+.task{background:hsl(190 55% 96%);border-color:hsl(190 30% 82%)}
+.choice{border-color:var(--line);border-radius:12px}
+.choice:has(input:checked){background:var(--soft);border-color:var(--accent)}
+.choice input{accent-color:var(--accent)}
+.btn{border:1px solid var(--line);border-radius:24px;color:var(--accent);background:white;font-weight:700}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:white}
+.btn.primary:hover{background:hsl(var(--hue) 44% 27%)}
+.btn.secondary{background:var(--tint);border-color:var(--line)}
+.step-counter,.storage-warning{color:var(--muted)}
+.site-footer{font-size:12px;color:var(--muted);padding:0 20px 28px;margin:0}
+@media(max-width:760px){
+.shell{padding:18px 14px 35px}
+.hero.prd-hero{grid-template-columns:1fr;padding:25px 22px;gap:0;min-height:0}
+.prd-hero__visual{display:none}
+.progress{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.step-tab{min-height:62px;padding:10px 6px;font-size:13px}
+.workcard{padding:26px 21px}
+}
+@media(max-width:420px){.masthead .bar{gap:8px}.masthead .brand{font-size:17px}.masthead .brand img{width:34px;height:34px}.masthead .home{padding:5px 10px}.hero.prd-hero h1{font-size:31px}}
+@media print{
+body{background:#fff!important}
+.masthead,.progress,.bottom-tools,.foot-actions,.site-footer,.storage-warning{display:none!important}
+.shell{max-width:none;padding:0}
+.hero.prd-hero{display:block;min-height:0;border:0;box-shadow:none;padding:0 0 15px;background:#fff}
+.prd-hero__visual,.prd-hero .hero-icon{display:none}
+.workcard{box-shadow:none;border:0;padding:0;max-width:none}
+.workcard:before{display:none}
+.step{display:block!important;break-before:page;padding-top:12px}
+.step:first-of-type{break-before:auto}
+}
 
-    .form-input {
-      width: 100%;
-      padding: 12px 16px;
-      border: 2px solid #e2e8f0;
-      border-radius: 12px;
-      font-size: 16px;
-      font-family: 'Heebo', sans-serif;
-      transition: all 0.3s ease;
-    }
 
-    .form-input:focus {
-      outline: none;
-      border-color: #ec4899;
-      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.1);
-    }
+/* עמוד השאלות — מאמצות את אסתטיקת המגזין של עמודי התחומים:
+   שטחי קריאה נקיים, כרטיסי שאלה עדינים וממשק טופס אחיד. */
+.prd-question-page{
+  background:#fff;
+  border-radius:24px;
+  border:1px solid #fff;
+  box-shadow:var(--shadow);
+  padding:40px clamp(24px,5vw,54px) 34px;
+}
+.prd-question-page::before{
+  content:"";display:block;width:54px;height:4px;
+  border-radius:4px;background:var(--accent);margin-bottom:27px;
+}
+.prd-question-page .step-head{
+  position:relative;padding:0 0 22px;margin:0 0 23px;
+  border-bottom:1px solid var(--line);
+}
+.prd-question-page .step-head::after{
+  content:"";position:absolute;bottom:-1px;right:0;
+  width:64px;height:2px;border-radius:2px;background:var(--accent);
+}
+.prd-question-page .step-head h2{
+  margin:0 0 8px;color:var(--ink);font-size:clamp(24px,2.8vw,33px);
+  font-weight:700;line-height:1.35;letter-spacing:-.012em;
+}
+.prd-question-page .step-sub{color:var(--muted);font-size:15.5px;line-height:1.75}
+.prd-question-page .step > .field,
+.prd-question-page .step > .cols > .field,
+.prd-question-page .divider > .field{
+  padding:17px 20px 19px;margin:0 0 14px;
+  background:linear-gradient(110deg,#fff 70%,var(--tint));
+  border:1px solid var(--line);border-radius:17px;
+  box-shadow:0 2px 5px #24193504;
+  transition:border-color .18s,box-shadow .18s;
+}
+.prd-question-page .step > .field:focus-within,
+.prd-question-page .step > .cols > .field:focus-within,
+.prd-question-page .divider > .field:focus-within{
+  border-color:var(--accent);box-shadow:0 3px 16px var(--glow);
+}
+.prd-question-page .cols{gap:0 14px}
+.prd-question-page .field label{
+  display:flex;align-items:flex-start;gap:9px;
+  color:var(--ink);font-size:16px;font-weight:700;
+  margin:0 0 7px;line-height:1.65;
+}
+.prd-question-page .field label::before{
+  content:"";flex:none;margin-top:.45em;
+  width:4px;height:14px;border-radius:4px;background:var(--accent);
+}
+.prd-question-page .hint{font-size:13.5px;color:var(--muted);line-height:1.65}
+.prd-question-page .field input[type=text],
+.prd-question-page .field textarea{
+  background:#fff;border:1px solid #c4c8d6;
+  border-radius:10px;font-size:16px;line-height:1.65;
+  padding:11px 13px;color:var(--ink);
+}
+.prd-question-page .field textarea{min-height:85px}
+.prd-question-page .field input::placeholder,
+.prd-question-page .field textarea::placeholder{color:#7d8190;opacity:1}
+.prd-question-page .field input:focus-visible,
+.prd-question-page .field textarea:focus-visible{
+  outline:2px solid var(--accent);outline-offset:1px;
+  border-color:var(--accent);box-shadow:none;
+}
+.prd-question-page .question{
+  font-weight:700;color:var(--ink);font-size:17px;
+  border-bottom:1px solid var(--line);padding-bottom:10px;margin:23px 0 13px;
+}
+.prd-question-page .choice-list{
+  margin:11px 0 20px;padding:12px;
+  border:1px solid var(--line);border-radius:17px;
+  background:var(--tint);gap:9px;
+}
+.prd-question-page .choice{
+  align-items:flex-start;background:#fff;border:1px solid var(--line);
+  border-radius:12px;min-height:52px;padding:12px 14px;margin:0;
+  transition:border-color .2s,background-color .2s,transform .2s;
+  font-size:15.5px;line-height:1.6;
+}
+.prd-question-page .choice:hover{border-color:var(--accent);background:#fff}
+.prd-question-page .choice:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.prd-question-page .choice:has(input:checked){
+  background:hsl(var(--hue) 48% 95%);border-color:var(--accent);
+}
+.prd-question-page .choice input{
+  margin-top:3px;accent-color:var(--accent);width:18px;height:18px;
+}
+.prd-question-page .choice .small{font-size:13.5px;line-height:1.5;margin-top:3px}
+.prd-question-page .info{
+  padding:17px 21px;border-radius:15px;
+  border:1px solid var(--line);border-inline-start:4px solid var(--accent);
+  box-shadow:none;margin:10px 0 16px;background:var(--tint);
+}
+.prd-question-page .info.rose{
+  border-inline-start-color:var(--rose);background:var(--rose-light);
+}
+.prd-question-page .info strong{font-size:16.5px;color:var(--ink)}
+.prd-question-page .info p{font-size:15px;line-height:1.8;color:var(--muted)}
+.prd-question-page .feature{
+  border:1px solid var(--line);border-radius:16px;
+  border-inline-start:4px solid var(--accent);
+  background:linear-gradient(110deg,#fff,var(--tint));
+  padding:17px 20px;margin-bottom:12px;
+}
+.prd-question-page .feature .field{margin:0}
+.prd-question-page .flow{gap:12px;margin-top:14px}
+.prd-question-page .flow .field{
+  padding:13px 15px 16px;margin:0 0 3px;
+  border:1px solid var(--line);border-radius:14px;
+  background:var(--tint);
+}
+.prd-question-page .flow .field:focus-within{
+  border-color:var(--accent);background:#fff;
+}
+.prd-question-page .flow-num{
+  color:var(--accent);font-weight:700;font-size:12px;
+  background:#fff;padding:1px 6px;border-radius:6px;
+  border:1px solid var(--line);
+}
+.prd-question-page .divider{
+  padding-top:18px;margin-top:23px;border-color:var(--line);
+}
+.prd-question-page .task{
+  padding:17px 19px;border-radius:14px;
+  background:hsl(192 40% 97%);
+  border:1px solid hsl(192 30% 83%);
+  border-inline-start:4px solid #187c97;
+}
+.prd-question-page .foot-actions{
+  margin-top:27px;border-color:var(--line);gap:10px;
+}
+.prd-question-page .btn{padding:9px 20px;min-height:44px}
+.prd-question-page .step-counter{color:var(--muted);font-size:13px}
+@media(max-width:760px){
+  .prd-question-page{padding:22px 18px 25px;border-radius:19px}
+  .prd-question-page .step > .field,
+  .prd-question-page .step > .cols > .field,
+  .prd-question-page .divider > .field{padding:14px 14px 16px}
+  .prd-question-page .flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .prd-question-page .choice-list.twocol{grid-template-columns:1fr}
+}
+@media(max-width:460px){
+  .prd-question-page .flow{grid-template-columns:1fr}
+  .prd-question-page .foot-actions{justify-content:space-between}
+  .prd-question-page .step-counter{order:3;width:100%;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){
+  .prd-question-page *{transition:none!important;animation:none!important}
+}
+@media print{
+  .prd-question-page{padding:0;border:0;box-shadow:none}
+  .prd-question-page::before{display:none}
+  .prd-question-page .step > .field,
+  .prd-question-page .step > .cols > .field,
+  .prd-question-page .divider > .field,
+  .prd-question-page .feature,.prd-question-page .flow .field{
+    background:white!important;border:1px solid #bbb!important;
+    box-shadow:none!important;break-inside:avoid;
+  }
+  .prd-question-page .choice-list{background:white!important}
+}
 
-    .form-label {
-      display: block;
-      font-weight: 600;
-      color: #1e293b;
-      margin-bottom: 8px;
-      margin-top: 16px;
-    }
-
-    .form-description {
-      font-size: 14px;
-      color: #64748b;
-      margin-bottom: 8px;
-      line-height: 1.5;
-    }
-
-    .btn-primary {
-      padding: 12px 24px;
-      background: linear-gradient(to right, #ec4899, #db2777);
-      color: white;
-      border: none;
-      border-radius: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      font-size: 16px;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 25px rgba(236, 72, 153, 0.3);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .checkbox-container {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      background: #f8fafc;
-      border-radius: 12px;
-      margin: 8px 0;
-      cursor: pointer;
-      transition: all 0.3s ease;
-    }
-
-    .checkbox-container:hover {
-      background: #f1f5f9;
-    }
-
-    .checkbox-container input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
-      cursor: pointer;
-      accent-color: #ec4899;
-    }
-
-    .checkbox-label {
-      flex: 1;
-      cursor: pointer;
-      color: #1e293b;
-      font-weight: 500;
-    }
-
-    .alert {
-      padding: 16px;
-      border-radius: 12px;
-      margin: 16px 0;
-      font-weight: 500;
-    }
-
-    .alert-success {
-      background: #d1fae5;
-      color: #065f46;
-      border: 2px solid #6ee7b7;
-    }
-
-    .alert-warning {
-      background: #fef3c7;
-      color: #92400e;
-      border: 2px solid #fcd34d;
-    }
-
-    .textarea {
-      width: 100%;
-      padding: 12px 16px;
-      border: 2px solid #e2e8f0;
-      border-radius: 12px;
-      font-size: 16px;
-      font-family: 'Heebo', sans-serif;
-      min-height: 100px;
-      resize: vertical;
-    }
-
-    .textarea:focus {
-      outline: none;
-      border-color: #ec4899;
-      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.1);
-    }
-
-    .loading-spinner {
-      display: inline-block;
-      width: 20px;
-      height: 20px;
-      border: 3px solid rgba(255, 255, 255, 0.3);
-      border-radius: 50%;
-      border-top-color: white;
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    @media print {
-      body { background: white !important; }
-      .fixed, footer, header button, .sparkle { display: none !important; }
-      #page-home { display: none !important; }
-      #page-form { display: block !important; }
-      .bg-gradient-to-br, .bg-gradient-to-r, .backdrop-blur-sm { background: white !important; }
-      .form-input, .textarea { border: 1px solid #ccc !important; box-shadow: none !important; }
-      .btn-primary, button[type="button"] { display: none !important; }
-      .rounded-3xl, .rounded-2xl, .rounded-xl { border: 1px solid #e2e8f0; }
-    }
-  </style>
-  <style>body { box-sizing: border-box; }</style>
- </head>
- <body class="h-full bg-gradient-to-br from-slate-50 via-purple-50 to-pink-50 text-slate-800 overflow-auto">
-  <header class="no-print sticky top-0 z-50 bg-white/90 backdrop-blur-sm border-b border-pink-100 shadow-sm">
-   <div class="max-w-4xl mx-auto px-6 py-3 flex items-center justify-between">
-    <img src="../icon/logo.png" alt="פורצות דרך" class="h-10 w-auto">
-    <a href="../strongermenu-2026.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-pink-50 hover:bg-pink-100 text-pink-700 font-medium transition-all text-sm border border-pink-200"> <span>🏠</span> <span>דף הבית</span> </a>
-   </div>
-  </header>
-  <div class="min-h-full w-full relative"><!-- Floating Decorative Elements -->
-   <div class="fixed inset-0 pointer-events-none overflow-hidden">
-    <div class="absolute top-20 right-10 w-32 h-32 bg-gradient-to-br from-pink-300/30 to-purple-300/30 blob float-animation"></div>
-    <div class="absolute top-40 left-20 w-24 h-24 bg-gradient-to-br from-cyan-300/30 to-blue-300/30 blob float-animation float-delay-1"></div>
-    <div class="absolute bottom-40 right-1/4 w-40 h-40 bg-gradient-to-br from-violet-300/20 to-pink-300/20 blob float-animation float-delay-2"></div>
-    <div class="sparkle top-32 left-1/3" style="animation-delay: 0s; background: #ec4899;"></div>
-    <div class="sparkle top-1/4 right-1/4" style="animation-delay: 0.5s; background: #a855f7;"></div>
-    <div class="sparkle bottom-1/3 left-1/4" style="animation-delay: 1s; background: #ec4899;"></div>
-   </div><!-- HOME PAGE -->
-   <div id="page-home" class="page active relative z-10 max-w-4xl mx-auto px-6 py-12"><!-- Header Navigation -->
-    <header class="mb-12 flex items-center justify-between">
-     <a href="../strongermenu-2026.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/60 hover:bg-white text-pink-600 font-medium transition-all shadow-sm hover:shadow-md backdrop-blur-sm border border-white/50"> <span class="text-xl">🏠</span> <span>חזרה לדף הבית</span> </a>
-    </header><!-- Hero Section -->
-    <header class="text-center mb-16 slide-up">
-     <h1 id="main-title" class="title-font text-4xl md:text-6xl mb-4 text-transparent bg-clip-text bg-gradient-to-r from-pink-600 via-purple-600 to-pink-700 leading-tight">אפיון מוצר</h1>
-     <p class="text-2xl md:text-3xl text-purple-600 font-light">הגבול שבין רעיון למציאות</p>
-    </header><!-- Intro Section -->
-    <section class="mb-16 slide-up slide-delay-1">
-     <div class="bg-gradient-to-br from-white/40 to-white/20 backdrop-blur-sm rounded-3xl p-8 border border-white/30 card-hover">
-      <p id="intro-text" class="text-xl text-slate-700 leading-relaxed mb-6">לכולן יש רעיונות.<br>
-        לפעמים הם מבריקים, לפעמים מרגשים, לפעמים נשמעים כמו הדבר הבא.</p>
-      <div class="bg-gradient-to-r from-pink-200/50 to-purple-200/50 rounded-2xl p-6 border-r-4 border-pink-500">
-       <p class="text-lg text-slate-800 font-medium mb-2">אבל ברגע ששואלים:</p>
-       <p class="text-2xl text-pink-700 font-bold">איך זה בדיוק עובד? 🤔</p>
-      </div>
-      <p class="text-lg text-slate-700 mt-6">כאן הרבה רעיונות נעצרים.</p>
-     </div>
-    </section><!-- What is Product Specification -->
-    <section class="mb-16 slide-up slide-delay-2">
-     <div class="text-center mb-8">
-      <h2 class="text-3xl font-bold text-slate-900 mb-2">מה זה אפיון מוצר?</h2>
-      <div class="w-24 h-1 bg-gradient-to-r from-pink-500 to-purple-500 mx-auto rounded-full"></div>
-     </div>
-     <div class="bg-gradient-to-br from-purple-100/40 to-pink-100/30 rounded-3xl p-8 border border-pink-300/30">
-      <p class="text-lg text-slate-800 leading-relaxed mb-6">בשלב הזה בתוכנית פורצות דרך, אנחנו לומדות את אחד הרגעים הכי משמעותיים בתהליך יזמי — <span class="text-pink-700 font-bold">אפיון מוצר</span>.</p>
-      <p class="text-xl text-center text-slate-900 font-medium py-4 px-6 bg-white/40 rounded-2xl">💡 זה השלב שבו השראה מפסיקה להיות רעיון באוויר, ומתחילה לקבל צורה.</p>
-     </div>
-    </section><!-- Idea vs Specification -->
-    <section class="mb-16 slide-up slide-delay-3">
-     <h2 class="text-3xl font-bold text-center mb-8 text-slate-900">רעיון הוא התחלה. אפיון הוא החלטה.</h2>
-     <div class="grid md:grid-cols-2 gap-6 mb-8"><!-- Idea Card -->
-      <div class="bg-gradient-to-br from-cyan-200/40 to-blue-200/30 rounded-2xl p-6 border border-cyan-300/40 card-hover">
-       <div class="text-4xl mb-4">
-        💭
-       </div>
-       <h3 class="text-xl font-bold text-cyan-800 mb-3">רעיון</h3>
-       <p class="text-slate-800">אומר מה אנחנו <span class="text-cyan-800 font-semibold">רוצות לפתור</span></p>
-      </div><!-- Specification Card -->
-      <div class="bg-gradient-to-br from-pink-200/40 to-purple-200/30 rounded-2xl p-6 border border-pink-300/40 card-hover">
-       <div class="text-4xl mb-4">
-        📋
-       </div>
-       <h3 class="text-xl font-bold text-pink-800 mb-3">אפיון</h3>
-       <p class="text-slate-800">שואל: <span class="text-pink-800 font-semibold">איך זה קורה בפועל?</span></p>
-      </div>
-     </div><!-- Not Through These -->
-     <div class="bg-white/50 rounded-2xl p-6 mb-6">
-      <p class="text-center text-slate-800 mb-4">לא דרך...</p>
-      <div class="flex flex-wrap justify-center gap-3"><span class="px-4 py-2 bg-red-200/40 text-red-800 rounded-full text-sm line-through">עיצוב יפה</span> <span class="px-4 py-2 bg-red-200/40 text-red-800 rounded-full text-sm line-through">סלוגן</span> <span class="px-4 py-2 bg-red-200/40 text-red-800 rounded-full text-sm line-through">מצגת מושקעת</span>
-      </div>
-     </div><!-- Through Clarity -->
-     <div class="bg-gradient-to-r from-green-200/50 to-emerald-200/40 rounded-2xl p-6 border border-green-300/40 text-center">
-      <p class="text-lg text-slate-800 mb-2">אלא דרך</p>
-      <p class="text-3xl font-bold text-green-800">✨ בהירות ✨</p>
-     </div>
-    </section><!-- The Three Questions -->
-    <section class="mb-16">
-     <h2 class="text-2xl font-bold text-center mb-8 text-slate-900">השאלות שחייבים לענות עליהן:</h2>
-     <div class="space-y-4">
-      <div class="bg-gradient-to-r from-violet-200/40 to-purple-200/40 rounded-xl p-5 border border-violet-300/40 card-hover flex items-center gap-4"><span class="text-3xl">👤</span>
-       <p class="text-lg text-slate-900">מה המשתמשת עושה?</p>
-      </div>
-      <div class="bg-gradient-to-r from-purple-200/40 to-pink-200/40 rounded-xl p-5 border border-purple-300/40 card-hover flex items-center gap-4"><span class="text-3xl">➡️</span>
-       <p class="text-lg text-slate-900">מה קורה אחר כך?</p>
-      </div>
-      <div class="bg-gradient-to-r from-pink-200/40 to-rose-200/40 rounded-xl p-5 border border-pink-300/40 card-hover flex items-center gap-4"><span class="text-3xl">🎯</span>
-       <p class="text-lg text-slate-900">ומה היא מקבלת בסוף?</p>
-      </div>
-     </div>
-     <div class="mt-8 text-center">
-      <div class="inline-block bg-amber-200/40 rounded-2xl p-6 border border-amber-300/50">
-       <p class="text-lg text-amber-950">⚠️ אם אי אפשר להסביר את זה בצורה פשוטה וברורה —<br><span class="font-bold text-amber-950">זה עדיין רעיון, לא מוצר.</span></p>
-      </div>
-     </div>
-    </section><!-- Why Critical -->
-    <section class="mb-16">
-     <div class="bg-gradient-to-br from-rose-200/40 to-purple-200/40 rounded-3xl p-8 border border-rose-300/30">
-      <h2 class="text-2xl font-bold text-center mb-6 text-slate-900">למה זה רגע קריטי בתהליך? 🔥</h2>
-      <p class="text-xl text-center text-slate-800 mb-8">כי כאן מתגלים הפערים.</p>
-      <div class="space-y-4">
-       <div class="flex items-start gap-3 bg-white/40 rounded-xl p-4"><span class="text-2xl">😅</span>
-        <p class="text-slate-800">לפעמים יש כוונה טובה — אבל <span class="text-pink-800 font-medium">אין פעולה מרכזית ברורה</span></p>
-       </div>
-       <div class="flex items-start gap-3 bg-white/40 rounded-xl p-4"><span class="text-2xl">🤷</span>
-        <p class="text-slate-800">לפעמים יש ערך גדול — אבל <span class="text-pink-800 font-medium">אין סדר</span></p>
-       </div>
-       <div class="flex items-start gap-3 bg-white/40 rounded-xl p-4"><span class="text-2xl">😬</span>
-        <p class="text-slate-800">ולפעמים הכול נשמע מרשים — אבל <span class="text-pink-800 font-medium">לא באמת קורה כלום</span></p>
-       </div>
-      </div>
-      <div class="bg-white/40 rounded-2xl p-6 text-center mt-6">
-       <p class="text-lg text-slate-800 mb-2">יזמות מקצועית לא נשענת על תחושה.</p>
-       <p class="text-2xl font-bold text-slate-900">היא נשענת על דיוק. 🎯</p>
-      </div>
-     </div>
-    </section><!-- Porazot Derech Way -->
-    <section class="mb-16">
-     <div class="bg-gradient-to-r from-pink-500/20 via-purple-500/20 to-pink-500/20 rounded-3xl p-8 border border-pink-400/30">
-      <p class="text-lg text-slate-800 mb-4">בפורצות דרך אנחנו לא עוצרות בהשראה.</p>
-      <p class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-600 via-purple-600 to-pink-700">אנחנו מתרגמות אותה לפעולה. 🚀</p>
-     </div>
-    </section><!-- What Includes -->
-    <section class="mb-16">
-     <h2 class="text-3xl font-bold text-center mb-8 text-slate-900">אז מה כולל אפיון בשלב הזה?</h2>
-     <div class="bg-white/50 rounded-2xl p-6 mb-8 text-center">
-      <p class="text-slate-800">אנחנו לא כותבות מסמך טכני של סטארטאפ.</p>
-      <p class="text-xl font-semibold text-slate-900 mt-2">אנחנו מייצרות בהירות. 💎</p>
-     </div>
-     <p class="text-center text-slate-800 mb-8">לפני שעוברים לבנות אבטיפוס, שלושה דברים חייבים להיות ברורים:</p><!-- Three Steps Progress -->
-     <div class="relative">
-      <div class="absolute top-1/2 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 via-purple-500 to-pink-500 -translate-y-1/2 rounded-full hidden md:block"></div>
-      <div class="grid md:grid-cols-3 gap-6">
-       <div class="progress-step text-center">
-        <div class="step-icon w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-cyan-400 to-cyan-600 rounded-full flex items-center justify-center text-3xl shadow-lg">
-         1️⃣
-        </div>
-        <div class="bg-cyan-500/30 rounded-xl p-4 border border-cyan-500/40">
-         <p class="text-cyan-900 font-medium">מהי הפעולה המרכזית?</p>
-        </div>
-       </div>
-       <div class="progress-step text-center">
-        <div class="step-icon w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center text-3xl shadow-lg">
-         2️⃣
-        </div>
-        <div class="bg-purple-500/30 rounded-xl p-4 border border-purple-500/40">
-         <p class="text-purple-900 font-medium">מה קורה צעד אחרי צעד?</p>
-        </div>
-       </div>
-       <div class="progress-step text-center">
-        <div class="step-icon w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center text-3xl shadow-lg">
-         3️⃣
-        </div>
-        <div class="bg-pink-500/30 rounded-xl p-4 border border-pink-500/40">
-         <p class="text-pink-900 font-medium">מה התוצאה שהיא מקבלת?</p>
-        </div>
-       </div>
-      </div>
-     </div>
-     <div class="mt-8 text-center">
-      <div class="inline-block bg-green-500/30 rounded-2xl p-6 border border-green-500/40">
-       <p class="text-lg text-green-900">✅ כשהשלושה האלה מדויקים — <span class="font-bold text-green-950">אפשר להתחיל לבנות!</span></p>
-      </div>
-     </div>
-    </section><!-- Transformation -->
-    <section class="mb-16">
-     <h2 class="text-3xl font-bold text-center mb-8 text-slate-900">מהרגע הזה – מתחילים לראות מוצר 👀</h2>
-     <div class="bg-gradient-to-br from-indigo-100/40 to-purple-100/40 rounded-3xl p-8 border border-indigo-300/30">
-      <p class="text-center text-slate-800 mb-8">אפיון הוא לא סוף הדרך. <span class="font-bold text-slate-900">הוא המעבר.</span></p>
-      <div class="space-y-4">
-       <div class="flex items-center justify-center gap-4 bg-white/40 rounded-xl p-4"><span class="text-pink-800 font-bold">למבנה</span> <span class="text-2xl">←</span> <span class="text-indigo-800">מרעיון</span>
-       </div>
-       <div class="flex items-center justify-center gap-4 bg-white/40 rounded-xl p-4"><span class="text-pink-800 font-bold">לעשייה</span> <span class="text-2xl">←</span> <span class="text-indigo-800">מחשיבה</span>
-       </div>
-       <div class="flex items-center justify-center gap-4 bg-white/40 rounded-xl p-4"><span class="text-pink-800 font-bold">לאבטיפוס</span> <span class="text-2xl">←</span> <span class="text-indigo-800">מהשראה</span>
-       </div>
-      </div>
-     </div>
-    </section><!-- Closing -->
-    <section class="mb-12">
-     <div class="bg-gradient-to-br from-pink-200/40 via-purple-200/40 to-violet-200/30 rounded-3xl p-10 border border-pink-300/40 text-center">
-      <p class="text-xl text-slate-800 mb-6">ובדיוק כאן, הבנות של פורצות דרך לוקחות צעד נוסף קדימה —<br><span class="text-slate-900 font-medium">ומתחילות לבנות משהו שאפשר לראות, לגעת ולהציג.</span></p>
-      <div class="space-y-4 py-6">
-       <p class="text-2xl"><span class="text-amber-700">⚡ רעיון הוא ניצוץ.</span></p>
-       <p class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-600 via-purple-600 to-pink-700">💡 אבל אפיון הוא התכנון שמדליק את האור.</p>
-      </div>
-     </div>
-    </section><!-- Product Specification Button -->
-    <section class="mb-16 text-center"><button id="spec-button" onclick="goToForm()" class="px-10 py-5 bg-gradient-to-r from-pink-500 via-pink-600 to-pink-700 text-white font-bold text-lg rounded-3xl shadow-2xl hover:shadow-pink-600/70 transition-all transform hover:scale-105 active:scale-95 border-b-4 border-pink-900"> 📋 אפיון מוצר </button>
-    </section>
-   </div><!-- FORM PAGE -->
-   <div id="page-form" class="page relative z-10 max-w-4xl mx-auto px-6 py-12">
-    <div class="print-only print-sheet">
-     <div class="print-header avoid-break">
-      <div class="print-header-top">
-       <div>
-        <p class="print-brand">פורצות דרך</p>
-        <p class="print-activity">אפיון מוצר</p>
-       </div>
-       <img src="../icon/logo.png" class="print-logo" alt="פורצות דרך">
-      </div>
-      <div class="print-meta">
-       <div><strong>משתתפות:</strong> ____________________</div>
-       <div><strong>קבוצה:</strong> ____________________</div>
-       <div><strong>תאריך:</strong> ____________________</div>
-      </div>
-     </div>
-     <div class="print-title-block avoid-break">
-      <h1 class="print-h1">אפיון מוצר</h1>
-      <h2 class="print-h2">מעבירות רעיון לתוכנית מוצר ברורה</h2>
-     </div>
-     <div class="print-info-box">לפני המילוי: מנסחות בעיה מדויקת, מגדירות קהל יעד ומוודאות ערך ברור למשתמשת.</div>
-    </div>
-    <header class="mb-12 flex items-center justify-between"><button onclick="goToHome()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/60 hover:bg-white text-pink-600 font-medium transition-all shadow-sm hover:shadow-md backdrop-blur-sm border border-white/50"> <span class="text-xl">←</span> <span>חזרה</span> </button>
-    </header>
-    <div class="text-center mb-12">
-     <h1 class="title-font text-4xl md:text-5xl mb-2 text-transparent bg-clip-text bg-gradient-to-r from-pink-600 via-purple-600 to-pink-700">📋 פרטי הפרויקט</h1>
-     <p class="text-xl text-slate-700">בואו נבנה אפיון חזק וברור</p>
-    </div>
-    <div class="bg-gradient-to-br from-white/50 to-white/30 backdrop-blur-sm rounded-3xl p-10 border border-white/30">
-     <form id="spec-form"><!-- Product Name -->
-      <div><label class="form-label">שם המוצר:</label>
-       <p class="form-description">איך נקרא המוצר שאתן בונות?</p><input type="text" id="product_name" placeholder="הקלידי את שם המוצר..." class="form-input" required>
-      </div><!-- Participants -->
-      <div><label class="form-label">שמות המשתתפות:</label>
-       <p class="form-description">מי עובדות על הפרויקט הזה?</p><input type="text" id="participants" placeholder="הקלידי את השמות..." class="form-input" required>
-      </div><!-- Core Value -->
-      <div><label class="form-label">1️⃣ מה הליבה של המוצר במשפט אחד חד וברור?</label>
-       <p class="form-description">בלי תיאור ארוך. בלי "גם וגם". משפט אחד.</p><input type="text" id="core_value" placeholder="הקלידי את התשובה..." class="form-input" required>
-      </div><!-- Problem -->
-      <div><label class="form-label">2️⃣ מה הבעיה המדויקת שהפרסונה חווה?</label>
-       <p class="form-description">לא תיאור כללי. מצב קונקרטי מהחיים שלה.</p><textarea id="problem" placeholder="הקלידי את התשובה..." class="textarea" required></textarea>
-      </div><!-- Main Action -->
-      <div><label class="form-label">3️⃣ מה הפעולה המרכזית שהמשתמשת תבצע במוצר?</label>
-       <p class="form-description">מה היא עושה בפועל? לוחצת? מזינה? מפעילה? מקבלת?</p><input type="text" id="main_action" placeholder="הקלידי את התשובה..." class="form-input" required>
-      </div><!-- Out of Scope -->
-      <div><label class="form-label">4️⃣ מה לא נכנס למוצר בשלב הזה?</label>
-       <p class="form-description">מה נשאר בחוץ כדי לשמור על מיקוד?</p><textarea id="out_of_scope" placeholder="הקלידי את התשובה..." class="textarea" required></textarea>
-      </div><!-- Success Metric -->
-      <div><label class="form-label">5️⃣ איך נדע שהמוצר באמת עובד עבורה?</label>
-       <p class="form-description">מהו שינוי ברור שקורה אחרי השימוש?</p><textarea id="success_metric" placeholder="הקלידי את התשובה..." class="textarea" required></textarea>
-      </div><!-- Unique Value -->
-      <div><label class="form-label">6️⃣ למה שמישהי תבחר דווקא במוצר הזה?</label>
-       <p class="form-description">מה הערך הייחודי או היתרון הבולט?</p><input type="text" id="unique_value" placeholder="הקלידי את התשובה..." class="form-input" required>
-      </div><!-- Checklist -->
-      <div class="mt-12 pt-8 border-t border-slate-300">
-       <h3 class="text-2xl font-bold text-slate-900 mb-6">✅ בדיקת סגירה לפני מעבר לעץ מוצר</h3>
-       <p class="text-slate-700 mb-6">סמנו את כל הנקודות שברורות:</p>
-       <div class="space-y-3"><label class="checkbox-container"> <input type="checkbox" id="checklist_core" required> <span class="checkbox-label">הליבה ברורה במשפט אחד</span> </label> <label class="checkbox-container"> <input type="checkbox" id="checklist_action" required> <span class="checkbox-label">יש פעולה מרכזית אחת</span> </label> <label class="checkbox-container"> <input type="checkbox" id="checklist_scope" required> <span class="checkbox-label">ברור מה נכנס ומה לא</span> </label> <label class="checkbox-container"> <input type="checkbox" id="checklist_metric" required> <span class="checkbox-label">ברור איזה שינוי נוצר</span> </label>
-       </div>
-      </div>
-      <div id="form-alert" class="alert alert-warning" style="display: none; margin-top: 16px;">
-       💡 אם אחד מהסעיפים לא ברור – חוזרות ומדייקות!
-      </div>
-      <div class="mt-8 flex gap-4 justify-center"><button type="button" onclick="goToHome()" class="px-8 py-3 bg-slate-300 hover:bg-slate-400 text-slate-900 font-semibold rounded-xl transition-all">חזרה</button> <button type="button" onclick="printToPDF()" class="btn-primary px-8 py-3 flex items-center gap-2 justify-center min-w-[200px]"> <span>🖨️ הדפסה ל-PDF</span> </button>
-      </div>
-     </form>
-      <div id="success-alert" class="alert alert-success no-print" style="display: none; margin-top: 16px; text-align: center;">
-       ✅ האפיון נשמר בהצלחה! הנתונים שלך מאוחסנים בבטחה.
-      </div>
-      <div class="print-only print-footer">© 2026 פורצות דרך</div>
-    </div>
-   </div>
-  </div><!-- Pink Footer -->
-  <footer class="bg-gradient-to-r from-pink-500 via-pink-600 to-pink-700 text-white text-center py-6 px-4 w-full border-t-4 border-pink-800">
-   <p id="footer-text" class="text-lg font-medium">© 2026 פורצות דרך</p>
-  </footer>
-  <script>
-    let allRecords = [];
-
-    const defaultConfig = {
-      main_title: 'אפיון מוצר',
-      intro_text: 'לכולן יש רעיונות.\nלפעמים הם מבריקים, לפעמים מרגשים, לפעמים נשמעים כמו הדבר הבא.',
-      footer_year: '2026'
-    };
-
-    // Page Navigation
-    function goToHome() {
-      document.getElementById('page-home').classList.add('active');
-      document.getElementById('page-form').classList.remove('active');
-      document.getElementById('success-alert').style.display = 'none';
-    }
-
-    function goToForm() {
-      document.getElementById('page-form').classList.add('active');
-      document.getElementById('page-home').classList.remove('active');
-    }
-
-    function printToPDF() {
-      window.print();
-    }
-
-    // Data SDK Handler
-    const dataHandler = {
-      onDataChanged(data) {
-        allRecords = data;
-      }
-    };
-
-    // Initialize Data SDK
-    async function initDataSdk() {
-      const result = await window.dataSdk.init(dataHandler);
-      if (!result.isOk) {
-        console.error('Failed to initialize data SDK');
-      }
-    }
-
-    // Form Submission
-    async function handleFormSubmit(event) {
-      event.preventDefault();
-
-      // Check data limit
-      if (allRecords.length >= 999) {
-        alert('הגעת ללimit של 999 אפיונים. אנא מחק כמה אפיונים קודמים.');
-        return;
-      }
-
-      const submitBtn = event.target.querySelector('button[type="submit"]');
-      const saveText = document.getElementById('save-text');
-      const saveSpinner = document.getElementById('save-spinner');
-
-      // Show loading state
-      submitBtn.disabled = true;
-      saveText.style.display = 'none';
-      saveSpinner.style.display = 'inline-block';
-
-      const formData = {
-        id: 'spec-' + Date.now(),
-        product_name: document.getElementById('product_name').value,
-        participants: document.getElementById('participants').value,
-        core_value: document.getElementById('core_value').value,
-        problem: document.getElementById('problem').value,
-        main_action: document.getElementById('main_action').value,
-        out_of_scope: document.getElementById('out_of_scope').value,
-        success_metric: document.getElementById('success_metric').value,
-        unique_value: document.getElementById('unique_value').value,
-        checklist_core: document.getElementById('checklist_core').checked,
-        checklist_action: document.getElementById('checklist_action').checked,
-        checklist_scope: document.getElementById('checklist_scope').checked,
-        checklist_metric: document.getElementById('checklist_metric').checked,
-        createdAt: new Date().toISOString()
-      };
-
-      const result = await window.dataSdk.create(formData);
-
-      // Hide loading state
-      submitBtn.disabled = false;
-      saveText.style.display = 'inline';
-      saveSpinner.style.display = 'none';
-
-      if (result.isOk) {
-        // Show success message
-        document.getElementById('success-alert').style.display = 'block';
-        // Reset form
-        document.getElementById('spec-form').reset();
-        // Show success for 3 seconds then go back
-        setTimeout(() => {
-          goToHome();
-        }, 2000);
-      } else {
-        alert('שגיאה בשמירת הנתונים. אנא נסה שנית.');
-      }
-    }
-
-    // Element SDK
-    async function onConfigChange(config) {
-      const titleEl = document.getElementById('main-title');
-      const introEl = document.getElementById('intro-text');
-      const footerEl = document.getElementById('footer-text');
-      
-      if (titleEl) {
-        titleEl.textContent = config.main_title || defaultConfig.main_title;
-      }
-      
-      if (introEl) {
-        const text = config.intro_text || defaultConfig.intro_text;
-        introEl.innerHTML = text.replace(/\n/g, '<br>');
-      }
-
-      if (footerEl) {
-        const year = config.footer_year || defaultConfig.footer_year;
-        footerEl.textContent = `© ${year} פורצות דרך`;
-      }
-    }
-
-    function mapToCapabilities(config) {
-      return {
-        recolorables: [],
-        borderables: [],
-        fontEditable: undefined,
-        fontSizeable: undefined
-      };
-    }
-
-    function mapToEditPanelValues(config) {
-      return new Map([
-        ['main_title', config.main_title || defaultConfig.main_title],
-        ['intro_text', config.intro_text || defaultConfig.intro_text],
-        ['footer_year', config.footer_year || defaultConfig.footer_year]
-      ]);
-    }
-
-    if (window.elementSdk) {
-      window.elementSdk.init({
-        defaultConfig,
-        onConfigChange,
-        mapToCapabilities,
-        mapToEditPanelValues
-      });
-    }
-
-    // Initialize on load
-    window.addEventListener('DOMContentLoaded', () => {
-      initDataSdk();
-    });
-  </script>
- <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d6b9fc230e4c227',t:'MTc3MjU3MjE4Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</style>
+</head>
+<body>
+<header class="masthead"><div class="bar"><a class="brand" href="../strongermenu-2026.html" translate="no" lang="he" dir="rtl"><img src="../icon/logo.png" alt="פורצות דרך"><span>פורצות דרך</span></a><div class="tools"><a class="home" href="../strongermenu-2026.html">עמוד הבית</a></div></div></header>
+<main class="shell">
+<section class="hero prd-hero">
+<div class="prd-hero__copy"><span class="hero-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="5" width="18" height="23" rx="3"/><rect x="12" y="3" width="8" height="5" rx="2"/><path d="m11 15 2 2 4-4M19 16h3M11 23h11"/></svg></span>
+<div class="kicker eyebrow">פורצות דרך · מפגש 06</div>
+<h1>כרטיס אפיון מוצר</h1>
+<p class="lead">כאן הרעיון שלכן מתחיל להפוך לתוכנית ברורה של מוצר. בכל שלב בשיעור נחזור לכרטיס, נחשוב יחד ונשלים חלק נוסף.</p>
+<p class="hero-note">לא צריך לדעת הכול מראש. אפשר לתקן ולשפר את התשובות בהמשך.</p>
+</div>
+<div class="prd-hero__visual" aria-hidden="true"><div class="prd-hero__symbol"><svg viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="63" y="22" width="146" height="179" rx="18" fill="white" stroke="#9472b1" stroke-width="3"/><rect x="108" y="14" width="56" height="22" rx="8" fill="#f5e5f0" stroke="#9472b1" stroke-width="3"/><path d="M88 73l9 9 15-18M123 74h61M88 113l9 9 15-18M123 114h61M88 153l9 9 15-18M123 154h49" stroke="#73529e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="199" cy="166" r="24" fill="#ffeef6" stroke="#b4527f" stroke-width="3"/><path d="M191 166h16M199 158v16" stroke="#b4527f" stroke-width="3" stroke-linecap="round"/><circle cx="59" cy="149" r="22" fill="#e0f6fa" stroke="#218ca6" stroke-width="3"/><path d="M50 149h18M59 140v18" stroke="#218ca6" stroke-width="3"/></svg></div></div>
+</section>
+<nav class="progress" aria-label="שלבי האפיון">
+<button type="button" class="step-tab" data-tab="0" aria-current="step"><span class="step-no">שלב 1</span>הרעיון שלנו</button>
+<button type="button" class="step-tab" data-tab="1"><span class="step-no">שלב 2</span>סוג המוצר</button>
+<button type="button" class="step-tab" data-tab="2"><span class="step-no">שלב 3</span>יכולות המוצר</button>
+<button type="button" class="step-tab" data-tab="3"><span class="step-no">שלב 4</span>מסלול שימוש</button>
+<button type="button" class="step-tab" data-tab="4"><span class="step-no">שלב 5</span>טכנולוגיה</button>
+<button type="button" class="step-tab" data-tab="5"><span class="step-no">שלב 6</span>בודקות ושומרות</button>
+</nav>
+<div class="workcard prd-question-page" aria-label="שאלות כרטיס האפיון">
+<form id="product-form" autocomplete="on">
+<section class="step active" data-step="0">
+<div class="step-head"><h2>1. מתחילות מהרעיון</h2><p class="step-sub">חוזרות למה שכבר גיליתן על הבעיה, המשתמשות והפתרון.</p></div>
+<div class="cols">
+<div class="field"><label for="team_name">שם הצוות</label><input data-save id="team_name" type="text" placeholder="שם הצוות שלכן"></div>
+<div class="field"><label for="product_name">איך קוראים למוצר שלכן?</label><input data-save id="product_name" type="text" placeholder="אפשר גם שם זמני"></div>
+</div>
+<div class="field"><label for="problem">איזו בעיה המוצר פותר?</label><p class="hint">מהו הקושי שאתן רוצות לפתור?</p><textarea data-save id="problem" placeholder="תארו את הבעיה במשפט או שניים"></textarea></div>
+<div class="field"><label for="audience">למי המוצר מיועד?</label><p class="hint">מי תשתמש או ישתמש במוצר?</p><textarea data-save id="audience" placeholder="תארו את קהל היעד"></textarea></div>
+<div class="field"><label for="solution">איך המוצר שלכן יעזור לפתור את הבעיה?</label><textarea data-save id="solution" placeholder="הסבירו בקצרה את הפתרון"></textarea></div>
+</section>
+<section class="step" data-step="1">
+<div class="step-head"><h2>2. איזה סוג מוצר אנחנו מפתחות?</h2><p class="step-sub">בחרו את סוג המוצר שמתאים לפתרון שלכן.</p></div>
+<div class="choice-list">
+<label class="choice"><input type="radio" data-save name="product_type" value="physical"><span><strong>מוצר פיזי חכם</strong><span class="small">חפץ או מכשיר שמשלב רכיבים טכנולוגיים.</span></span></label>
+<label class="choice"><input type="radio" data-save name="product_type" value="digital"><span><strong>מוצר דיגיטלי</strong><span class="small">אפליקציה, אתר או תוכנה.</span></span></label>
+<label class="choice"><input type="radio" data-save name="product_type" value="hybrid"><span><strong>מוצר משולב</strong><span class="small">מוצר פיזי שפועל יחד עם מערכת דיגיטלית.</span></span></label>
+</div>
+<div class="field"><label for="type_reason">למה סוג המוצר הזה מתאים לפתרון שלכן?</label><textarea data-save id="type_reason" placeholder="הסבירו במשפט או שניים"></textarea></div>
+</section>
+<section class="step" data-step="2">
+<div class="step-head"><h2>3. מה חייב להיות במוצר?</h2><p class="step-sub">מבדילות בין יכולות חיוניות לבין תוספות שאפשר לפתח בהמשך.</p></div>
+<div class="info"><strong>פיצ׳ר (Feature)</strong><p>יכולת מסוימת של המוצר שמאפשרת לבצע פעולה או נותנת שירות למשתמשת, כמו זיהוי פנים, ספירת צעדים או שליחת התראה.</p></div>
+<div class="info rose"><strong>MVP – מתחילות מהדברים החשובים</strong><p>הגרסה הראשונית והפשוטה ביותר של המוצר, שכוללת רק את הפיצ׳רים ההכרחיים כדי לפתור את הבעיה ולאפשר למשתמשות להתנסות ולתת משוב.</p></div>
+<div class="question">שלוש היכולות שהמוצר חייב לבצע</div>
+<div class="feature"><div class="field"><label for="essential_1">יכולת חיונית 1</label><input data-save id="essential_1" type="text" placeholder="מה המוצר חייב לדעת לעשות?"></div></div>
+<div class="feature"><div class="field"><label for="essential_2">יכולת חיונית 2</label><input data-save id="essential_2" type="text" placeholder="מה עוד הכרחי לפתרון הבעיה?"></div></div>
+<div class="feature"><div class="field"><label for="essential_3">יכולת חיונית 3</label><input data-save id="essential_3" type="text" placeholder="יכולת חשובה נוספת"></div></div>
+<div class="field"><label for="future_feature">יכולת אחת שאפשר להוסיף בהמשך</label><p class="hint">משהו שישפר את המוצר אבל אינו הכרחי בשלב הראשון.</p><input data-save id="future_feature" type="text" placeholder="תוספת אפשרית"></div>
+</section>
+<section class="step" data-step="3">
+<div class="step-head"><h2>4. איך המוצר שלנו יעבוד?</h2><p class="step-sub">מתארות איך המשתמשת מגיעה מהפעולה הראשונה לתוצאה הרצויה.</p></div>
+<div class="info"><strong>מסלול משתמשת (User Flow)</strong><p>רצף הפעולות והתגובות שמוביל את המשתמשת לתוצאה הרצויה.</p></div>
+<div class="question">תארו את מסלול המשתמשת ב־4–6 שלבים</div>
+<div class="flow">
+<div class="field"><label for="flow_1"><span class="flow-num">שלב 1</span> מתחילה להשתמש</label><textarea data-save id="flow_1" rows="2" placeholder="מה היא עושה קודם?"></textarea></div>
+<div class="field"><label for="flow_2"><span class="flow-num">שלב 2</span></label><textarea data-save id="flow_2" rows="2" placeholder="מה קורה עכשיו?"></textarea></div>
+<div class="field"><label for="flow_3"><span class="flow-num">שלב 3</span></label><textarea data-save id="flow_3" rows="2" placeholder="מה המוצר עושה?"></textarea></div>
+<div class="field"><label for="flow_4"><span class="flow-num">שלב 4</span> מגיעה לתוצאה</label><textarea data-save id="flow_4" rows="2" placeholder="מה התוצאה?"></textarea></div>
+<div class="field"><label for="flow_5"><span class="flow-num">שלב 5</span> (אם צריך)</label><textarea data-save id="flow_5" rows="2" placeholder="שלב נוסף"></textarea></div>
+<div class="field"><label for="flow_6"><span class="flow-num">שלב 6</span> (אם צריך)</label><textarea data-save id="flow_6" rows="2" placeholder="שלב נוסף"></textarea></div>
+</div>
+<div class="divider">
+<div class="info"><strong>חוויית משתמשת (UX)</strong><p>איך מרגיש להשתמש במוצר: האם הוא ברור, פשוט ונוח?</p></div>
+<div class="info rose"><strong>נקודת חיכוך (Friction)</strong><p>שלב שמבלבל, מעכב או מקשה על המשתמשת.</p></div>
+<div class="question">איזה קושי עלול להופיע בזמן השימוש?</div>
+<div class="choice-list twocol">
+<label class="choice"><input type="radio" data-save name="friction_type" value="unclear">לא ברור מה צריך לעשות</label>
+<label class="choice"><input type="radio" data-save name="friction_type" value="many_steps">יש יותר מדי שלבים</label>
+<label class="choice"><input type="radio" data-save name="friction_type" value="repeat">צריך לחזור על פעולה שוב ושוב</label>
+<label class="choice"><input type="radio" data-save name="friction_type" value="hard">קשה או מסובך להפעיל</label>
+<label class="choice"><input type="radio" data-save name="friction_type" value="feedback">לא ברור איך המוצר מגיב</label>
+<label class="choice"><input type="radio" data-save name="friction_type" value="other">קושי אחר</label>
+</div>
+<div class="field"><label for="friction_detail">באיזה שלב יופיע הקושי?</label><input data-save id="friction_detail" type="text" placeholder="תארו בקצרה את הקושי"></div>
+<div class="field"><label for="friction_fix">איך אפשר לשפר את חוויית השימוש?</label><textarea data-save id="friction_fix" placeholder="הציעו שינוי אחד שיקל על המשתמשת"></textarea></div>
+</div>
+</section>
+<section class="step" data-step="4">
+<div class="step-head"><h2>5. איזו טכנולוגיה תאפשר למוצר לפעול?</h2><p class="step-sub">מגדירות מה המוצר מקבל, מה הוא עושה ומה התוצאה.</p></div>
+<div class="task"><p><strong>קלט ← עיבוד ← פלט</strong> — למשל באפליקציית ניווט: מיקום ויעד ← חישוב מסלול ← הנחיות ניווט.</p></div>
+<div class="field"><label for="input_data">קלט (Input) – איזה מידע המוצר צריך לקבל?</label><p class="hint">למשל: מיקום, תמונה, תנועה, בחירה של המשתמשת או מידע מחיישן.</p><textarea data-save id="input_data" placeholder="המידע שהמוצר מקבל"></textarea></div>
+<div class="field"><label for="processing">עיבוד (Process) – מה המוצר עושה עם המידע?</label><p class="hint">למשל: מזהה, משווה, מחשב או מחליט איזו פעולה לבצע.</p><textarea data-save id="processing" placeholder="הפעולה שהמערכת מבצעת עם המידע"></textarea></div>
+<div class="field"><label for="output_data">פלט (Output) – איזו תוצאה המוצר מפיק?</label><p class="hint">למשל: התראה, הודעה, צליל, אור או פעולה פיזית.</p><textarea data-save id="output_data" placeholder="התוצאה שהמשתמשת מקבלת"></textarea></div>
+<div class="divider">
+<div class="question">אילו טכנולוגיות עשויות לעזור למוצר לפעול?</div>
+<p class="hint">אפשר לסמן יותר מאפשרות אחת. לא צריך לדעת עדיין את כל הפרטים הטכניים.</p>
+<div class="choice-list twocol">
+<label class="choice"><input data-save type="checkbox" id="tech_sensor">חיישנים</label>
+<label class="choice"><input data-save type="checkbox" id="tech_camera">מצלמה או זיהוי תמונה</label>
+<label class="choice"><input data-save type="checkbox" id="tech_gps">מיקום ו־GPS</label>
+<label class="choice"><input data-save type="checkbox" id="tech_app">אפליקציה או אתר</label>
+<label class="choice"><input data-save type="checkbox" id="tech_connect">אינטרנט או תקשורת אלחוטית</label>
+<label class="choice"><input data-save type="checkbox" id="tech_ai">בינה מלאכותית (AI)</label>
+<label class="choice"><input data-save type="checkbox" id="tech_components">רכיבים אלקטרוניים או מנגנון פיזי</label>
+<label class="choice"><input data-save type="checkbox" id="tech_unsure">עדיין לא בטוחות</label>
+</div>
+<div class="field"><label for="tech_other">טכנולוגיה נוספת (אם יש)</label><input data-save id="tech_other" type="text" placeholder="טכנולוגיה אחרת"></div>
+<p class="hint">אם בחרתן ב־AI, הסבירו בסעיף העיבוד מה בדיוק היא אמורה לעשות.</p>
+<div class="field"><label for="tech_to_check">מה עדיין צריך לבדוק לגבי הטכנולוגיה?</label><textarea data-save id="tech_to_check" placeholder="שאלה שתרצו לברר בהמשך"></textarea></div>
+</div>
+</section>
+<section class="step" data-step="5">
+<div class="step-head"><h2>6. בודקות את כרטיס האפיון</h2><p class="step-sub">עוברות על התשובות, משלימות פרטים ושומרות את התוצר.</p></div>
+<div class="field"><label for="unique_value">מה היתרון המרכזי של המוצר שלכן?</label><p class="hint">מה יהפוך את הפתרון למועיל או למתאים במיוחד לקהל היעד?</p><textarea data-save id="unique_value" placeholder="התועלת או היתרון העיקרי"></textarea></div>
+<div class="checklist-title">לפני שמסיימות, בודקות:</div>
+<div class="choice-list">
+<label class="choice"><input data-save type="checkbox" id="check_problem">ברור איזו בעיה המוצר פותר ולמי הוא מיועד.</label>
+<label class="choice"><input data-save type="checkbox" id="check_features">הגדרנו את סוג המוצר ואת שלוש היכולות החיוניות.</label>
+<label class="choice"><input data-save type="checkbox" id="check_flow">תיארנו את מסלול השימוש וחשבנו איך לשפר אותו.</label>
+<label class="choice"><input data-save type="checkbox" id="check_tech">הסברנו מה המוצר מקבל, מה הוא עושה ואיזו תוצאה הוא מפיק.</label>
+</div>
+<div class="task"><p><strong>כרטיס האפיון הראשוני שלכן מוכן!</strong> נשתמש בו בהמשך כדי לדייק את הפתרון ולהכין הדמיה דיגיטלית באמצעות AI.</p></div>
+</section>
+<div class="foot-actions"><button type="button" id="prev" class="btn">השלב הקודם</button><span id="step-counter" class="step-counter">שלב 1 מתוך 6</span><button type="button" id="next" class="btn primary">לשלב הבא</button></div>
+</form>
+</div>
+<div class="bottom-tools"><div class="tool-group"><button type="button" class="btn secondary" id="download">הורדת גיבוי</button><button type="button" class="btn" id="upload">טעינת גיבוי</button><button type="button" class="btn" id="print">הדפסה / PDF</button><input type="file" id="backup-file" accept=".json,application/json" class="hidden"></div><div id="save-status" class="status" role="status" aria-live="polite">מוכן לשמירה</div></div>
+<p class="storage-warning">התשובות נשמרות בדפדפן במכשיר הזה. כדי להמשיך ממכשיר אחר, הורידו גיבוי וטענו אותו במכשיר החדש.</p>
+</main>
+<footer class="site-footer">פורצות דרך • כרטיס אפיון מוצר</footer>
+<script>
+(function(){
+"use strict";
+var key="portzot-prd-lesson6-2027-v1",step=0,form=document.getElementById("product-form");
+var pages=Array.from(document.querySelectorAll(".step"));
+var tabs=Array.from(document.querySelectorAll("[data-tab]"));
+var status=document.getElementById("save-status");
+function collect(){
+ var data={};
+ form.querySelectorAll("[data-save]").forEach(function(el){
+  var name=el.name||el.id;
+  if(el.type==="radio"){if(el.checked){data[name]=el.value;}else if(!(name in data)){data[name]="";}}
+  else if(el.type==="checkbox"){data[name]=el.checked;}
+  else{data[name]=el.value;}
+ });
+ return data;
+}
+function restore(data){
+ if(!data||typeof data!=="object")return;
+ form.querySelectorAll("[data-save]").forEach(function(el){
+  var name=el.name||el.id;
+  if(!(name in data))return;
+  if(el.type==="radio"){el.checked=data[name]===el.value;}
+  else if(el.type==="checkbox"){el.checked=data[name]===true;}
+  else{el.value=typeof data[name]==="string"?data[name]:"";}
+ });
+}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify({version:1,step:step,data:collect()}));status.textContent="השינויים נשמרו במכשיר הזה";status.style.color="var(--success)";}
+ catch(err){status.textContent="לא ניתן לשמור כאן בדפדפן. הורידו גיבוי.";status.style.color="#ad3157";}
+}
+function show(n){
+ step=Math.max(0,Math.min(5,n));
+ pages.forEach(function(p,i){p.classList.toggle("active",i===step);});
+ tabs.forEach(function(t,i){if(i===step)t.setAttribute("aria-current","step");else t.removeAttribute("aria-current");});
+ document.getElementById("prev").disabled=step===0;
+ document.getElementById("next").textContent=step===5?"סיימנו – שמירת הכרטיס":"לשלב הבא";
+ document.getElementById("step-counter").textContent="שלב "+(step+1)+" מתוך 6";
+ save();document.querySelector(".progress").scrollIntoView({behavior:"smooth",block:"start"});
+}
+tabs.forEach(function(t){t.addEventListener("click",function(){show(Number(t.dataset.tab));});});
+document.getElementById("prev").addEventListener("click",function(){show(step-1);});
+document.getElementById("next").addEventListener("click",function(){if(step<5)show(step+1);else{save();status.textContent="כרטיס האפיון נשמר. כדאי להוריד גם גיבוי.";document.getElementById("download").focus();}});
+form.addEventListener("input",save);form.addEventListener("change",save);
+document.getElementById("print").addEventListener("click",function(){save();window.print();});
+document.getElementById("download").addEventListener("click",function(){
+ var backup={kind:"portzot-product-spec",version:1,exported_at:new Date().toISOString(),data:collect()};
+ var blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json;charset=utf-8"});
+ var url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="כרטיס-אפיון-פורצות-דרך.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},2500);
+});
+document.getElementById("upload").addEventListener("click",function(){document.getElementById("backup-file").click();});
+document.getElementById("backup-file").addEventListener("change",function(e){
+ var file=e.target.files&&e.target.files[0];if(!file)return;
+ file.text().then(function(raw){
+  var parsed=JSON.parse(raw);
+  if(!parsed||parsed.kind!=="portzot-product-spec"||parsed.version!==1||typeof parsed.data!=="object"||Array.isArray(parsed.data)){throw Error("invalid");}
+  if(!window.confirm("לטעון את הגיבוי? התשובות שמופיעות כרגע יוחלפו."))return;
+  restore(parsed.data);save();status.textContent="הגיבוי נטען ונשמר";show(0);
+ }).catch(function(){alert("קובץ הגיבוי אינו מתאים לכרטיס האפיון.");}).finally(function(){e.target.value="";});
+});
+try{
+ var raw=localStorage.getItem(key);
+ if(raw){var item=JSON.parse(raw);if(item&&item.version===1){restore(item.data);step=Math.max(0,Math.min(5,Number(item.step)||0));}}
+}catch(err){status.textContent="השמירה בדפדפן אינה זמינה; אפשר להוריד גיבוי.";status.style.color="#ad3157";}
+pages.forEach(function(p,i){p.classList.toggle("active",i===step);});
+tabs.forEach(function(t,i){if(i===step)t.setAttribute("aria-current","step");else t.removeAttribute("aria-current");});
+document.getElementById("prev").disabled=step===0;
+document.getElementById("next").textContent=step===5?"סיימנו – שמירת הכרטיס":"לשלב הבא";
+document.getElementById("step-counter").textContent="שלב "+(step+1)+" מתוך 6";
+status.textContent=status.textContent==="מוכן לשמירה"?"התשובות נשמרות אוטומטית במכשיר הזה":status.textContent;
+})();
+</script>
+</body>
 </html>
