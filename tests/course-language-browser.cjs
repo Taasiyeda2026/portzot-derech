@@ -105,7 +105,7 @@ export const onSnapshot=(ref,callback)=>{let active=true;const run=async()=>{con
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'menu overflow');
  await p.screenshot({path:'/tmp/menu-mobile.png'});
  await p.setViewportSize({width:1440,height:1000});
- assert.match(await p.locator('a[href*="idea-to-product"]').getAttribute('href'),/\/idea\/idea-to-product.html$/);
+ assert.match(await p.locator('a[href*="idea-to-product"]').getAttribute('href'),/\/ar\/idea\/idea-to-product.html\?lang=ar$/);
  await p.goto(base+'ar/start/quiz.html?lang=ar&activity=42#intro');
  await p.locator('.cta-btn').click();
  for(let i=0;i<4;i++){await p.locator('.option').first().click();await p.waitForTimeout(330);}
