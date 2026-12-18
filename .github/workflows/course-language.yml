@@ -35,9 +35,9 @@ jobs:
       - run: npm ci
       - run: node --test tests/course-language*.test.cjs
       - run: node --test tests/domains-2027.test.cjs
+      - run: node tests/course-language-browser.cjs
       - run: node tests/domains-2027-browser.cjs
       - run: node --test pairing/tests/domain.test.mjs pairing/tests/early-close.test.mjs pairing/tests/capacity.test.mjs
-      - run: node tests/course-language-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
