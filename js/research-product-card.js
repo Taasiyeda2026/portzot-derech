@@ -89,8 +89,9 @@ async function flush() {
 }
 
 function navigate(index) {
+  const previous = step;
   show(index, true);
-  schedule();
+  if (step !== previous) schedule();
 }
 
 async function start() {
@@ -111,6 +112,7 @@ async function start() {
     const previous = Object.fromEntries(Object.entries(savedFields).map(([key, field]) => [field, state.proposal?.[key] || '']));
     const product = { 'מוצר פיזי חכם':'physical', 'מוצר דיגיטלי':'digital', 'מוצר משולב':'hybrid' }[state.proposal?.product_type];
     if (product) previous.product_type = product;
+    if (state.proposal?.technology) previous.tech_other = state.proposal.technology;
     restore(state.card || previous);
     show(state.step);
     $('save-status').textContent = L('שמירה אוטומטית לכרטיס הקבוצה', 'حفظ تلقائي في بطاقة المجموعة');
@@ -153,15 +155,20 @@ $('backup-file').addEventListener('change', async event => {
       !backup.data || typeof backup.data !== 'object' || Array.isArray(backup.data)) throw Error('invalid');
     if (!window.confirm(L('להחליף את התשובות של הקבוצה המחוברת בתוכן הגיבוי?', 'هل تريدن استبدال إجابات المجموعة الحالية بالنسخة الاحتياطية؟'))) return;
     restore(backup.data);
-    navigate(Number.isInteger(backup.step) ? backup.step : 0);
+    show(Number.isInteger(backup.step) ? backup.step : 0, true);
+    schedule();
   } catch {
     $('save-status').textContent = L('קובץ הגיבוי אינו מתאים.', 'ملف النسخة الاحتياطية غير مناسب.');
   } finally { event.target.value = ''; }
 });
-$('card-poster-link').addEventListener('click', async event => {
-  event.preventDefault();
-  if (await flush()) location.assign(event.target.href);
-});
+for (const link of [$('card-poster-link'), ...document.querySelectorAll('[data-course-language], .article-return a')]) {
+  link.addEventListener('click', async event => {
+    if (!groupId) return;
+    event.preventDefault();
+    clearTimeout(timer);
+    if (await flush()) location.assign(link.href);
+  });
+}
 $('leave-card').addEventListener('click', async () => {
   if (await flush() || window.confirm(L('יש תשובות שלא נשמרו. לצאת בכל זאת?', 'هناك إجابات لم تُحفظ. هل تريدن الخروج؟'))) {
     clearTimeout(timer);
