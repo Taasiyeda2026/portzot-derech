@@ -1,0 +1,82 @@
+/* מעבר מגיבוש רעיון לאפיון מוצר | מבוסס על עיצוב הדומיינים 2027 */
+:root{--hue:275}
+html{scroll-padding-top:104px}
+body.idea-bridge{background:radial-gradient(ellipse at 100% 0,hsl(var(--hue) 50% 91% / .7),transparent 700px),linear-gradient(160deg,#fbfaf7,var(--tint) 55%,#faf9f6);font-family:Alef,Arial,sans-serif}
+.idea-bridge .masthead{z-index:10}
+.idea-bridge .masthead .brand{text-decoration:none}
+.idea-bridge .masthead .home{text-decoration:none}
+.idea-bridge .masthead .tools{gap:10px}
+.idea-bridge .bridge-path-link{padding:6px 13px;border-radius:24px;border:1px solid var(--line);color:var(--accent);background:var(--soft);text-decoration:none}
+.idea-bridge .bridge-path-link:hover{background:#fff}
+.idea-bridge .bridge-main{max-width:1160px;margin:0 auto;padding:24px 24px 42px}
+.idea-bridge .chapter-nav{margin-bottom:20px}
+.idea-bridge .chapter-nav a{border:1px solid transparent}
+.idea-bridge .chapter-nav a:hover{border-color:var(--line)}
+.idea-bridge .bridge-hero{grid-template-columns:minmax(0,1.13fr) minmax(280px,.87fr);min-height:0;align-items:center;gap:26px;margin:0 auto 28px;padding:34px 42px}
+.idea-bridge .bridge-hero .bridge-hero-copy{max-width:560px}
+.idea-bridge .bridge-hero .hero-icon{margin:0 0 17px}
+.idea-bridge .bridge-hero h1{font-size:clamp(35px,4.2vw,55px);line-height:1.24;letter-spacing:-.018em;margin:0 0 15px;max-width:14ch}
+.idea-bridge .bridge-hero .intro{font-size:18px;line-height:1.85;color:var(--muted);margin:0;max-width:42ch}
+.idea-bridge .bridge-visual{min-width:0;margin:0}
+.idea-bridge .bridge-visual svg{width:100%;max-height:285px;height:auto;display:block;margin:auto;filter:drop-shadow(0 13px 15px var(--glow))}
+.idea-bridge .bridge-story{max-width:940px;margin:0 auto 28px}
+.idea-bridge .bridge-story h2{font-size:clamp(26px,3.2vw,36px);line-height:1.35}
+.idea-bridge .bridge-story h2:not(:first-child){margin-top:28px}
+.idea-bridge .bridge-story h2:first-child{margin-bottom:18px}
+.idea-bridge .bridge-story > p{font-size:17px;line-height:1.9;max-width:75ch;margin:0 0 16px;color:var(--ink)}
+.idea-bridge .bridge-story .story-lead{font-size:19px;font-weight:700;color:var(--ink)}
+.idea-bridge .bridge-story section{margin:26px 0 0;padding:24px 0 0;border-top:1px solid var(--line)}
+.idea-bridge .bridge-story section h2{margin-top:0}
+.idea-bridge .bridge-story section > p{font-size:17px;line-height:1.9;max-width:73ch;margin:0 0 18px}
+.idea-bridge .dialogue{display:grid;gap:8px;background:var(--tint);border:1px solid var(--line);border-radius:16px;padding:14px;margin:16px 0 20px}
+.idea-bridge .dialogue p{margin:0;background:#fff;border:1px solid #eadfeb;border-inline-start:4px solid var(--accent);border-radius:11px;padding:11px 15px;font-size:16px;line-height:1.75}
+.idea-bridge .dialogue strong{color:var(--accent)}
+.idea-bridge .spec-question-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:20px 0 22px}
+.idea-bridge .spec-question-grid>div{display:grid;grid-template-columns:35px 1fr;grid-template-rows:auto auto;gap:1px 11px;padding:16px;background:linear-gradient(125deg,#fff,var(--tint));border:1px solid var(--line);border-radius:15px;min-height:105px}
+.idea-bridge .spec-icon{grid-row:span 2;align-self:start;background:var(--soft);border:1px solid var(--line);color:var(--accent);border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:700;width:34px;height:34px}
+.idea-bridge .spec-question-grid strong{font-size:17px;line-height:1.5;color:var(--accent)}
+.idea-bridge .spec-question-grid div span:last-child{font-size:15px;line-height:1.6;color:var(--ink)}
+.idea-bridge .editorial-takeaway{background:linear-gradient(135deg,hsl(var(--hue) 40% 23%),hsl(var(--hue) 37% 34%));color:#fff;border-radius:18px;padding:24px 28px;margin-top:25px}
+.idea-bridge .editorial-takeaway .takeaway-label{font-size:13px;color:#e9cde9;font-weight:700}
+.idea-bridge .editorial-takeaway p{font-size:17px;line-height:1.8;margin:8px 0 0}
+.idea-bridge .editorial-takeaway strong{color:#fff}
+.idea-bridge .bridge-next{max-width:940px;margin:0 auto;padding:34px 40px;background:linear-gradient(125deg,#fff,hsl(var(--hue) 55% 95%));border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
+.idea-bridge .next-heading .eyebrow{display:block}
+.idea-bridge .bridge-next h2{font-size:clamp(25px,3vw,33px);color:var(--ink);margin:0 0 9px}
+.idea-bridge .bridge-next p{font-size:16px;line-height:1.8;color:var(--muted);max-width:70ch}
+.idea-bridge .next-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:23px}
+.idea-bridge .next-actions a{min-height:48px;padding:10px 19px;border-radius:24px;font-size:15px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:space-between;gap:22px;transition:background .2s,transform .2s}
+.idea-bridge .next-primary{background:var(--accent);color:white;border:1px solid var(--accent)}
+.idea-bridge .next-primary:hover{background:hsl(var(--hue) 44% 27%);color:#fff;transform:translateY(-2px)}
+.idea-bridge .next-secondary{background:#fff;color:var(--accent);border:1px solid var(--line)}
+.idea-bridge .next-secondary:hover{background:var(--soft);transform:translateY(-2px)}
+.idea-bridge .bridge-next .next-note{font-size:14px;margin:20px 0 0;color:var(--muted)}
+.idea-bridge .bridge-footer{margin:20px 0 0;font-size:12px;color:var(--muted);text-align:center}
+.idea-bridge :is(a,button):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:770px){
+.idea-bridge .bridge-main{padding:16px 13px 28px}
+.idea-bridge .bridge-hero{grid-template-columns:minmax(0,1fr);padding:26px 22px;gap:12px}
+.idea-bridge .bridge-hero h1{max-width:none}
+.idea-bridge .bridge-visual svg{max-height:175px}
+.idea-bridge .bridge-story{padding:27px 21px}
+.idea-bridge .bridge-next{padding:27px 22px}
+.idea-bridge .spec-question-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+.idea-bridge .masthead .bar{gap:8px;padding:9px 13px}
+.idea-bridge .masthead .brand{font-size:17px;gap:7px}
+.idea-bridge .masthead .brand img{width:32px;height:32px}
+.idea-bridge .masthead .tools{gap:5px}
+.idea-bridge .masthead .tools a{font-size:11px;padding:5px 8px}
+.idea-bridge .chapter-nav{gap:4px;margin:0 0 12px;font-size:12px}
+.idea-bridge .chapter-nav a{padding:4px 8px}
+.idea-bridge .bridge-hero h1{font-size:34px}
+.idea-bridge .bridge-hero .intro{font-size:16px}
+.idea-bridge .bridge-visual svg{max-height:134px}
+.idea-bridge .bridge-story{padding:23px 18px}
+.idea-bridge .bridge-story >p,.idea-bridge .bridge-story section>p{font-size:16px}
+.idea-bridge .dialogue p{font-size:15px}
+.idea-bridge .next-actions{flex-direction:column}
+.idea-bridge .next-actions a{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.idea-bridge *{scroll-behavior:auto!important;transition:none!important}}
