@@ -87,6 +87,170 @@ body{background:#fff!important}
 .step:first-of-type{break-before:auto}
 }
 
+
+/* עמוד השאלות — מאמצות את אסתטיקת המגזין של עמודי התחומים:
+   שטחי קריאה נקיים, כרטיסי שאלה עדינים וממשק טופס אחיד. */
+.prd-question-page{
+  background:#fff;
+  border-radius:24px;
+  border:1px solid #fff;
+  box-shadow:var(--shadow);
+  padding:40px clamp(24px,5vw,54px) 34px;
+}
+.prd-question-page::before{
+  content:"";display:block;width:54px;height:4px;
+  border-radius:4px;background:var(--accent);margin-bottom:27px;
+}
+.prd-question-page .step-head{
+  position:relative;padding:0 0 22px;margin:0 0 23px;
+  border-bottom:1px solid var(--line);
+}
+.prd-question-page .step-head::after{
+  content:"";position:absolute;bottom:-1px;right:0;
+  width:64px;height:2px;border-radius:2px;background:var(--accent);
+}
+.prd-question-page .step-head h2{
+  margin:0 0 8px;color:var(--ink);font-size:clamp(24px,2.8vw,33px);
+  font-weight:700;line-height:1.35;letter-spacing:-.012em;
+}
+.prd-question-page .step-sub{color:var(--muted);font-size:15.5px;line-height:1.75}
+.prd-question-page .step > .field,
+.prd-question-page .step > .cols > .field,
+.prd-question-page .divider > .field{
+  padding:17px 20px 19px;margin:0 0 14px;
+  background:linear-gradient(110deg,#fff 70%,var(--tint));
+  border:1px solid var(--line);border-radius:17px;
+  box-shadow:0 2px 5px #24193504;
+  transition:border-color .18s,box-shadow .18s;
+}
+.prd-question-page .step > .field:focus-within,
+.prd-question-page .step > .cols > .field:focus-within,
+.prd-question-page .divider > .field:focus-within{
+  border-color:var(--accent);box-shadow:0 3px 16px var(--glow);
+}
+.prd-question-page .cols{gap:0 14px}
+.prd-question-page .field label{
+  display:flex;align-items:flex-start;gap:9px;
+  color:var(--ink);font-size:16px;font-weight:700;
+  margin:0 0 7px;line-height:1.65;
+}
+.prd-question-page .field label::before{
+  content:"";flex:none;margin-top:.45em;
+  width:4px;height:14px;border-radius:4px;background:var(--accent);
+}
+.prd-question-page .hint{font-size:13.5px;color:var(--muted);line-height:1.65}
+.prd-question-page .field input[type=text],
+.prd-question-page .field textarea{
+  background:#fff;border:1px solid #c4c8d6;
+  border-radius:10px;font-size:16px;line-height:1.65;
+  padding:11px 13px;color:var(--ink);
+}
+.prd-question-page .field textarea{min-height:85px}
+.prd-question-page .field input::placeholder,
+.prd-question-page .field textarea::placeholder{color:#7d8190;opacity:1}
+.prd-question-page .field input:focus-visible,
+.prd-question-page .field textarea:focus-visible{
+  outline:2px solid var(--accent);outline-offset:1px;
+  border-color:var(--accent);box-shadow:none;
+}
+.prd-question-page .question{
+  font-weight:700;color:var(--ink);font-size:17px;
+  border-bottom:1px solid var(--line);padding-bottom:10px;margin:23px 0 13px;
+}
+.prd-question-page .choice-list{
+  margin:11px 0 20px;padding:12px;
+  border:1px solid var(--line);border-radius:17px;
+  background:var(--tint);gap:9px;
+}
+.prd-question-page .choice{
+  align-items:flex-start;background:#fff;border:1px solid var(--line);
+  border-radius:12px;min-height:52px;padding:12px 14px;margin:0;
+  transition:border-color .2s,background-color .2s,transform .2s;
+  font-size:15.5px;line-height:1.6;
+}
+.prd-question-page .choice:hover{border-color:var(--accent);background:#fff}
+.prd-question-page .choice:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.prd-question-page .choice:has(input:checked){
+  background:hsl(var(--hue) 48% 95%);border-color:var(--accent);
+}
+.prd-question-page .choice input{
+  margin-top:3px;accent-color:var(--accent);width:18px;height:18px;
+}
+.prd-question-page .choice .small{font-size:13.5px;line-height:1.5;margin-top:3px}
+.prd-question-page .info{
+  padding:17px 21px;border-radius:15px;
+  border:1px solid var(--line);border-inline-start:4px solid var(--accent);
+  box-shadow:none;margin:10px 0 16px;background:var(--tint);
+}
+.prd-question-page .info.rose{
+  border-inline-start-color:var(--rose);background:var(--rose-light);
+}
+.prd-question-page .info strong{font-size:16.5px;color:var(--ink)}
+.prd-question-page .info p{font-size:15px;line-height:1.8;color:var(--muted)}
+.prd-question-page .feature{
+  border:1px solid var(--line);border-radius:16px;
+  border-inline-start:4px solid var(--accent);
+  background:linear-gradient(110deg,#fff,var(--tint));
+  padding:17px 20px;margin-bottom:12px;
+}
+.prd-question-page .feature .field{margin:0}
+.prd-question-page .flow{gap:12px;margin-top:14px}
+.prd-question-page .flow .field{
+  padding:13px 15px 16px;margin:0 0 3px;
+  border:1px solid var(--line);border-radius:14px;
+  background:var(--tint);
+}
+.prd-question-page .flow .field:focus-within{
+  border-color:var(--accent);background:#fff;
+}
+.prd-question-page .flow-num{
+  color:var(--accent);font-weight:700;font-size:12px;
+  background:#fff;padding:1px 6px;border-radius:6px;
+  border:1px solid var(--line);
+}
+.prd-question-page .divider{
+  padding-top:18px;margin-top:23px;border-color:var(--line);
+}
+.prd-question-page .task{
+  padding:17px 19px;border-radius:14px;
+  background:hsl(192 40% 97%);
+  border:1px solid hsl(192 30% 83%);
+  border-inline-start:4px solid #187c97;
+}
+.prd-question-page .foot-actions{
+  margin-top:27px;border-color:var(--line);gap:10px;
+}
+.prd-question-page .btn{padding:9px 20px;min-height:44px}
+.prd-question-page .step-counter{color:var(--muted);font-size:13px}
+@media(max-width:760px){
+  .prd-question-page{padding:22px 18px 25px;border-radius:19px}
+  .prd-question-page .step > .field,
+  .prd-question-page .step > .cols > .field,
+  .prd-question-page .divider > .field{padding:14px 14px 16px}
+  .prd-question-page .flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .prd-question-page .choice-list.twocol{grid-template-columns:1fr}
+}
+@media(max-width:460px){
+  .prd-question-page .flow{grid-template-columns:1fr}
+  .prd-question-page .foot-actions{justify-content:space-between}
+  .prd-question-page .step-counter{order:3;width:100%;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){
+  .prd-question-page *{transition:none!important;animation:none!important}
+}
+@media print{
+  .prd-question-page{padding:0;border:0;box-shadow:none}
+  .prd-question-page::before{display:none}
+  .prd-question-page .step > .field,
+  .prd-question-page .step > .cols > .field,
+  .prd-question-page .divider > .field,
+  .prd-question-page .feature,.prd-question-page .flow .field{
+    background:white!important;border:1px solid #bbb!important;
+    box-shadow:none!important;break-inside:avoid;
+  }
+  .prd-question-page .choice-list{background:white!important}
+}
+
 </style>
 </head>
 <body>
@@ -109,7 +273,7 @@ body{background:#fff!important}
 <button type="button" class="step-tab" data-tab="4"><span class="step-no">שלב 5</span>טכנולוגיה</button>
 <button type="button" class="step-tab" data-tab="5"><span class="step-no">שלב 6</span>בודקות ושומרות</button>
 </nav>
-<div class="workcard">
+<div class="workcard prd-question-page" aria-label="שאלות כרטיס האפיון">
 <form id="product-form" autocomplete="on">
 <section class="step active" data-step="0">
 <div class="step-head"><h2>1. מתחילות מהרעיון</h2><p class="step-sub">חוזרות למה שכבר גיליתן על הבעיה, המשתמשות והפתרון.</p></div>
