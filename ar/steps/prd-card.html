@@ -478,13 +478,14 @@ document.getElementById("backup-file").addEventListener("change",function(e){
 });
 try{
  var raw=localStorage.getItem(key);
- if(raw){var item=JSON.parse(raw);if(item&&item.version===1){restore(item.data);step=Math.max(0,Math.min(5,Number(item.step)||0));}}
+ if(raw){var item=JSON.parse(raw);if(item&&item.version===1){restore(item.data);/* Keep saved answers, always reopen at step 1. */}}
 }catch(err){status.textContent="الحفظ في المتصفّح غير متاح؛ يمكن تنزيل نسخة احتياطية.";status.style.color="#ad3157";}
 pages.forEach(function(p,i){p.classList.toggle("active",i===step);});
 tabs.forEach(function(t,i){if(i===step)t.setAttribute("aria-current","step");else t.removeAttribute("aria-current");});
 document.getElementById("prev").disabled=step===0;
 document.getElementById("next").textContent=step===5?"انتهينا – حفظ البطاقة":"إلى المرحلة التالية";
 document.getElementById("step-counter").textContent="المرحلة "+(step+1)+" من 6";
+window.addEventListener("pageshow",function(event){if(event.persisted&&step!==0)show(0);});
 status.textContent=status.textContent==="جاهز للحفظ"?"تُحفظ الإجابات تلقائيًا على هذا الجهاز":status.textContent;
 })();
 </script>
