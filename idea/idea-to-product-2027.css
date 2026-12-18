@@ -6,8 +6,6 @@ body.idea-bridge{background:radial-gradient(ellipse at 100% 0,hsl(var(--hue) 50%
 .idea-bridge .masthead .brand{text-decoration:none}
 .idea-bridge .masthead .home{text-decoration:none}
 .idea-bridge .masthead .tools{gap:10px}
-.idea-bridge .bridge-path-link{padding:6px 13px;border-radius:24px;border:1px solid var(--line);color:var(--accent);background:var(--soft);text-decoration:none}
-.idea-bridge .bridge-path-link:hover{background:#fff}
 .idea-bridge .bridge-main{max-width:1160px;margin:0 auto;padding:24px 24px 42px}
 .idea-bridge .chapter-nav{margin-bottom:20px}
 .idea-bridge .chapter-nav a{border:1px solid transparent}
