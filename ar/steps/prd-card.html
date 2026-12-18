@@ -286,6 +286,7 @@ body{background:#fff!important}
 .article-return a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media print{.article-return{display:none!important}}
 </style>
+<link rel="stylesheet" href="../../css/product-journey-experience.css?v=1">
 </head>
 <body class="prd-card-page">
 <header class="masthead"><div class="bar"><a class="brand" href="../../strongermenu-2026.html" translate="no" lang="he" dir="rtl"><img src="../../icon/logo.png" alt="פורצות דרך"><span>פורצות דרך</span></a><div class="tools"><nav class="course-lang-switch" aria-label="اختيار اللغة"><a href="?lang=he" data-course-language="he" lang="he">עברית</a><span class="lang-separator" aria-hidden="true">|</span><a href="?lang=ar" data-course-language="ar" lang="ar">العربية</a></nav><a class="home" href="../../strongermenu-2026.html">الصفحة الرئيسية</a></div></div></header>
@@ -301,17 +302,18 @@ body{background:#fff!important}
 </section>
 <div class="article-return"><a href="prd.html">العودة إلى قراءة «توصيف المنتج»</a></div>
 <nav class="progress" aria-label="مراحل التوصيف">
-<button type="button" class="step-tab" data-tab="0" aria-current="step"><span class="step-no">المرحلة 1</span>فكرتنا</button>
-<button type="button" class="step-tab" data-tab="1"><span class="step-no">المرحلة 2</span>نوع المنتج</button>
-<button type="button" class="step-tab" data-tab="2"><span class="step-no">المرحلة 3</span>خصائص المنتج</button>
-<button type="button" class="step-tab" data-tab="3"><span class="step-no">المرحلة 4</span>مسار الاستخدام</button>
-<button type="button" class="step-tab" data-tab="4"><span class="step-no">المرحلة 5</span>التقنية</button>
-<button type="button" class="step-tab" data-tab="5"><span class="step-no">المرحلة 6</span>نراجع ونحفظ</button>
+<button type="button" class="step-tab" data-tab="0" aria-current="step"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 13v3h8v-3a7 7 0 0 0-4-13Z"/></svg></span><span class="step-no">المرحلة 1</span>فكرتنا</button>
+<button type="button" class="step-tab" data-tab="1"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="2"/><rect x="13" y="2" width="9" height="9" rx="2"/><rect x="2" y="13" width="9" height="9" rx="2"/><rect x="13" y="13" width="9" height="9" rx="2"/></svg></span><span class="step-no">المرحلة 2</span>نوع المنتج</button>
+<button type="button" class="step-tab" data-tab="2"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="16" cy="12" r="2" fill="#fff"/><circle cx="11" cy="18" r="2" fill="#fff"/></svg></span><span class="step-no">المرحلة 3</span>خصائص المنتج</button>
+<button type="button" class="step-tab" data-tab="3"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M5 7v4c0 2 2 3 4 3h6c2 0 4 1 4 3M10 4h7l-3-3m3 3-3 3"/></svg></span><span class="step-no">المرحلة 4</span>مسار الاستخدام</button>
+<button type="button" class="step-tab" data-tab="4"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9h6v6H9zM9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/></svg></span><span class="step-no">المرحلة 5</span>التقنية</button>
+<button type="button" class="step-tab" data-tab="5"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="19" rx="2"/><path d="M9 3V2h6v1m-6 9 2 2 4-4m-6 8h6"/></svg></span><span class="step-no">المرحلة 6</span>نراجع ونحفظ</button>
 </nav>
+<div id="journey-meter" class="product-meter"><strong>تقدّم فريقكنّ</strong><span id="journey-meter-count" class="meter-count" aria-live="polite">اكتملت 0 من 6</span><span id="journey-meter-track" class="meter-track" role="progressbar" aria-label="تقدّم مراحل توصيف المنتج" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span id="journey-meter-fill" class="meter-fill"></span></span></div>
 <div class="workcard prd-question-page" aria-label="أسئلة بطاقة التوصيف">
 <form id="product-form" autocomplete="on">
 <section class="step active" data-step="0">
-<div class="step-head"><h2>1. نبدأ بالفكرة</h2><p class="step-sub">نعود إلى ما تعلّمناه عن المشكلة والمستخدمات والحلّ.</p></div>
+<div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 13v3h8v-3a7 7 0 0 0-4-13Z"/></svg></span><h2>1. نبدأ بالفكرة</h2><p class="step-sub">نعود إلى ما تعلّمناه عن المشكلة والمستخدمات والحلّ.</p></div>
 <div class="cols">
 <div class="field"><label for="team_name">اسم الفريق</label><input data-save id="team_name" type="text" placeholder="اسم فريقكنّ"></div>
 <div class="field"><label for="product_name">ما اسم منتجكنّ؟</label><input data-save id="product_name" type="text" placeholder="يمكن اختيار اسم مؤقّت"></div>
@@ -321,7 +323,7 @@ body{background:#fff!important}
 <div class="field"><label for="solution">كيف سيساعد منتجكنّ على حلّ المشكلة؟</label><textarea data-save id="solution" placeholder="اشرحْن الحلّ باختصار"></textarea></div>
 </section>
 <section class="step" data-step="1">
-<div class="step-head"><h2>2. أيّ نوع من المنتجات نطوّر؟</h2><p class="step-sub">اخترن نوع المنتج الأنسب لحلّكنّ.</p></div>
+<div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="2"/><rect x="13" y="2" width="9" height="9" rx="2"/><rect x="2" y="13" width="9" height="9" rx="2"/><rect x="13" y="13" width="9" height="9" rx="2"/></svg></span><h2>2. أيّ نوع من المنتجات نطوّر؟</h2><p class="step-sub">اخترن نوع المنتج الأنسب لحلّكنّ.</p></div>
 <div class="choice-list">
 <label class="choice"><input type="radio" data-save name="product_type" value="physical"><span><strong>منتج مادي ذكي</strong><span class="small">غرض أو جهاز يدمج مكوّنات تقنية.</span></span></label>
 <label class="choice"><input type="radio" data-save name="product_type" value="digital"><span><strong>منتج رقمي</strong><span class="small">تطبيق أو موقع إلكتروني أو برنامج.</span></span></label>
@@ -330,9 +332,10 @@ body{background:#fff!important}
 <div class="field"><label for="type_reason">لماذا يناسب هذا النوع حلّكنّ؟</label><textarea data-save id="type_reason" placeholder="اشرحْن في جملة أو جملتين"></textarea></div>
 </section>
 <section class="step" data-step="2">
-<div class="step-head"><h2>3. ما الذي لا يمكن أن يستغني عنه المنتج؟</h2><p class="step-sub">نميّز بين الخصائص الضرورية والإضافات التي يمكن تطويرها لاحقًا.</p></div>
+<div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="16" cy="12" r="2" fill="#fff"/><circle cx="11" cy="18" r="2" fill="#fff"/></svg></span><h2>3. ما الذي لا يمكن أن يستغني عنه المنتج؟</h2><p class="step-sub">نميّز بين الخصائص الضرورية والإضافات التي يمكن تطويرها لاحقًا.</p></div>
 <div class="info"><strong>خاصية (Feature)</strong><p>قدرة محدّدة تتيح تنفيذ فعل أو تقديم خدمة للمستخدمة، مثل التعرّف على الوجه أو عدّ الخطوات أو إرسال تنبيه.</p></div>
 <div class="info rose"><strong>MVP – نبدأ بما هو ضروري</strong><p>النسخة الأوّلية الأبسط للمنتج، التي تتضمّن الخصائص الضرورية فقط لحلّ المشكلة وتتيح للمستخدمات تجربته وإعطاء ملاحظات.</p></div>
+<details class="step-example"><summary>هل تردن مثالًا لخاصية أساسية؟</summary><p>في الحقيبة الذكية: اكتشاف غرض ناقص وإرسال تنبيه. أمّا لون السحّاب فيمكن اختياره لاحقًا.</p></details>
 <div class="question">ثلاث خصائص أساسية يجب أن ينفّذها المنتج</div>
 <div class="feature"><div class="field"><label for="essential_1">الخاصية الأساسية 1</label><input data-save id="essential_1" type="text" placeholder="ما الذي يجب أن يكون المنتج قادرًا على فعله؟"></div></div>
 <div class="feature"><div class="field"><label for="essential_2">الخاصية الأساسية 2</label><input data-save id="essential_2" type="text" placeholder="ما الشيء الضروري الآخر لحلّ المشكلة؟"></div></div>
@@ -340,8 +343,9 @@ body{background:#fff!important}
 <div class="field"><label for="future_feature">خاصية يمكن إضافتها لاحقًا</label><p class="hint">إضافة تحسّن المنتج لكنها غير ضرورية في المرحلة الأولى.</p><input data-save id="future_feature" type="text" placeholder="إضافة ممكنة"></div>
 </section>
 <section class="step" data-step="3">
-<div class="step-head"><h2>4. كيف سيعمل منتجنا؟</h2><p class="step-sub">نصف كيف تنتقل المستخدمة من الفعل الأوّل إلى النتيجة المطلوبة.</p></div>
+<div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M5 7v4c0 2 2 3 4 3h6c2 0 4 1 4 3M10 4h7l-3-3m3 3-3 3"/></svg></span><h2>4. كيف سيعمل منتجنا؟</h2><p class="step-sub">نصف كيف تنتقل المستخدمة من الفعل الأوّل إلى النتيجة المطلوبة.</p></div>
 <div class="info"><strong>مسار المستخدمة (User Flow)</strong><p>تسلسل الأفعال والاستجابات الذي يقود المستخدمة إلى النتيجة المطلوبة.</p></div>
+<details class="step-example"><summary>كيف يبدو مسار الاستخدام؟</summary><div class="example-mini-flow"><span>تضع الأغراض</span><b aria-hidden="true">←</b><span>اكتشاف غرض ناقص</span><b aria-hidden="true">←</b><span>تنبيه على الهاتف</span></div></details>
 <div class="question">صفن مسار المستخدمة في 4–6 خطوات</div>
 <div class="flow">
 <div class="field"><label for="flow_1"><span class="flow-num">المرحلة 1</span> تبدأ الاستخدام</label><textarea data-save id="flow_1" rows="2" placeholder="ماذا تفعل أوّلًا؟"></textarea></div>
@@ -368,8 +372,9 @@ body{background:#fff!important}
 </div>
 </section>
 <section class="step" data-step="4">
-<div class="step-head"><h2>5. ما التقنية التي ستمكّن المنتج من العمل؟</h2><p class="step-sub">نحدّد المعلومات التي يستقبلها المنتج، وما يفعله بها، وما النتيجة.</p></div>
+<div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9h6v6H9zM9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/></svg></span><h2>5. ما التقنية التي ستمكّن المنتج من العمل؟</h2><p class="step-sub">نحدّد المعلومات التي يستقبلها المنتج، وما يفعله بها، وما النتيجة.</p></div>
 <div class="task"><p><strong>مدخلات ← معالجة ← مخرجات</strong> — مثلًا، في تطبيق للملاحة: الموقع والوجهة ← حساب المسار ← تعليمات الملاحة.</p></div>
+<details class="step-example"><summary>مثال: كيف تعمل الحقيبة الذكية؟</summary><div class="example-mini-flow"><span>مدخلات: الأغراض</span><b aria-hidden="true">←</b><span>معالجة: مقارنة بالقائمة</span><b aria-hidden="true">←</b><span>مخرجات: تنبيه</span></div></details>
 <div class="field"><label for="input_data">المدخلات (Input) – ما المعلومات التي يحتاج المنتج إلى استقبالها؟</label><p class="hint">مثلًا: الموقع أو صورة أو حركة أو اختيار المستخدمة أو بيانات مستشعر.</p><textarea data-save id="input_data" placeholder="المعلومات التي يستقبلها المنتج"></textarea></div>
 <div class="field"><label for="processing">المعالجة (Process) – ماذا يفعل المنتج بالمعلومات؟</label><p class="hint">مثلًا: يكتشف أو يقارن أو يحسب أو يقرّر أيّ فعل ينفّذ.</p><textarea data-save id="processing" placeholder="ما يفعله النظام بالمعلومات"></textarea></div>
 <div class="field"><label for="output_data">المخرجات (Output) – ما النتيجة التي ينتجها المنتج؟</label><p class="hint">مثلًا: تنبيه أو رسالة أو صوت أو ضوء أو حركة مادية.</p><textarea data-save id="output_data" placeholder="النتيجة التي تتلقّاها المستخدمة"></textarea></div>
@@ -392,7 +397,7 @@ body{background:#fff!important}
 </div>
 </section>
 <section class="step" data-step="5">
-<div class="step-head"><h2>6. نراجع بطاقة التوصيف</h2><p class="step-sub">نراجع الإجابات، ونكمل المعلومات، ونحفظ البطاقة.</p></div>
+<div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="19" rx="2"/><path d="M9 3V2h6v1m-6 9 2 2 4-4m-6 8h6"/></svg></span><h2>6. نراجع بطاقة التوصيف</h2><p class="step-sub">نراجع الإجابات، ونكمل المعلومات، ونحفظ البطاقة.</p></div>
 <div class="field"><label for="unique_value">ما الميزة الأهمّ لمنتجكنّ؟</label><p class="hint">ما الذي يجعل الحلّ مفيدًا أو مناسبًا للفئة المستهدفة؟</p><textarea data-save id="unique_value" placeholder="الفائدة أو الميزة الرئيسية"></textarea></div>
 <div class="checklist-title">قبل أن ننهي، نراجع:</div>
 <div class="choice-list">
@@ -468,7 +473,7 @@ document.getElementById("backup-file").addEventListener("change",function(e){
   var parsed=JSON.parse(raw);
   if(!parsed||parsed.kind!=="portzot-product-spec"||parsed.version!==1||typeof parsed.data!=="object"||Array.isArray(parsed.data)){throw Error("invalid");}
   if(!window.confirm("هل تريدن استيراد النسخة الاحتياطية؟ ستُستبدل الإجابات الحالية."))return;
-  restore(parsed.data);save();status.textContent="تمّ استيراد النسخة الاحتياطية وحفظها";show(0);
+  restore(parsed.data);document.dispatchEvent(new Event("product-card-restored"));save();status.textContent="تمّ استيراد النسخة الاحتياطية وحفظها";show(0);
  }).catch(function(){alert("ملفّ النسخة الاحتياطية غير مناسب لبطاقة التوصيف.");}).finally(function(){e.target.value="";});
 });
 try{
@@ -483,5 +488,6 @@ document.getElementById("step-counter").textContent="المرحلة "+(step+1)+"
 status.textContent=status.textContent==="جاهز للحفظ"?"تُحفظ الإجابات تلقائيًا على هذا الجهاز":status.textContent;
 })();
 </script>
+<script src="../../js/product-journey-experience.js?v=1" defer></script>
 </body>
 </html>
