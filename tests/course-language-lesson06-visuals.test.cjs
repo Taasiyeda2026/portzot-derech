@@ -34,7 +34,7 @@ test('editorial illustration is translated and offers a visual story instead of 
   assert.match(read(pairs[0][0]), /dialogue-scene/);
   assert.match(read(pairs[1][0]), /phone-task/);
 });
-test('card enhancements do not change the answers, stages or storage key', () => {
+test('both cards preserve the six steps and require the same group workspace', () => {
   const he = read('steps/prd-card.html'), ar = read('ar/steps/prd-card.html');
   for (const page of [he,ar]) {
     assert.equal((page.match(/<section class="step(?: active)?" data-step="/g)||[]).length, 6);
@@ -43,10 +43,9 @@ test('card enhancements do not change the answers, stages or storage key', () =>
     assert.equal((page.match(/class="step-example"/g)||[]).length, 3);
     assert.match(page, /id="journey-meter-track"/);
     assert.match(page, /id="journey-meter-fill"/);
-    assert.match(page, /portzot-prd-lesson6-2027-v1/);
-    assert.match(page, /localStorage\.setItem/);
-    assert.match(page, /localStorage\.getItem/);
-    assert.match(page, /product-card-restored/);
+    assert.match(page, /id="card-workspace" hidden/);
+    assert.match(page, /research-product-card\.js/);
+    assert.doesNotMatch(page, /localStorage|portzot-prd-lesson6-2027-v1/);
     assert.match(page, /product-journey-experience.js/);
   }
   const ids = s => [...s.matchAll(/data-save(?:[^>]+)?(?:id|name)="([^"]+)"/g)].map(m=>m[1]).sort();

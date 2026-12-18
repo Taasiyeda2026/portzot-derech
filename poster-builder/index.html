@@ -16,6 +16,7 @@
   </head>
 
   <body>
+    <style>.poster-options[hidden]{display:none!important}</style>
     <div class="poster-index-page">
       <header class="poster-header">
         <a href="../strongermenu-2026.html" class="poster-header-logo" aria-label="פורצות דרך - דף הבית">
@@ -57,9 +58,24 @@
       <footer class="poster-footer">© 2026 פורצות דרך</footer>
     </div>
     <script type="module">
+    import { requireWorkspace, hideOnRestore, trWorkspace } from '../js/research-workspace.js';
     import { resolveSchoolConfig } from './src/shared/poster-schools.js';
     (async function () {
       const params = new URLSearchParams(window.location.search);
+      const inWorkspace = params.get('workspace') === '1';
+      const choices = document.querySelector('.poster-options');
+      let cardProduct;
+      if (inWorkspace) {
+        choices.hidden = true;
+        hideOnRestore(choices);
+        try { cardProduct = (await requireWorkspace('portzot_poster_load')).state.cardProduct; }
+        catch {
+          const error = document.createElement('p');
+          error.textContent = trWorkspace('פתחו שוב את הפוסטר מכרטיס האפיון.', 'افتحن الملصق مجددًا من بطاقة التوصيف.');
+          choices.before(error);
+          return;
+        }
+      }
       const requestedSchool = params.get('school') || 'default';
       const shouldStartFresh = params.get('fresh') === '1' || params.get('start') === '1';
       const groupCode = params.get('group') || '';
@@ -67,11 +83,25 @@
       const activeSlug = config.slug || 'default';
       document.querySelectorAll('[data-product-link]').forEach((link) => {
         const url = new URL(link.getAttribute('href'), window.location.href);
-        if (activeSlug !== 'default') url.searchParams.set('school', activeSlug);
-        if (shouldStartFresh) url.searchParams.set('fresh', '1');
-        if (groupCode) url.searchParams.set('group', groupCode);
+        if (inWorkspace) {
+          url.searchParams.set('workspace','1');
+          if (params.get('lang') === 'ar') url.searchParams.set('lang','ar');
+          if (cardProduct === 'physical' && link.dataset.productLink === 'physical') {
+            link.setAttribute('aria-describedby','preferred-product');
+          }
+        }
+        if (!inWorkspace && activeSlug !== 'default') url.searchParams.set('school', activeSlug);
+        if (!inWorkspace && shouldStartFresh) url.searchParams.set('fresh', '1');
+        if (!inWorkspace && groupCode) url.searchParams.set('group', groupCode);
         link.href = url.pathname.split('/poster-builder/')[1] + url.search;
       });
+      if (inWorkspace && cardProduct === 'physical') {
+        const note = document.createElement('p');
+        note.id = 'preferred-product';
+        note.textContent = trWorkspace('בכרטיס האפיון בחרתן מוצר פיזי חכם.', 'اخترتن منتجًا ماديًا ذكيًا في بطاقة التوصيف.');
+        choices.before(note);
+      }
+      choices.hidden = false;
     })();
     (function () {
       var title = document.getElementById('poster-title');

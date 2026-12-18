@@ -91,9 +91,23 @@ a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
   <p class="eyebrow">ממשיכות לשאלות</p>
   <h2 id="next-title">עכשיו תורכן!</h2>
   <p>פותחות את כרטיס אפיון המוצר וממלאות את החלק הראשון. אל דאגה, לא צריך לדעת הכול מראש — נחזור לכרטיס לאורך השיעור.</p>
-  <a class="cta" href="prd-card.html">פותחות את כרטיס האפיון <span aria-hidden="true">←</span></a>
+  <a class="cta" id="open-product-card" href="prd-card.html">פותחות את כרטיס האפיון <span aria-hidden="true">←</span></a>
  </section>
  <footer class="prd-story-footer">פורצות דרך · תעשיידע</footer>
 </main>
+<script type="module">
+import { codeDialog } from '../js/research-workspace.js';
+const link = document.getElementById('open-product-card');
+link.addEventListener('click', async event => {
+  event.preventDefault();
+  if (link.dataset.busy) return;
+  link.dataset.busy = 'true';
+  try {
+    await codeDialog('portzot_card_load');
+    location.assign(link.href);
+  } catch { /* The entry dialog was closed. */ }
+  finally { delete link.dataset.busy; }
+});
+</script>
 </body>
 </html>

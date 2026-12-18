@@ -30,8 +30,8 @@
       try {
         await import('../src/products/split-flow/main.js');
       } catch (error) {
-        console.error('Failed to initialize split-flow main module:', error);
-        renderFriendlyError(error);
+        if (!root?.dataset.researchBlocked) console.error('Failed to initialize split-flow main module:', error);
+        if (!root?.dataset.researchBlocked) renderFriendlyError(error);
       }
     </script>
   </body>

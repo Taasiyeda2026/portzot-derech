@@ -1,8 +1,35 @@
 import { getVisualSlots, getPosterFields, FIELD_DEFINITIONS, BACKGROUNDS, AVAILABLE_FONTS } from '../physical/config.js';
-import { saveProject, loadProject, clearProject } from '../../shared/storage.js';
+import { saveProject as saveLegacyProject, loadProject as loadLegacyProject, clearProject } from '../../shared/storage.js';
+import { openResearchPoster, prefillResearchAnswers } from '../../shared/research-poster.js';
 import { createPosterSubmission, updatePosterSubmission, fetchPosterSubmission, listPosterSubmissionsByGroupCode } from '../../shared/poster-submissions.js';
 import { resolveSchoolConfig } from '../../shared/poster-schools.js';
 import { normalizeImagePrompts } from '../../shared/poster-submissions.js';
+
+const root = document.getElementById('root');
+const pageParams = new URLSearchParams(window.location.search);
+const inResearch = pageParams.get('workspace') === '1';
+
+function researchRetry() {
+  const link = document.createElement('a');
+  link.href = new URL('../../../../steps/prd-card.html', import.meta.url);
+  link.textContent = document.documentElement.lang === 'ar' ? 'العودة إلى بطاقة التوصيف' : 'חזרה לכרטיס האפיון';
+  root.dataset.researchBlocked = 'true';
+  root.replaceChildren(link);
+}
+
+let research;
+if (inResearch) {
+  root.replaceChildren();
+  if (pageParams.get('lang') === 'ar') document.documentElement.lang = 'ar';
+  try { research = await openResearchPoster(root); }
+  catch {
+    researchRetry();
+    // Stop before any legacy draft or submission can be loaded.
+    throw Error('research_workspace_unavailable');
+  }
+}
+const loadProject = inResearch ? research.load : loadLegacyProject;
+const saveProject = inResearch ? research.save : saveLegacyProject;
 
 const PRODUCT_TYPES = ['app', 'physical', 'website', 'digital'];
 
@@ -18,16 +45,14 @@ function resolveRequestedProductType() {
 
 // Source of truth: all entry points use exactly the same research-poster flow and structure.
 // productType is auxiliary metadata only.
-const requestedProductType = resolveRequestedProductType();
+const storedProductType = research?.load()?.productType;
+const requestedProductType = PRODUCT_TYPES.includes(storedProductType) ? storedProductType : resolveRequestedProductType();
 const productType = requestedProductType;
-const root = document.getElementById('root');
-
 // ── School configuration ──────────────────────────────────────────────────────
-const pageParams = new URLSearchParams(window.location.search);
-const requestedSchoolSlug = pageParams.get('school') || 'default';
-const freshStartRequested = pageParams.get('fresh') === '1' || pageParams.get('start') === '1';
-const requestedPosterId = (pageParams.get('poster_id') || '').trim();
-const requestedGroupCode = (pageParams.get('group') || '').trim();
+const requestedSchoolSlug = (inResearch ? research.load()?.school_slug : pageParams.get('school')) || 'default';
+const freshStartRequested = !inResearch && (pageParams.get('fresh') === '1' || pageParams.get('start') === '1');
+const requestedPosterId = (inResearch ? '' : pageParams.get('poster_id') || '').trim();
+const requestedGroupCode = (inResearch ? '' : pageParams.get('group') || '').trim();
 const hasScopedPosterContext = Boolean(requestedPosterId || requestedGroupCode);
 const schoolConfig = await resolveSchoolConfig(requestedSchoolSlug);
 const schoolSlug = schoolConfig.slug || 'default';
@@ -1278,6 +1303,7 @@ function initializeFreshStartIfRequested() {
 }
 
 function resetLocalWorkAndReload() {
+  if (inResearch) { location.reload(); return; }
   clearPosterLocalWorkData();
   const nextUrl = new URL(window.location.href);
   nextUrl.searchParams.delete('fresh');
@@ -1297,6 +1323,14 @@ async function submitPoster() {
 
   try {
     const baseProject = buildCurrentPosterProject();
+    if (inResearch) {
+      research.save(baseProject);
+      const saved = await research.flush();
+      state.submitStatus = saved ? 'success' : 'error';
+      state.submitMessage = saved ? 'הפוסטר נשמר בקבוצה.' : 'לא הצלחנו לשמור את הפוסטר.';
+      render();
+      return;
+    }
     const existingIdFromKey = localStorage.getItem(SCOPED_SUBMISSION_ID_KEY) || localStorage.getItem(SUBMISSION_ID_KEY);
     const existingIdFromProject = baseProject?.submissionId || loadProject(schoolSlug)?.submissionId || null;
     const existingId = existingIdFromKey || existingIdFromProject;
@@ -2089,7 +2123,7 @@ function wireEvents() {
 
 resetActivePosterState();
 initializeFreshStartIfRequested();
-const resolvedSubmission = await resolveExistingSubmission();
+const resolvedSubmission = inResearch ? { mode:'none' } : await resolveExistingSubmission();
 let hydratedFromSubmission = false;
 if (resolvedSubmission.mode === 'single') {
   clearLocalPosterContextKeys();
@@ -2112,7 +2146,8 @@ if (!hydratedFromSubmission && requestedPosterId) {
   state.submitStatus = 'error';
   state.submitMessage = state.submitMessage || `לא ניתן לטעון את הפוסטר poster_id=${requestedPosterId}.`;
 }
-const resetMsg = pageParams.get('local_reset_msg');
+if (inResearch) prefillResearchAnswers(state.research, research.state);
+const resetMsg = inResearch ? '' : pageParams.get('local_reset_msg');
 if (resetMsg) {
   state.submitStatus = 'success';
   state.submitMessage = resetMsg;
