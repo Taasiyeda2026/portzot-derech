@@ -251,6 +251,32 @@ body{background:#fff!important}
   .prd-question-page .choice-list{background:white!important}
 }
 
+
+/* Layout alignment: hero, six-step navigation, question card, and tools
+   share exactly one content width, mirroring the article column. */
+.shell{--prd-content-width:990px}
+.shell > .hero.prd-hero,
+.shell > .progress,
+.shell > .workcard.prd-question-page,
+.shell > .bottom-tools,
+.shell > .storage-warning{
+  width:100%;
+  max-width:var(--prd-content-width);
+  margin-inline:auto;
+}
+.shell > .hero.prd-hero{margin-block:0 22px}
+.shell > .progress{margin-block:0 20px}
+.shell > .workcard.prd-question-page{margin-block:0}
+.shell > .bottom-tools{margin-block:18px 0}
+.shell > .storage-warning{margin-block:2px 0}
+@media print{
+  .shell > .hero.prd-hero,
+  .shell > .workcard.prd-question-page{
+    width:100%;
+    max-width:none;
+  }
+}
+
 </style>
 </head>
 <body>
