@@ -1,4 +1,4 @@
-const SW_VERSION = "v195";
+const SW_VERSION = "v197";
 const CACHE_NAME = `portzot-derech-cache-${SW_VERSION}`;
 
 // ── נכסים שנשמרים ב-Cache בהתקנה ─────────────────────────────────────────
@@ -129,6 +129,10 @@ const CORE_ASSETS = [
   "./steps/mvp3p.html",
   "./steps/persona.html",
   "./steps/prd.html",
+  "./steps/prd-card.html",
+  "./ar/idea/idea-to-product.html",
+  "./ar/steps/prd.html",
+  "./ar/steps/prd-card.html",
   "./steps/tree.html",
   "./final/final.html",
   "./final/pitch-activity.html",
