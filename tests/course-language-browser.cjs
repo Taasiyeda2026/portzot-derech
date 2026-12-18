@@ -134,16 +134,27 @@ export const onSnapshot=(ref,callback)=>{let active=true;const run=async()=>{con
  await p.locator('#audience').fill('طالبات المدرسة');
  await p.locator('#solution').fill('تنبيه عند نقص غرض');
  assert.equal(await p.locator('#journey-meter-track').getAttribute('aria-valuenow'),'1');
+ // Returning to the card must always show step 1, even if the previous visit ended at step 6.
+ await p.locator('[data-tab="5"]').click();
+ assert.equal(await p.locator('[data-tab="5"]').getAttribute('aria-current'),'step');
+ await p.goto(base+'ar/steps/prd-card.html?lang=ar');
+ assert.equal(await p.locator('[data-tab="0"]').getAttribute('aria-current'),'step');
+ assert.equal(await p.locator('#product_name').evaluate(el=>el.value),'فكرة تجريبية');
+ assert.equal(await p.locator('#journey-meter-track').getAttribute('aria-valuenow'),'1');
+ // The previous stage must not be carried over when switching to Hebrew.
+ await p.locator('[data-tab="5"]').click();
  await p.setViewportSize({width:390,height:844});
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'product card mobile overflow');
  await p.screenshot({path:'/tmp/product-spec-card-mobile.png'});
  await p.setViewportSize({width:1440,height:1000});
  await p.locator('[data-course-language="he"]').click();
  await p.waitForURL(u=>u.pathname.endsWith('/steps/prd-card.html')&&u.searchParams.get('lang')==='he');
+ assert.equal(await p.locator('[data-tab="0"]').getAttribute('aria-current'),'step');
  assert.equal(await p.locator('#product_name').evaluate(el=>el.value),'فكرة تجريبية');
  assert.equal(await p.locator('#journey-meter-track').getAttribute('aria-valuenow'),'1');
  await p.locator('[data-course-language="ar"]').click();
  await p.waitForURL(u=>u.pathname.endsWith('/ar/steps/prd-card.html')&&u.searchParams.get('lang')==='ar');
+ assert.equal(await p.locator('[data-tab="0"]').getAttribute('aria-current'),'step');
  assert.equal(await p.locator('#product_name').evaluate(el=>el.value),'فكرة تجريبية');
  assert.equal(await p.locator('#journey-meter-track').getAttribute('aria-valuenow'),'1');
  console.log('PASS Arabic journey and language switch retains card answers');
