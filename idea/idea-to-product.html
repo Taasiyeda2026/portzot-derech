@@ -69,24 +69,18 @@
       --surface-color: #ffffff;
     }
   </style>
+  <link rel="icon" href="../icon/favicon.png">
+  <link rel="stylesheet" href="../css/domains-2027.css?v=2027-10">
+  <link rel="stylesheet" href="idea-to-product-2027.css?v=1">
  </head>
  <body class="h-full">
-  <!-- Navigation Header -->
-  <nav class="fixed top-0 left-1/2 transform -translate-x-1/2 w-full max-w-5xl z-50 bg-white/80 backdrop-blur-md border-b border-pink-100/50">
-   <div class="max-w-6xl mx-auto px-6 py-4">
-    <div class="flex items-center justify-between">
-     <div class="flex items-center gap-3">
-      <div class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-purple-500 flex items-center justify-center">
-       <span class="text-xl">💡</span>
-      </div>
-      <span class="text-xl font-bold gradient-text">מרעיון למוצר</span>
-     </div>
-     <div class="flex items-center gap-1 md:gap-3">
-      <a href="../strongermenu-2026.html" class="nav-3d-btn"><span class="nav-icon">🏠</span><span class="nav-label">לדף הבית</span></a>
-     </div>
+  <!-- Shared domains editorial navigation -->
+  <header class="masthead idea-masthead">
+    <div class="bar">
+      <a class="brand" href="../strongermenu-2026.html" lang="he" dir="rtl" translate="no"><img src="../icon/logo.png" alt=""><span>פורצות דרך</span></a>
+      <div class="tools"><span class="idea-header-section">מרעיון למוצר</span><a class="home" href="../strongermenu-2026.html">עמוד הבית</a></div>
     </div>
-   </div>
-  </nav>
+  </header>
   <style>
     .nav-3d-btn {
       display: flex;
@@ -139,9 +133,9 @@
       .journey-input { font-size: 1rem; padding: 12px 14px; }
     }
   </style>
-  <div id="app-wrapper" class="w-full h-full overflow-auto pt-16" style="background: var(--bg-color);"><!-- Main Content (Article) -->
+  <div id="app-wrapper" class="idea-editorial-layout"><!-- Main Content (Article) -->
    <div id="main-content"><!-- Hero Section -->
-    <section class="min-h-screen flex flex-col justify-center items-center px-6 py-16 relative overflow-hidden">
+    <section class="idea-hero min-h-screen flex flex-col justify-center items-center px-6 py-16 relative overflow-hidden">
      <div class="absolute top-20 right-10 text-6xl floating-emoji opacity-30">💡</div>
      <div class="absolute bottom-32 left-10 text-5xl floating-emoji opacity-30" style="animation-delay: 1s;">🚀</div>
      <div class="absolute top-40 left-20 text-4xl floating-emoji opacity-20" style="animation-delay: 0.5s;">✨</div>
@@ -158,6 +152,20 @@
       </div>
       <p class="text-lg" style="color: var(--text-color); opacity: 0.7;">לא דרמה גדולה. לא "בעיה גלובלית".<br>
         רק תחושה קטנה ש: <strong class="gradient-text text-2xl">למה זה ככה בעצם?</strong></p>
+     </div>
+     <div class="idea-hero-art" aria-hidden="true">
+       <svg viewBox="0 0 320 270" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg">
+         <defs><linearGradient id="idea-paint" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7d9f2"/><stop offset="1" stop-color="#f9e9f2"/></linearGradient></defs>
+         <circle cx="160" cy="130" r="120" fill="url(#idea-paint)"/>
+         <rect x="168" y="52" width="109" height="162" rx="15" fill="#fff" stroke="#73528c" stroke-width="3"/>
+         <rect x="195" y="40" width="58" height="21" rx="10" fill="#f4e8f5" stroke="#73528c" stroke-width="3"/>
+         <path d="m193 104 10 10 17-20M229 106h27M193 153l10 10 17-20M229 155h27" fill="none" stroke="#73528c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+         <path d="M112 155c-16-6-26-22-26-40 0-24 20-44 44-44s44 20 44 44c0 18-11 34-27 41v9h-35z" fill="#fff" stroke="#ad6e98" stroke-width="3"/>
+         <path d="M113 172h34M118 183h24M130 92v10M101 114h11M148 114h11" fill="none" stroke="#ad6e98" stroke-width="4" stroke-linecap="round"/>
+         <path d="M64 199h52m-12-12 13 12-13 12" fill="none" stroke="#2c8fa4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+         <circle cx="69" cy="76" r="11" fill="#fff" stroke="#2c8fa4" stroke-width="3"/>
+         <circle cx="248" cy="230" r="8" fill="#fff" stroke="#ad6e98" stroke-width="3"/>
+       </svg>
      </div>
      <div class="absolute bottom-8 animate-bounce" style="filter: drop-shadow(0 4px 6px rgba(236, 72, 153, 0.4));">
       <svg class="w-8 h-8" style="color: var(--primary-color);" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
