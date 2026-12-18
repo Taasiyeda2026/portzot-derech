@@ -286,6 +286,7 @@ body{background:#fff!important}
 .article-return a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media print{.article-return{display:none!important}}
 </style>
+<link rel="stylesheet" href="../css/product-journey-experience.css?v=1">
 </head>
 <body class="prd-card-page">
 <header class="masthead"><div class="bar"><a class="brand" href="../strongermenu-2026.html" translate="no" lang="he" dir="rtl"><img src="../icon/logo.png" alt="פורצות דרך"><span>פורצות דרך</span></a><div class="tools"><nav class="course-lang-switch" aria-label="בחירת שפה"><a href="?lang=he" data-course-language="he" lang="he">עברית</a><span class="lang-separator" aria-hidden="true">|</span><a href="?lang=ar" data-course-language="ar" lang="ar">العربية</a></nav><a class="home" href="../strongermenu-2026.html">עמוד הבית</a></div></div></header>
@@ -301,17 +302,18 @@ body{background:#fff!important}
 </section>
 <div class="article-return"><a href="prd.html">חזרה לכתבת אפיון המוצר</a></div>
 <nav class="progress" aria-label="שלבי האפיון">
-<button type="button" class="step-tab" data-tab="0" aria-current="step"><span class="step-no">שלב 1</span>הרעיון שלנו</button>
-<button type="button" class="step-tab" data-tab="1"><span class="step-no">שלב 2</span>סוג המוצר</button>
-<button type="button" class="step-tab" data-tab="2"><span class="step-no">שלב 3</span>יכולות המוצר</button>
-<button type="button" class="step-tab" data-tab="3"><span class="step-no">שלב 4</span>מסלול שימוש</button>
-<button type="button" class="step-tab" data-tab="4"><span class="step-no">שלב 5</span>טכנולוגיה</button>
-<button type="button" class="step-tab" data-tab="5"><span class="step-no">שלב 6</span>בודקות ושומרות</button>
+<button type="button" class="step-tab" data-tab="0" aria-current="step"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 13v3h8v-3a7 7 0 0 0-4-13Z"/></svg></span><span class="step-no">שלב 1</span>הרעיון שלנו</button>
+<button type="button" class="step-tab" data-tab="1"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="2"/><rect x="13" y="2" width="9" height="9" rx="2"/><rect x="2" y="13" width="9" height="9" rx="2"/><rect x="13" y="13" width="9" height="9" rx="2"/></svg></span><span class="step-no">שלב 2</span>סוג המוצר</button>
+<button type="button" class="step-tab" data-tab="2"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="16" cy="12" r="2" fill="#fff"/><circle cx="11" cy="18" r="2" fill="#fff"/></svg></span><span class="step-no">שלב 3</span>יכולות המוצר</button>
+<button type="button" class="step-tab" data-tab="3"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M5 7v4c0 2 2 3 4 3h6c2 0 4 1 4 3M10 4h7l-3-3m3 3-3 3"/></svg></span><span class="step-no">שלב 4</span>מסלול שימוש</button>
+<button type="button" class="step-tab" data-tab="4"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9h6v6H9zM9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/></svg></span><span class="step-no">שלב 5</span>טכנולוגיה</button>
+<button type="button" class="step-tab" data-tab="5"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="19" rx="2"/><path d="M9 3V2h6v1m-6 9 2 2 4-4m-6 8h6"/></svg></span><span class="step-no">שלב 6</span>בודקות ושומרות</button>
 </nav>
+<div id="journey-meter" class="product-meter"><strong>ההתקדמות שלכן</strong><span id="journey-meter-count" class="meter-count" aria-live="polite">הושלמו 0 מתוך 6</span><span id="journey-meter-track" class="meter-track" role="progressbar" aria-label="השלמת שלבי האפיון" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span id="journey-meter-fill" class="meter-fill"></span></span></div>
 <div class="workcard prd-question-page" aria-label="שאלות כרטיס האפיון">
 <form id="product-form" autocomplete="on">
 <section class="step active" data-step="0">
-<div class="step-head"><h2>1. מתחילות מהרעיון</h2><p class="step-sub">חוזרות למה שכבר גיליתן על הבעיה, המשתמשות והפתרון.</p></div>
+<div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 13v3h8v-3a7 7 0 0 0-4-13Z"/></svg></span><h2>1. מתחילות מהרעיון</h2><p class="step-sub">חוזרות למה שכבר גיליתן על הבעיה, המשתמשות והפתרון.</p></div>
 <div class="cols">
 <div class="field"><label for="team_name">שם הצוות</label><input data-save id="team_name" type="text" placeholder="שם הצוות שלכן"></div>
 <div class="field"><label for="product_name">איך קוראים למוצר שלכן?</label><input data-save id="product_name" type="text" placeholder="אפשר גם שם זמני"></div>
@@ -321,7 +323,7 @@ body{background:#fff!important}
 <div class="field"><label for="solution">איך המוצר שלכן יעזור לפתור את הבעיה?</label><textarea data-save id="solution" placeholder="הסבירו בקצרה את הפתרון"></textarea></div>
 </section>
 <section class="step" data-step="1">
-<div class="step-head"><h2>2. איזה סוג מוצר אנחנו מפתחות?</h2><p class="step-sub">בחרו את סוג המוצר שמתאים לפתרון שלכן.</p></div>
+<div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="2"/><rect x="13" y="2" width="9" height="9" rx="2"/><rect x="2" y="13" width="9" height="9" rx="2"/><rect x="13" y="13" width="9" height="9" rx="2"/></svg></span><h2>2. איזה סוג מוצר אנחנו מפתחות?</h2><p class="step-sub">בחרו את סוג המוצר שמתאים לפתרון שלכן.</p></div>
 <div class="choice-list">
 <label class="choice"><input type="radio" data-save name="product_type" value="physical"><span><strong>מוצר פיזי חכם</strong><span class="small">חפץ או מכשיר שמשלב רכיבים טכנולוגיים.</span></span></label>
 <label class="choice"><input type="radio" data-save name="product_type" value="digital"><span><strong>מוצר דיגיטלי</strong><span class="small">אפליקציה, אתר או תוכנה.</span></span></label>
@@ -330,9 +332,10 @@ body{background:#fff!important}
 <div class="field"><label for="type_reason">למה סוג המוצר הזה מתאים לפתרון שלכן?</label><textarea data-save id="type_reason" placeholder="הסבירו במשפט או שניים"></textarea></div>
 </section>
 <section class="step" data-step="2">
-<div class="step-head"><h2>3. מה חייב להיות במוצר?</h2><p class="step-sub">מבדילות בין יכולות חיוניות לבין תוספות שאפשר לפתח בהמשך.</p></div>
+<div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="16" cy="12" r="2" fill="#fff"/><circle cx="11" cy="18" r="2" fill="#fff"/></svg></span><h2>3. מה חייב להיות במוצר?</h2><p class="step-sub">מבדילות בין יכולות חיוניות לבין תוספות שאפשר לפתח בהמשך.</p></div>
 <div class="info"><strong>פיצ׳ר (Feature)</strong><p>יכולת מסוימת של המוצר שמאפשרת לבצע פעולה או נותנת שירות למשתמשת, כמו זיהוי פנים, ספירת צעדים או שליחת התראה.</p></div>
 <div class="info rose"><strong>MVP – מתחילות מהדברים החשובים</strong><p>הגרסה הראשונית והפשוטה ביותר של המוצר, שכוללת רק את הפיצ׳רים ההכרחיים כדי לפתור את הבעיה ולאפשר למשתמשות להתנסות ולתת משוב.</p></div>
+<details class="step-example"><summary>רוצות דוגמה לפיצ׳ר חיוני?</summary><p>בתיק חכם: לזהות שחסר פריט ולשלוח התראה. צבע הרוכסן יכול לחכות להמשך.</p></details>
 <div class="question">שלוש היכולות שהמוצר חייב לבצע</div>
 <div class="feature"><div class="field"><label for="essential_1">יכולת חיונית 1</label><input data-save id="essential_1" type="text" placeholder="מה המוצר חייב לדעת לעשות?"></div></div>
 <div class="feature"><div class="field"><label for="essential_2">יכולת חיונית 2</label><input data-save id="essential_2" type="text" placeholder="מה עוד הכרחי לפתרון הבעיה?"></div></div>
@@ -340,8 +343,9 @@ body{background:#fff!important}
 <div class="field"><label for="future_feature">יכולת אחת שאפשר להוסיף בהמשך</label><p class="hint">משהו שישפר את המוצר אבל אינו הכרחי בשלב הראשון.</p><input data-save id="future_feature" type="text" placeholder="תוספת אפשרית"></div>
 </section>
 <section class="step" data-step="3">
-<div class="step-head"><h2>4. איך המוצר שלנו יעבוד?</h2><p class="step-sub">מתארות איך המשתמשת מגיעה מהפעולה הראשונה לתוצאה הרצויה.</p></div>
+<div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M5 7v4c0 2 2 3 4 3h6c2 0 4 1 4 3M10 4h7l-3-3m3 3-3 3"/></svg></span><h2>4. איך המוצר שלנו יעבוד?</h2><p class="step-sub">מתארות איך המשתמשת מגיעה מהפעולה הראשונה לתוצאה הרצויה.</p></div>
 <div class="info"><strong>מסלול משתמשת (User Flow)</strong><p>רצף הפעולות והתגובות שמוביל את המשתמשת לתוצאה הרצויה.</p></div>
+<details class="step-example"><summary>איך נראה מסלול שימוש?</summary><div class="example-mini-flow"><span>מכניסה ציוד</span><b aria-hidden="true">←</b><span>זיהוי חוסר</span><b aria-hidden="true">←</b><span>התראה בטלפון</span></div></details>
 <div class="question">תארו את מסלול המשתמשת ב־4–6 שלבים</div>
 <div class="flow">
 <div class="field"><label for="flow_1"><span class="flow-num">שלב 1</span> מתחילה להשתמש</label><textarea data-save id="flow_1" rows="2" placeholder="מה היא עושה קודם?"></textarea></div>
@@ -368,8 +372,9 @@ body{background:#fff!important}
 </div>
 </section>
 <section class="step" data-step="4">
-<div class="step-head"><h2>5. איזו טכנולוגיה תאפשר למוצר לפעול?</h2><p class="step-sub">מגדירות מה המוצר מקבל, מה הוא עושה ומה התוצאה.</p></div>
+<div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9h6v6H9zM9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/></svg></span><h2>5. איזו טכנולוגיה תאפשר למוצר לפעול?</h2><p class="step-sub">מגדירות מה המוצר מקבל, מה הוא עושה ומה התוצאה.</p></div>
 <div class="task"><p><strong>קלט ← עיבוד ← פלט</strong> — למשל באפליקציית ניווט: מיקום ויעד ← חישוב מסלול ← הנחיות ניווט.</p></div>
+<details class="step-example"><summary>דוגמה: איך תיק חכם פועל?</summary><div class="example-mini-flow"><span>קלט: ציוד בתיק</span><b aria-hidden="true">←</b><span>עיבוד: השוואה לרשימה</span><b aria-hidden="true">←</b><span>פלט: התראה</span></div></details>
 <div class="field"><label for="input_data">קלט (Input) – איזה מידע המוצר צריך לקבל?</label><p class="hint">למשל: מיקום, תמונה, תנועה, בחירה של המשתמשת או מידע מחיישן.</p><textarea data-save id="input_data" placeholder="המידע שהמוצר מקבל"></textarea></div>
 <div class="field"><label for="processing">עיבוד (Process) – מה המוצר עושה עם המידע?</label><p class="hint">למשל: מזהה, משווה, מחשב או מחליט איזו פעולה לבצע.</p><textarea data-save id="processing" placeholder="הפעולה שהמערכת מבצעת עם המידע"></textarea></div>
 <div class="field"><label for="output_data">פלט (Output) – איזו תוצאה המוצר מפיק?</label><p class="hint">למשל: התראה, הודעה, צליל, אור או פעולה פיזית.</p><textarea data-save id="output_data" placeholder="התוצאה שהמשתמשת מקבלת"></textarea></div>
@@ -392,7 +397,7 @@ body{background:#fff!important}
 </div>
 </section>
 <section class="step" data-step="5">
-<div class="step-head"><h2>6. בודקות את כרטיס האפיון</h2><p class="step-sub">עוברות על התשובות, משלימות פרטים ושומרות את התוצר.</p></div>
+<div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="19" rx="2"/><path d="M9 3V2h6v1m-6 9 2 2 4-4m-6 8h6"/></svg></span><h2>6. בודקות את כרטיס האפיון</h2><p class="step-sub">עוברות על התשובות, משלימות פרטים ושומרות את התוצר.</p></div>
 <div class="field"><label for="unique_value">מה היתרון המרכזי של המוצר שלכן?</label><p class="hint">מה יהפוך את הפתרון למועיל או למתאים במיוחד לקהל היעד?</p><textarea data-save id="unique_value" placeholder="התועלת או היתרון העיקרי"></textarea></div>
 <div class="checklist-title">לפני שמסיימות, בודקות:</div>
 <div class="choice-list">
@@ -468,7 +473,7 @@ document.getElementById("backup-file").addEventListener("change",function(e){
   var parsed=JSON.parse(raw);
   if(!parsed||parsed.kind!=="portzot-product-spec"||parsed.version!==1||typeof parsed.data!=="object"||Array.isArray(parsed.data)){throw Error("invalid");}
   if(!window.confirm("לטעון את הגיבוי? התשובות שמופיעות כרגע יוחלפו."))return;
-  restore(parsed.data);save();status.textContent="הגיבוי נטען ונשמר";show(0);
+  restore(parsed.data);document.dispatchEvent(new Event("product-card-restored"));save();status.textContent="הגיבוי נטען ונשמר";show(0);
  }).catch(function(){alert("קובץ הגיבוי אינו מתאים לכרטיס האפיון.");}).finally(function(){e.target.value="";});
 });
 try{
@@ -483,5 +488,6 @@ document.getElementById("step-counter").textContent="שלב "+(step+1)+" מתו�
 status.textContent=status.textContent==="מוכן לשמירה"?"התשובות נשמרות אוטומטית במכשיר הזה":status.textContent;
 })();
 </script>
+<script src="../js/product-journey-experience.js?v=1" defer></script>
 </body>
 </html>
