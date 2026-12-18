@@ -277,6 +277,11 @@ body{background:#fff!important}
   }
 }
 
+.spec-back{width:100%;max-width:var(--prd-content-width,990px);margin:0 auto 16px;text-align:right}
+.spec-back a{color:var(--accent);font-size:14px;font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:24px;padding:6px 14px;background:#fff;display:inline-flex}
+.spec-back a:hover{background:var(--soft)}
+.spec-back a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media print{.spec-back{display:none!important}}
 </style>
 </head>
 <body>
@@ -291,6 +296,7 @@ body{background:#fff!important}
 </div>
 <div class="prd-hero__visual" aria-hidden="true"><div class="prd-hero__symbol"><svg viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="63" y="22" width="146" height="179" rx="18" fill="white" stroke="#9472b1" stroke-width="3"/><rect x="108" y="14" width="56" height="22" rx="8" fill="#f5e5f0" stroke="#9472b1" stroke-width="3"/><path d="M88 73l9 9 15-18M123 74h61M88 113l9 9 15-18M123 114h61M88 153l9 9 15-18M123 154h49" stroke="#73529e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="199" cy="166" r="24" fill="#ffeef6" stroke="#b4527f" stroke-width="3"/><path d="M191 166h16M199 158v16" stroke="#b4527f" stroke-width="3" stroke-linecap="round"/><circle cx="59" cy="149" r="22" fill="#e0f6fa" stroke="#218ca6" stroke-width="3"/><path d="M50 149h18M59 140v18" stroke="#218ca6" stroke-width="3"/></svg></div></div>
 </section>
+<div class="spec-back"><a href="product-specification.html">חזרה לעמוד אפיון המוצר</a></div>
 <nav class="progress" aria-label="שלבי האפיון">
 <button type="button" class="step-tab" data-tab="0" aria-current="step"><span class="step-no">שלב 1</span>הרעיון שלנו</button>
 <button type="button" class="step-tab" data-tab="1"><span class="step-no">שלב 2</span>סוג המוצר</button>
