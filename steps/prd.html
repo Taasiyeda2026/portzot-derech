@@ -5,23 +5,101 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>כרטיס אפיון מוצר | פורצות דרך</title>
 <meta name="description" content="כרטיס אפיון מוצר דיגיטלי לתלמידות פורצות דרך – מתקדמות שלב אחר שלב מהרעיון לתכנון המוצר.">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="../icon/favicon.png">
+<link rel="stylesheet" href="../css/domains-2027.css?v=2027-10">
 <style>
 :root{--navy:#192447;--violet:#7255ad;--violet-light:#f0edfa;--cyan:#dff5fb;--rose:#ad557e;--rose-light:#f9eff4;--line:#dcdfea;--muted:#59657e;--bg:#f7f8fc;--white:#fff;--success:#116f68}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:"Heebo",Arial,sans-serif;background:var(--bg);color:var(--navy);line-height:1.62;direction:rtl}button,input,textarea{font:inherit}a{color:inherit}.site-header{background:#fff;border-bottom:1px solid var(--line)}.site-header-inner{max-width:1020px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:12px 22px;gap:14px}.site-logo{max-height:52px;max-width:176px;object-fit:contain}.home-link{display:inline-flex;gap:7px;align-items:center;color:var(--navy);text-decoration:none;font-size:.91rem;font-weight:700;background:#f2f3f9;border:1px solid var(--line);border-radius:12px;padding:8px 14px}.home-link:hover{background:var(--violet-light)}.shell{max-width:1020px;margin:auto;padding:30px 20px 64px}.hero{background:#fff;border:1px solid var(--line);border-radius:24px;padding:30px 32px 26px;box-shadow:0 10px 26px rgba(25,36,71,.05);position:relative;overflow:hidden}.hero:before{content:"";position:absolute;inset-inline-start:0;top:0;width:7px;height:100%;background:linear-gradient(180deg,var(--violet),#5dc3d7,var(--rose))}.kicker{font-size:.88rem;font-weight:800;color:var(--violet)}h1{margin:4px 0 10px;font-size:clamp(1.9rem,4vw,2.6rem);line-height:1.3}h2{margin:0 0 4px;font-size:clamp(1.35rem,2.7vw,1.75rem)}h3{margin:0 0 8px;font-size:1.08rem}.lead{font-size:1.06rem;margin:0 0 14px;max-width:750px}.hero-note{font-size:.92rem;color:var(--muted);margin:0}.progress{margin:22px 0 16px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.step-tab{border:1px solid #d9d8e7;background:white;border-radius:14px;padding:12px 5px;cursor:pointer;color:#4a5069;font-weight:700;font-size:.84rem;line-height:1.35;min-height:64px}.step-tab .step-no{display:block;font-size:.72rem;font-weight:800;color:var(--violet);margin-bottom:2px}.step-tab[aria-current="step"]{background:var(--navy);border-color:var(--navy);color:#fff}.step-tab[aria-current="step"] .step-no{color:#aef0f5}.step-tab:hover:not([aria-current="step"]){background:var(--violet-light)}.workcard{background:white;border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:0 10px 26px rgba(25,36,71,.04)}.step{display:none}.step.active{display:block}.step-head{padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid var(--line)}.step-sub{font-size:.97rem;color:var(--muted);margin:5px 0 0}.field{margin:0 0 19px}.field label,.question{font-size:1rem;font-weight:750;display:block;margin:0 0 7px}.hint{color:var(--muted);font-size:.87rem;margin:0 0 9px}.field input[type=text],.field textarea{width:100%;border:1.5px solid #cbd1e1;background:#fff;border-radius:12px;padding:10px 12px;color:var(--navy);font-size:1rem;min-height:47px;transition:border-color .2s,box-shadow .2s}.field textarea{min-height:80px;resize:vertical}.field input:focus,.field textarea:focus{outline:0;border-color:var(--violet);box-shadow:0 0 0 3px #7255ad26}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.choice-list{display:grid;gap:9px;margin:10px 0 22px}.choice-list.twocol{grid-template-columns:repeat(2,minmax(0,1fr))}.choice{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);padding:11px 12px;border-radius:12px;cursor:pointer;background:#fff}.choice:has(input:checked){border-color:#9b86cd;background:#f6f2fd}.choice input{accent-color:var(--violet);min-width:17px;width:17px;height:17px;margin-top:5px}.choice strong{display:block}.choice .small{font-size:.84rem;color:var(--muted);display:block}.info{background:var(--violet-light);border-right:4px solid var(--violet);padding:14px 17px;border-radius:12px;margin:8px 0 21px}.info.rose{background:var(--rose-light);border-color:var(--rose)}.info p{margin:2px 0 0}.info strong{font-weight:800}.feature{background:#f8f9fc;border:1px solid var(--line);border-radius:14px;padding:14px 15px;margin:0 0 14px}.feature .field{margin:0}.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.flow .field{margin:0 0 12px}.flow-num{font-size:.78rem;font-weight:800;color:var(--violet)}.divider{border-top:1px solid var(--line);padding-top:20px;margin-top:16px}.task{background:#e9f7fa;border:1px solid #b9e3eb;padding:14px 17px;border-radius:14px;margin-bottom:20px}.task p{margin:0}.foot-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:21px;margin-top:26px;flex-wrap:wrap}.btn{appearance:none;border:1px solid var(--line);padding:10px 18px;min-height:46px;border-radius:12px;background:white;color:var(--navy);font-weight:750;cursor:pointer}.btn:hover{background:#f2f2fa}.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}.btn.primary:hover{background:#33416e}.btn.secondary{background:var(--violet-light);border-color:#c8bde5}.bottom-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;padding:16px 3px}.tool-group{display:flex;gap:8px;flex-wrap:wrap}.status{font-size:.86rem;color:var(--success);font-weight:700}.storage-warning{font-size:.85rem;color:var(--muted);margin:2px 4px 0}.site-footer{text-align:center;color:var(--muted);padding:0 20px 28px;font-size:.83rem}.checklist-title{font-weight:800;margin:16px 0 8px}.print-header{display:none}.step-counter{color:var(--muted);font-size:.89rem}.hidden{display:none!important}
 @media(max-width:760px){.shell{padding:17px 12px 40px}.site-header-inner{padding:10px 12px}.hero{padding:24px 18px}.workcard{padding:21px 17px}.progress{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.step-tab{min-height:58px;padding:9px 4px;font-size:.78rem}.cols,.choice-list.twocol{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:450px){.flow{grid-template-columns:1fr}.lead{font-size:.97rem}.home-link{padding:6px 9px;font-size:.82rem}}
 @media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{background:white;color:#16203b;font-size:11pt}.site-header,.progress,.bottom-tools,.foot-actions,.site-footer,.hero-note,.storage-warning{display:none!important}.shell{max-width:none;padding:0}.hero{box-shadow:none;border:0;border-radius:0;padding:4px 0 14px}.hero:before{display:none}h1{font-size:24pt}.workcard{border:0;box-shadow:none;padding:0}.step{display:block!important;break-before:page;padding-top:12px}.step:first-of-type{break-before:auto}.step-head{margin-bottom:16px}h2{font-size:18pt}.field,.feature,.info,.choice-list{break-inside:avoid}.field input[type=text],.field textarea{border:1px solid #adb2bf!important;box-shadow:none!important;background:white!important}.cols,.flow{break-inside:avoid}.choice input{accent-color:#755bad}.print-header{display:block}.screen-only{display:none!important}}
+
+/* כרטיס האפיון משתמש במערכת העיצוב של עמודי התחומים: Alef, מאסטהד, גוון מדור, כרטיסי מגזין וריווח אחיד. */
+:root{--hue:275;--accent:hsl(var(--hue) 44% 34%);--ink:hsl(var(--hue) 24% 16%);--muted:hsl(var(--hue) 12% 36%);--tint:hsl(var(--hue) 38% 97%);--soft:hsl(var(--hue) 48% 92%);--line:hsl(var(--hue) 24% 84%);--glow:hsl(var(--hue) 35% 26% / .12);--shadow:0 2px 4px hsl(var(--hue) 30% 20% / .03),0 16px 40px var(--glow);--navy:var(--ink);--violet:var(--accent);--violet-light:var(--soft);--rose:#a83d75;--rose-light:#f8eaf2;--success:#116f68}
+html{scroll-padding-top:94px}
+body{font-family:Alef,Arial,sans-serif;font-size:16px;line-height:1.8;color:var(--ink);background:radial-gradient(ellipse at 100% 0,hsl(var(--hue) 50% 91% / .7),transparent 700px),linear-gradient(160deg,#fbfaf7,var(--tint) 55%,#faf9f6)}
+button,input,textarea{font-family:inherit}
+.masthead{position:sticky;top:0;z-index:30;box-shadow:0 2px 18px #24193508}
+.masthead .bar{max-width:1160px}
+.masthead .brand{font-weight:700;text-decoration:none}
+.masthead .brand img{width:42px;height:42px}
+.masthead .home{background:white;border:1px solid var(--line);border-radius:24px;padding:6px 15px;color:var(--accent);text-decoration:none}
+.shell{max-width:1100px;margin:auto;padding:26px 24px 48px}
+.hero.prd-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(225px,.75fr);gap:32px;align-items:center;padding:32px 38px;border:1px solid white;border-radius:28px;background:linear-gradient(125deg,#fff 10%,hsl(var(--hue) 55% 94%) 70%,hsl(var(--hue) 52% 87%));box-shadow:var(--shadow);overflow:hidden;margin:0 0 22px;min-height:230px}
+.hero.prd-hero:before{display:none}
+.prd-hero__copy{min-width:0}
+.prd-hero .hero-icon{display:grid;place-items:center;width:52px;height:52px;margin:0 0 16px;background:white;border:1px solid var(--line);border-radius:16px;color:var(--accent);box-shadow:0 6px 16px var(--glow);transform:rotate(-5deg)}
+.prd-hero .hero-icon svg{width:34px;height:34px;transform:rotate(5deg)}
+.prd-hero .kicker{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.05em;margin:0 0 8px}
+.prd-hero h1{margin:0 0 10px;font-size:clamp(32px,4vw,50px);font-weight:700;letter-spacing:-.025em;color:var(--ink)}
+.prd-hero .lead{font-size:17px;color:var(--muted);line-height:1.85;max-width:52ch;margin:0 0 10px}
+.prd-hero .hero-note{font-size:14px;color:var(--accent);margin:0}
+.prd-hero__visual{min-width:0;display:grid;place-items:center}
+.prd-hero__symbol{height:180px;aspect-ratio:1.15;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#fff 54%,hsl(var(--hue) 50% 92%) 55% 72%,transparent 73%)}
+.prd-hero__symbol svg{width:100%;height:100%}
+.progress{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0 0 20px;scroll-margin-top:92px}
+.step-tab{border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:14px;padding:12px 9px;min-height:78px;background:linear-gradient(105deg,#fff 48%,var(--tint));box-shadow:0 2px 5px #24193505,0 8px 24px var(--glow);color:var(--ink);font-size:.86rem;line-height:1.4;transition:transform .15s,box-shadow .15s}
+.step-tab .step-no{color:var(--accent);font-size:12px}
+.step-tab[aria-current="step"]{background:var(--accent);color:white;border-color:var(--accent);box-shadow:0 8px 26px var(--glow)}
+.step-tab[aria-current="step"] .step-no{color:white}
+.step-tab:hover:not([aria-current="step"]){background:var(--soft);transform:translateY(-2px);box-shadow:0 12px 25px var(--glow)}
+.workcard{position:relative;max-width:990px;margin:0 auto;background:white;border:1px solid white;border-radius:24px;box-shadow:var(--shadow);padding:40px 54px}
+.workcard:before{content:"";display:block;width:54px;height:4px;background:var(--accent);border-radius:4px;margin-bottom:24px}
+.step-head{display:block;border-bottom:1px solid var(--line);padding:0 0 18px;margin:0 0 24px}
+.step-head h2{font-size:clamp(25px,3vw,34px);font-weight:700;color:var(--ink);line-height:1.35}
+.step-sub{font-size:16px;color:var(--muted);line-height:1.75}
+.field label,.question{font-weight:700;color:var(--ink)}
+.hint{color:var(--muted);font-size:14px}
+.field input[type=text],.field textarea{border:1.5px solid var(--line);background:#fff;border-radius:12px;color:var(--ink);font-size:16px;min-height:48px}
+.field input:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px hsl(var(--hue) 35% 65% / .18)}
+.info{background:var(--tint);border-color:var(--accent);border-radius:14px}
+.info.rose{background:var(--rose-light);border-color:var(--rose)}
+.feature{background:var(--tint);border-color:var(--line)}
+.task{background:hsl(190 55% 96%);border-color:hsl(190 30% 82%)}
+.choice{border-color:var(--line);border-radius:12px}
+.choice:has(input:checked){background:var(--soft);border-color:var(--accent)}
+.choice input{accent-color:var(--accent)}
+.btn{border:1px solid var(--line);border-radius:24px;color:var(--accent);background:white;font-weight:700}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:white}
+.btn.primary:hover{background:hsl(var(--hue) 44% 27%)}
+.btn.secondary{background:var(--tint);border-color:var(--line)}
+.step-counter,.storage-warning{color:var(--muted)}
+.site-footer{font-size:12px;color:var(--muted);padding:0 20px 28px;margin:0}
+@media(max-width:760px){
+.shell{padding:18px 14px 35px}
+.hero.prd-hero{grid-template-columns:1fr;padding:25px 22px;gap:0;min-height:0}
+.prd-hero__visual{display:none}
+.progress{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.step-tab{min-height:62px;padding:10px 6px;font-size:13px}
+.workcard{padding:26px 21px}
+}
+@media(max-width:420px){.masthead .bar{gap:8px}.masthead .brand{font-size:17px}.masthead .brand img{width:34px;height:34px}.masthead .home{padding:5px 10px}.hero.prd-hero h1{font-size:31px}}
+@media print{
+body{background:#fff!important}
+.masthead,.progress,.bottom-tools,.foot-actions,.site-footer,.storage-warning{display:none!important}
+.shell{max-width:none;padding:0}
+.hero.prd-hero{display:block;min-height:0;border:0;box-shadow:none;padding:0 0 15px;background:#fff}
+.prd-hero__visual,.prd-hero .hero-icon{display:none}
+.workcard{box-shadow:none;border:0;padding:0;max-width:none}
+.workcard:before{display:none}
+.step{display:block!important;break-before:page;padding-top:12px}
+.step:first-of-type{break-before:auto}
+}
+
 </style>
 </head>
 <body>
-<header class="site-header"><div class="site-header-inner"><img src="../icon/logo.png" alt="פורצות דרך" class="site-logo"><a class="home-link" href="../strongermenu-2026.html"><span aria-hidden="true">⌂</span> חזרה לאתר</a></div></header>
+<header class="masthead"><div class="bar"><a class="brand" href="../strongermenu-2026.html" translate="no" lang="he" dir="rtl"><img src="../icon/logo.png" alt="פורצות דרך"><span>פורצות דרך</span></a><div class="tools"><a class="home" href="../strongermenu-2026.html">עמוד הבית</a></div></div></header>
 <main class="shell">
-<section class="hero">
-<div class="kicker">פורצות דרך • מפגש 6</div>
+<section class="hero prd-hero">
+<div class="prd-hero__copy"><span class="hero-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="5" width="18" height="23" rx="3"/><rect x="12" y="3" width="8" height="5" rx="2"/><path d="m11 15 2 2 4-4M19 16h3M11 23h11"/></svg></span>
+<div class="kicker eyebrow">פורצות דרך · מפגש 06</div>
 <h1>כרטיס אפיון מוצר</h1>
 <p class="lead">כאן הרעיון שלכן מתחיל להפוך לתוכנית ברורה של מוצר. בכל שלב בשיעור נחזור לכרטיס, נחשוב יחד ונשלים חלק נוסף.</p>
 <p class="hero-note">לא צריך לדעת הכול מראש. אפשר לתקן ולשפר את התשובות בהמשך.</p>
+</div>
+<div class="prd-hero__visual" aria-hidden="true"><div class="prd-hero__symbol"><svg viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="63" y="22" width="146" height="179" rx="18" fill="white" stroke="#9472b1" stroke-width="3"/><rect x="108" y="14" width="56" height="22" rx="8" fill="#f5e5f0" stroke="#9472b1" stroke-width="3"/><path d="M88 73l9 9 15-18M123 74h61M88 113l9 9 15-18M123 114h61M88 153l9 9 15-18M123 154h49" stroke="#73529e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="199" cy="166" r="24" fill="#ffeef6" stroke="#b4527f" stroke-width="3"/><path d="M191 166h16M199 158v16" stroke="#b4527f" stroke-width="3" stroke-linecap="round"/><circle cx="59" cy="149" r="22" fill="#e0f6fa" stroke="#218ca6" stroke-width="3"/><path d="M50 149h18M59 140v18" stroke="#218ca6" stroke-width="3"/></svg></div></div>
 </section>
 <nav class="progress" aria-label="שלבי האפיון">
 <button type="button" class="step-tab" data-tab="0" aria-current="step"><span class="step-no">שלב 1</span>הרעיון שלנו</button>
