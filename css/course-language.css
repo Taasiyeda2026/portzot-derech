@@ -23,3 +23,9 @@ body:has(>.course-lang-floating){padding-bottom:64px}
 .course-lang-switch a{padding:5px 4px;min-width:38px;text-align:center;line-height:1.2}
 .course-lang-switch a[aria-current="true"]{background:var(--accent,#8d4c83);color:#fff}
 @media(max-width:600px){.course-lang-switch{font-size:11px;gap:2px;padding:1px 3px}}
+
+/* Editorial/product-spec pages: wrap language tools rather than overflow at mobile widths. */
+.masthead .tools:has(.course-lang-switch){display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:7px}
+html[lang="ar"] .bridge-main,html[lang="ar"] .prd-story-main,html[lang="ar"] .shell{font-family:Tahoma,'Segoe UI',Arial,sans-serif}
+html[lang="ar"] .brand[lang="he"],html[lang="ar"] .brand[lang="he"] span{font-family:Alef,Arial,sans-serif}
+@media(max-width:520px){.masthead .tools:has(.course-lang-switch){gap:4px}.masthead .tools .course-lang-switch{order:2}}
