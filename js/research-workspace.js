@@ -38,6 +38,9 @@ export async function workspaceRequest(action, data = {}, identity = session()) 
   const result = await response.json();
   if (result.error) throw Error(result.error);
   if (result.linked === false) throw Error('unlinked');
+  if (action === 'portzot_poster_save') {
+    window.opener?.postMessage({ type: 'group-activity-saved' }, new URL(RUNTIME).origin);
+  }
   return result;
 }
 
@@ -121,7 +124,41 @@ export function codeDialog(action, message = '') {
   });
 }
 
+// Accept a single handoff from the central workspace. Never reuse an
+// earlier group's local session when a new handoff fails.
+async function receiveGroup(nonce) {
+  leaveWorkspace();
+  const parent = window.opener;
+  const origin = new URL(RUNTIME).origin;
+  if (!parent || !/^[a-f0-9]{64}$/.test(nonce)) throw Error('invalid');
+  const identity = await new Promise((resolve, reject) => {
+    const cleanup = () => {
+      clearTimeout(timer);
+      window.removeEventListener('message', receive);
+    };
+    const receive = event => {
+      if (event.origin !== origin || event.source !== parent ||
+          event.data?.type !== 'poster-group:session' || event.data?.state !== nonce) return;
+      cleanup();
+      const data = event.data.payload;
+      if (data?.program !== COURSE || !/^[a-f0-9-]{36}$/i.test(data.posterId) ||
+          !/^[a-f0-9]{64}$/.test(data.session)) return reject(Error('denied'));
+      resolve({ id: data.posterId, session: data.session });
+    };
+    const timer = setTimeout(() => { cleanup(); reject(Error('timeout')); }, 20000);
+    window.addEventListener('message', receive);
+    parent.postMessage({ type: 'poster-group:ready', state: nonce }, origin);
+  });
+  sessionStorage.setItem(KEY, JSON.stringify(identity));
+  active = identity;
+  const clean = new URL(location.href);
+  clean.searchParams.delete('groupHandoff');
+  history.replaceState(history.state, '', clean);
+}
+
 export async function requireWorkspace(action) {
+  const nonce = new URLSearchParams(location.search).get('groupHandoff');
+  if (nonce !== null) await receiveGroup(nonce);
   const identity = session();
   if (identity) {
     try {
@@ -153,37 +190,47 @@ export function mountPosterNavigation(flush) {
   nav.setAttribute('aria-label', trWorkspace('שלבי העבודה', 'مراحل العمل'));
   const style = document.createElement('style');
   style.textContent = `
-    .research-course-nav {display:flex;justify-content:center;gap:.5rem;padding:.5rem;background:#09192e;font:600 1rem/1.4 system-ui}
+    .research-course-nav {display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;padding:.5rem;background:#09192e;font:600 1rem/1.4 system-ui}
     .research-course-nav a,.research-course-nav span {padding:.4rem .65rem;border-radius:.5rem;color:#eefbff}
     .research-course-nav [aria-current] {background:#58e7ff;color:#09192e}
     @media print {.research-course-nav {display:none!important}}
   `;
   document.head.append(style);
-  for (const [id, label] of [
-    ['prompt', trWorkspace('פרומפט', 'الموجّه')],
-    ['poster', trWorkspace('פוסטר חקר', 'ملصق البحث')],
-    ['pitch', trWorkspace('פיץ׳', 'العرض الموجز')],
-  ]) {
-    const item = document.createElement(id === 'poster' ? 'span' : 'a');
-    item.textContent = label;
-    if (id === 'poster') {
-      item.setAttribute('aria-current', 'page');
-    } else {
-      const destination = new URL(COURSE + '/' + id + '/', RUNTIME);
-      destination.search = new URLSearchParams({ mode: 'cloud', lang });
-      item.href = destination.href;
-      if (flush) item.addEventListener('click', async event => {
-        event.preventDefault();
-        if (nav.hasAttribute('aria-busy')) return;
-        nav.setAttribute('aria-busy', 'true');
-        try {
-          if (await flush()) location.assign(destination.href);
-        } finally {
-          nav.removeAttribute('aria-busy');
-        }
-      });
+  const stages = ['research', 'prompt', 'poster'];
+  function show(active, select) {
+    nav.replaceChildren();
+    for (const [id, label] of [
+      ['research', trWorkspace('שאלות חקר', 'أسئلة البحث')],
+      ['prompt', trWorkspace('פרומפט', 'الموجّه')],
+      ['poster', trWorkspace('פוסטר', 'ملصق')],
+      ['pitch', trWorkspace('פיץ׳', 'العرض الموجز')],
+      ['hub', trWorkspace('מרחב הקבוצה', 'مساحة المجموعة')],
+    ]) {
+      const item = document.createElement(id === active ? 'span' : 'a');
+      item.textContent = label;
+      if (id === active) item.setAttribute('aria-current', 'page');
+      else {
+        const local = stages.includes(id);
+        const destination = local ? new URL(location.href) : new URL(COURSE + '/' + id + '/', RUNTIME);
+        if (local) destination.searchParams.set('stage', id);
+        else destination.search = new URLSearchParams({ mode: 'cloud', lang });
+        item.href = destination.href;
+        item.addEventListener('click', async event => {
+          event.preventDefault();
+          if (nav.hasAttribute('aria-busy')) return;
+          nav.setAttribute('aria-busy', 'true');
+          try {
+            if (await flush?.() === false) return;
+            if (local && select) select(id);
+            else location.assign(destination.href);
+          } finally { nav.removeAttribute('aria-busy'); }
+        });
+      }
+      nav.append(item);
     }
-    nav.append(item);
   }
+  const stage = new URLSearchParams(location.search).get('stage');
+  show(stages.includes(stage) ? stage : 'research');
   document.body.prepend(nav);
+  return show;
 }

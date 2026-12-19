@@ -125,6 +125,7 @@ async function start() {
 }
 
 $('enter-card').addEventListener('click', start);
+if (new URLSearchParams(location.search).has('groupHandoff')) void start();
 tabs.forEach(tab => tab.addEventListener('click', () => navigate(Number(tab.dataset.tab))));
 $('prev').addEventListener('click', () => navigate(step - 1));
 $('next').addEventListener('click', () => {

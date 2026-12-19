@@ -29,7 +29,13 @@ if (inResearch) {
   }
 }
 const loadProject = inResearch ? research.load : loadLegacyProject;
-const saveProject = inResearch ? research.save : saveLegacyProject;
+const saveProject = inResearch ? project => {
+  const previous = research.load()?.splitFlowState?.workspaceStages;
+  const split = project.splitFlowState;
+  research.save({ ...project, splitFlowState: {
+    ...split, workspaceStages: { ...previous, [workspaceStage()]: true },
+  } });
+} : saveLegacyProject;
 
 const PRODUCT_TYPES = ['app', 'physical', 'website', 'digital'];
 
@@ -508,6 +514,10 @@ function buildPosterContentValues() {
 
 function hasRenderableResearch(research = {}) {
   return Object.values(research || {}).some((value) => typeof value === 'string' && value.trim());
+}
+
+function workspaceStage() {
+  return state.step === 1 ? 'research' : state.step === MAX_STEP ? 'poster' : 'prompt';
 }
 
 function persistSplitFlowState() {
@@ -1681,6 +1691,19 @@ function renderMissingDataWarningModal() {
 }
 
 function render() {
+  if (inResearch) {
+    const url = new URL(location.href);
+    url.searchParams.set('stage', workspaceStage());
+    history.replaceState(history.state, '', url);
+    research.showStage(workspaceStage(), stage => {
+      state.step = stage === 'research' ? 1 : stage === 'prompt' ? 2 : MAX_STEP;
+      state.visibleErrors = [];
+      state.pendingWarningStep = null;
+      state.navErrorMessage = '';
+      render();
+      window.scrollTo(0, 0);
+    });
+  }
   normalizeAppImageMapping();
   sanitizeOtherFields();
   root.innerHTML = `
@@ -1818,7 +1841,7 @@ function render() {
     </header>
     ${!schoolKnown ? `<div class="split-alert">קוד בית הספר "<strong>${escapeHtml(requestedSchoolSlug)}</strong>" לא נמצא. נטענת תצורת ברירת המחדל.</div>` : ''}
     ${renderSchoolIntro()}
-    ${renderStepper()}
+    ${inResearch ? '' : renderStepper()}
     ${state.visibleErrors.length ? '<div class="split-alert">יש להשלים את השדות החסרים לפני מעבר לשלב הבא.</div>' : ''}
     <section class="split-body">${renderBody()}</section>
     ${state.navErrorMessage ? `<p class="split-upload-error" style="margin-top:10px">${escapeHtml(state.navErrorMessage)}</p>` : ''}
@@ -2146,7 +2169,13 @@ if (!hydratedFromSubmission && requestedPosterId) {
   state.submitStatus = 'error';
   state.submitMessage = state.submitMessage || `לא ניתן לטעון את הפוסטר poster_id=${requestedPosterId}.`;
 }
-if (inResearch) prefillResearchAnswers(state.research, research.state);
+if (inResearch) {
+  prefillResearchAnswers(state.research, research.state);
+  const stage = pageParams.get('stage');
+  if (stage === 'research') state.step = 1;
+  if (stage === 'prompt' && workspaceStage() !== 'prompt') state.step = 2;
+  if (stage === 'poster') state.step = MAX_STEP;
+}
 const resetMsg = inResearch ? '' : pageParams.get('local_reset_msg');
 if (resetMsg) {
   state.submitStatus = 'success';
