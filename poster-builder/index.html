@@ -58,7 +58,7 @@
       <footer class="poster-footer">© 2026 פורצות דרך</footer>
     </div>
     <script type="module">
-    import { requireWorkspace, hideOnRestore, trWorkspace } from '../js/research-workspace.js';
+    import { mountPosterNavigation, requireWorkspace, hideOnRestore, trWorkspace } from '../js/research-workspace.js';
     import { resolveSchoolConfig } from './src/shared/poster-schools.js';
     (async function () {
       const params = new URLSearchParams(window.location.search);
@@ -66,6 +66,7 @@
       const choices = document.querySelector('.poster-options');
       let cardProduct;
       if (inWorkspace) {
+        if (params.get('lang') === 'ar') document.documentElement.lang = 'ar';
         choices.hidden = true;
         hideOnRestore(choices);
         try { cardProduct = (await requireWorkspace('portzot_poster_load')).state.cardProduct; }
@@ -76,6 +77,7 @@
           return;
         }
       }
+      if (inWorkspace) mountPosterNavigation();
       const requestedSchool = params.get('school') || 'default';
       const shouldStartFresh = params.get('fresh') === '1' || params.get('start') === '1';
       const groupCode = params.get('group') || '';

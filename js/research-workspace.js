@@ -142,3 +142,48 @@ export function hideOnRestore(container) {
     if (event.persisted) location.reload();
   });
 }
+
+// The poster has its own internal editing steps. Keep the course links outside
+// that editor, with no group code or session credentials in the destination.
+export function mountPosterNavigation(flush) {
+  const lang = document.documentElement.lang === 'ar' ? 'ar' : 'he';
+  const nav = document.createElement('nav');
+  nav.className = 'research-course-nav';
+  nav.dir = 'rtl';
+  nav.setAttribute('aria-label', trWorkspace('שלבי העבודה', 'مراحل العمل'));
+  const style = document.createElement('style');
+  style.textContent = `
+    .research-course-nav {display:flex;justify-content:center;gap:.5rem;padding:.5rem;background:#09192e;font:600 1rem/1.4 system-ui}
+    .research-course-nav a,.research-course-nav span {padding:.4rem .65rem;border-radius:.5rem;color:#eefbff}
+    .research-course-nav [aria-current] {background:#58e7ff;color:#09192e}
+    @media print {.research-course-nav {display:none!important}}
+  `;
+  document.head.append(style);
+  for (const [id, label] of [
+    ['prompt', trWorkspace('פרומפט', 'الموجّه')],
+    ['poster', trWorkspace('פוסטר חקר', 'ملصق البحث')],
+    ['pitch', trWorkspace('פיץ׳', 'العرض الموجز')],
+  ]) {
+    const item = document.createElement(id === 'poster' ? 'span' : 'a');
+    item.textContent = label;
+    if (id === 'poster') {
+      item.setAttribute('aria-current', 'page');
+    } else {
+      const destination = new URL(COURSE + '/' + id + '/', RUNTIME);
+      destination.search = new URLSearchParams({ mode: 'cloud', lang });
+      item.href = destination.href;
+      if (flush) item.addEventListener('click', async event => {
+        event.preventDefault();
+        if (nav.hasAttribute('aria-busy')) return;
+        nav.setAttribute('aria-busy', 'true');
+        try {
+          if (await flush()) location.assign(destination.href);
+        } finally {
+          nav.removeAttribute('aria-busy');
+        }
+      });
+    }
+    nav.append(item);
+  }
+  document.body.prepend(nav);
+}
