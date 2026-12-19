@@ -69,7 +69,17 @@
         if (params.get('lang') === 'ar') document.documentElement.lang = 'ar';
         choices.hidden = true;
         hideOnRestore(choices);
-        try { cardProduct = (await requireWorkspace('portzot_poster_load')).state.cardProduct; }
+        try {
+          const { state } = await requireWorkspace('portzot_poster_load');
+          cardProduct = state.cardProduct;
+          const product = state.project?.productType;
+          if (['physical', 'app', 'website', 'digital'].includes(product)) {
+            const resume = new URL('product/' + (product === 'digital' ? 'website' : product) + '.html', location.href);
+            resume.search = location.search;
+            location.replace(resume);
+            return;
+          }
+        }
         catch {
           const error = document.createElement('p');
           error.textContent = trWorkspace('פתחו שוב את הפוסטר מכרטיס האפיון.', 'افتحن الملصق مجددًا من بطاقة التوصيف.');
@@ -87,6 +97,7 @@
         const url = new URL(link.getAttribute('href'), window.location.href);
         if (inWorkspace) {
           url.searchParams.set('workspace','1');
+          if (params.has('stage')) url.searchParams.set('stage', params.get('stage'));
           if (params.get('lang') === 'ar') url.searchParams.set('lang','ar');
           if (cardProduct === 'physical' && link.dataset.productLink === 'physical') {
             link.setAttribute('aria-describedby','preferred-product');

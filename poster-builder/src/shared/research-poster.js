@@ -32,7 +32,7 @@ export async function openResearchPoster(root) {
     })();
     return saving;
   }
-  mountPosterNavigation(flush);
+  const showStage = mountPosterNavigation(flush);
   window.addEventListener('beforeunload', event => {
     if (dirty || saving) {
       event.preventDefault();
@@ -40,7 +40,7 @@ export async function openResearchPoster(root) {
     }
   });
   return {
-    state,
+    state, showStage,
     load: () => project,
     save(next) {
       project = next;
