@@ -1,4 +1,4 @@
-import { hideOnRestore, requireWorkspace, trWorkspace as L, workspaceRequest } from '../../../js/research-workspace.js';
+import { mountPosterNavigation, hideOnRestore, requireWorkspace, trWorkspace as L, workspaceRequest } from '../../../js/research-workspace.js';
 
 export async function openResearchPoster(root) {
   hideOnRestore(root);
@@ -32,6 +32,7 @@ export async function openResearchPoster(root) {
     })();
     return saving;
   }
+  mountPosterNavigation(flush);
   window.addEventListener('beforeunload', event => {
     if (dirty || saving) {
       event.preventDefault();
