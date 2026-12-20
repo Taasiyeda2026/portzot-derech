@@ -61,7 +61,7 @@ export function leaderboardList(entries, myNickname = null) {
   const lead = e.rank === 1 ? ' lead' : e.rank <= 3 ? ' top' : '';
   const item = el('li', { class: (e.nickname === myNickname ? 'me' : '') + lead },
    el('span', { class: 'badge', 'aria-hidden': 'true' }, e.rank === 1 ? '👑' : e.rank <= 3 ? '✦' : ''),
-   el('span', { class: 'name' }, e.nickname, e.nickname === myNickname ? el('span', { class: 'you' }, ' (את)') : null),
+   el('span', { class: 'name' }, el('bdi', { translate: 'no' }, e.nickname), e.nickname === myNickname ? el('span', { class: 'you' }, ' (את)') : null),
    el('span', { class: 'pts' }, fmt(e.score)));
   item.style.animationDelay = `${i * 60}ms`;
   list.append(item);
@@ -77,7 +77,7 @@ export function podium(entries) {
  const icons = ['👑', '✨', '🌟'];
  const box = el('div', { class: `podium podium-${Math.min(3, entries.length)}`, role: 'list', 'aria-label': 'המובילות' });
  entries.slice(0, 3).forEach((e, i) => box.append(el('div', { class: `step p${i + 1}`, role: 'listitem', 'aria-label': `${e.nickname}, ${fmt(e.score)} נקודות` },
-  el('span', { class: 'medal', 'aria-hidden': 'true' }, icons[i]), el('span', { class: 'who' }, e.nickname), el('span', { class: 'pts' }, fmt(e.score)))));
+  el('span', { class: 'medal', 'aria-hidden': 'true' }, icons[i]), el('span', { class: 'who', dir: 'auto', translate: 'no' }, e.nickname), el('span', { class: 'pts' }, fmt(e.score)))));
  if (!entries.length) box.append(el('p', { class: 'muted' }, 'אין משתתפות להצגת תוצאות.'));
  return box;
 }
@@ -121,7 +121,7 @@ export function renderStage(root, state, { names = [] } = {}) {
   root.querySelectorAll('[data-live=answered]').forEach(n => { n.textContent = String(state.answered ?? 0); });
   root.querySelectorAll('[data-live=players]').forEach(n => { n.textContent = String(state.players); });
   const list = root.querySelector('[data-live=names]');
-  if (list && JSON.stringify([...list.children].map(n => n.textContent)) !== JSON.stringify(names)) clear(list).append(...names.map(n => el('li', {}, n)));
+  if (list && JSON.stringify([...list.children].map(n => n.textContent)) !== JSON.stringify(names)) clear(list).append(...names.map(n => el('li', { dir: 'auto', translate: 'no' }, n)));
   root.querySelectorAll('[data-live=player-count]').forEach(n => { n.textContent = playerCountLabel(state.players); });
   return;
  }
@@ -138,7 +138,7 @@ export function renderStage(root, state, { names = [] } = {}) {
    el('div', { class: 'tagline' }, 'גאוני או מיותר? אתן מחליטות.'),
    el('div', { class: 'join-instruction' }, 'סרקו את הקוד או היכנסו לכתובת', el('bdi', { class: 'join-address' }, 'portzot-derech.org/hit-or-skip')), el('div', { class: 'big-code' }, state.code),
    el('div', { class: 'count', 'data-live': 'player-count' }, playerCountLabel(state.players)),
-   el('ul', { class: 'names', 'aria-label': 'משתתפות שהצטרפו', 'data-live': 'names' }, names.map(n => el('li', {}, n))))));
+   el('ul', { class: 'names', 'aria-label': 'משתתפות שהצטרפו', 'data-live': 'names' }, names.map(n => el('li', { dir: 'auto', translate: 'no' }, n))))));
   qr(code, joinUrl(state.code));
  } else if ((state.phase === 'question' || state.phase === 'reveal') && q) {
   const revealed = state.phase === 'reveal';

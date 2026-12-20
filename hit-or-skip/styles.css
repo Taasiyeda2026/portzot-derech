@@ -391,3 +391,13 @@ body.projecting .stage{padding-bottom:76px}
 .product .product-angle:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .stage .product .product-angle{width:32%;max-width:none;left:1vw;top:1vw;border-radius:1vw;border-width:.18vw}
 .stage .product .product-angle-label{font-size:1vw;padding:.35vw .2vw}
+
+/* The shared course switch stays outside the live game render roots. */
+.game-language{display:flex;justify-content:flex-end;margin-block-end:6px}
+body:has(>.game-language)>.game-language{position:absolute;inset-block-start:12px;inset-inline-end:14px;z-index:25}
+body:has(>.game-language) .stage-top{padding-inline-end:100px}
+body .course-lang-switch{--line:#cba4c7}
+body.projecting>.staff-header:has(>.course-lang-switch){display:flex;position:fixed;inset-block-start:8px;inset-inline-end:12px;background:none;border:0;backdrop-filter:none;padding:0;z-index:30}
+body.projecting>.staff-header>:not(.course-lang-switch){display:none}
+body.projecting .stage-top{padding-inline-end:100px}
+html[lang="ar"] .prompt,html[lang="ar"] .opt .txt,html[lang="ar"] .tagline{overflow-wrap:anywhere}

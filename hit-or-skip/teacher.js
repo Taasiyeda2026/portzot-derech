@@ -1,6 +1,7 @@
 // Teacher control screen. Every action is authorised on the server (staff JWT +
 // room ownership). Phase actions send the step last seen, so double clicks or a
 // second tab can never skip a question.
+import { lessonText } from '../js/lesson-six-language.js';
 import { api, watchRoom, el, clear, dashboardLogin, signOut, hasStaffSession, qr, joinUrl, remainingMs, timer, fmt, PHASE_TEXT, OPTION_MARKS } from './common.js';
 import { productFigure, optionsGrid, leaderboardList, podium, distribution, renderStage, confetti } from './views.js';
 const app = document.querySelector('#app'), notice = document.querySelector('#notice');
@@ -134,8 +135,8 @@ const ONLINE_MS = 45000;
 const online = (p, s) => Date.parse(s.server_now) - Date.parse(p.last_seen) < ONLINE_MS;
 function manage(p) {
  return el('div', { class: 'row-actions' },
-  el('button', { class: 'btn ghost small', type: 'button', title: 'החלפת כינוי לא הולם בכינוי כללי', 'aria-label': `איפוס הכינוי ${p.nickname}`, onclick: () => { if (confirm(`להחליף את הכינוי „${p.nickname}” בכינוי כללי?`)) act('teacher.rename', { player_id: p.id }); } }, '✎ איפוס כינוי'),
-  el('button', { class: 'btn danger small', type: 'button', title: 'הסרה מהחדר', 'aria-label': `הסרת ${p.nickname} מהחדר`, onclick: () => { if (confirm(`להסיר את „${p.nickname}” מהחדר? לא ניתן יהיה לחזור מאותו מכשיר.`)) act('teacher.kick', { player_id: p.id }); } }, '✕ הסרה'));
+  el('button', { class: 'btn ghost small', type: 'button', title: 'החלפת כינוי לא הולם בכינוי כללי', 'aria-label': `איפוס הכינוי ${p.nickname}`, onclick: () => { if (confirm(lessonText(`להחליף את הכינוי „${p.nickname}” בכינוי כללי?`))) act('teacher.rename', { player_id: p.id }); } }, '✎ איפוס כינוי'),
+  el('button', { class: 'btn danger small', type: 'button', title: 'הסרה מהחדר', 'aria-label': `הסרת ${p.nickname} מהחדר`, onclick: () => { if (confirm(lessonText(`להסיר את „${p.nickname}” מהחדר? לא ניתן יהיה לחזור מאותו מכשיר.`))) act('teacher.kick', { player_id: p.id }); } }, '✕ הסרה'));
 }
 // Participants table. Lobby: names and joining status only. In game: answer
 // state for the open round, and the score of closed rounds only.
@@ -149,7 +150,7 @@ function playersPanel(s) {
   const on = online(p, s);
   const answer = inRound ? (p.answered ? ['ענתה', 'ok'] : ['טרם ענתה', 'wait']) : s.phase === 'reveal' ? (p.answered ? ['ענתה', 'ok'] : ['לא ענתה', 'wait']) : ['—', ''];
   return el('tr', {},
-   el('th', { scope: 'row', class: 'nm' }, p.nickname),
+   el('th', { scope: 'row', class: 'nm', dir: 'auto', translate: 'no' }, p.nickname),
    el('td', {}, el('span', { class: `status ${on ? 'on' : 'off'}` }, el('i', { 'aria-hidden': 'true' }), lobby ? (on ? 'הצטרפה · מחוברת' : 'הצטרפה · מנותקת') : (on ? 'מחוברת' : 'מנותקת'))),
    lobby ? null : el('td', {}, el('span', { class: `status ${answer[1]}` }, answer[1] === 'ok' ? '✓ ' : answer[1] === 'wait' ? '… ' : '', answer[0])),
    showScore ? el('td', { class: 'num' }, fmt(p.score)) : null,
@@ -192,7 +193,7 @@ function render() {
    s.current_index >= 0 ? el('span', { class: 'muted' }, `שאלה ${s.current_index + 1} מתוך ${s.total}`) : el('span', { class: 'muted' }, `${s.total} שאלות`), s.test_mode ? el('span', { class: 'test-pill' }, 'חדר בדיקה') : null),
   el('div', { class: 'actions' }, el('button', { class: 'btn teal small', type: 'button', onclick: openDisplay }, 'פתיחת מסך הקרנה'),
    el('button', { class: 'btn ghost small', type: 'button', onclick: () => { projector = true; key = ''; render(); } }, 'הקרנה מהמחשב הזה'),
-   s.phase !== 'finished' ? el('button', { class: 'btn danger small', type: 'button', 'data-act': 'finish', onclick: () => { if (confirm('לסיים את המשחק עכשיו ולהציג תוצאות?')) act('teacher.finish'); } }, 'סיום משחק') : null,
+   s.phase !== 'finished' ? el('button', { class: 'btn danger small', type: 'button', 'data-act': 'finish', onclick: () => { if (confirm(lessonText('לסיים את המשחק עכשיו ולהציג תוצאות?'))) act('teacher.finish'); } }, 'סיום משחק') : null,
    el('a', { class: 'btn ghost small', href: 'teacher.html' }, 'כל החדרים')));
  const main = el('section', { class: 'panel' });
  const q = s.question;
@@ -242,7 +243,7 @@ function renderProjector(s) {
  else if (s.phase === 'question') dock.append(actBtn('חשיפה', 'teacher.close', 'btn small'));
  else if (s.phase !== 'finished') dock.append(actBtn(nextLabel(s), 'teacher.next', 'btn small'));
  dock.append(el('button', { class: 'btn ghost small', type: 'button', onclick: () => { projector = false; key = ''; document.exitFullscreen?.().catch(() => {}); render(); } }, 'יציאה מהקרנה'),
-  el('button', { class: 'btn ghost small', type: 'button', onclick: () => document.documentElement.requestFullscreen?.().catch(() => {}) }, '⛶'));
+  el('button', { class: 'btn ghost small', type: 'button', 'aria-label': 'מסך מלא', onclick: () => document.documentElement.requestFullscreen?.().catch(() => {}) }, '⛶'));
  clear(app).append(stage, dock);
  renderStage(stage, s, { names: s.players_list.map(p => p.nickname) });
 }

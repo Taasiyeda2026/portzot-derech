@@ -1,5 +1,6 @@
 // Question bank — admin (dashboard role "admin") only, enforced on the server.
 // Running games use a snapshot, so edits here never change a game in progress.
+import { lessonText } from '../js/lesson-six-language.js';
 import { api, el, clear, dashboardLogin, hasStaffSession, signOut, OPTION_MARKS } from './common.js';
 import { PRODUCTS, product, productImage } from './products.js';
 const app = document.querySelector('#app'), notice = document.querySelector('#notice');
@@ -38,7 +39,7 @@ function list() {
 }
 
 async function remove(q) {
- if (!confirm('למחוק את השאלה מהמאגר? משחקים שכבר נפתחו לא יושפעו.')) return;
+ if (!confirm(lessonText('למחוק את השאלה מהמאגר? משחקים שכבר נפתחו לא יושפעו.'))) return;
  try { await api('admin.delete', { id: q.id }); await load(); toast('השאלה נמחקה.'); } catch (e) { toast(e.message); }
 }
 

@@ -5,7 +5,7 @@ import { api, watchRoom, el, clear } from './common.js';
 import { renderStage, logo } from './views.js';
 const app = document.querySelector('#app');
 const fragment = new URLSearchParams(location.hash.slice(1));
-if (fragment.get('k')) { sessionStorage.setItem('hit-or-skip-display', fragment.get('k')); history.replaceState(null, '', location.pathname); }
+if (fragment.get('k')) { sessionStorage.setItem('hit-or-skip-display', fragment.get('k')); const displayUrl = new URL(location.href); displayUrl.hash = ''; history.replaceState(history.state, '', displayUrl); }
 const key = sessionStorage.getItem('hit-or-skip-display');
 let stop = null, topic = null, fast = null, last = null;
 
