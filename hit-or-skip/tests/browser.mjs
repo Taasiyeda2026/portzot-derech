@@ -301,9 +301,22 @@ try {
   assert.ok(await noHorizontalScroll(p), 'student horizontal scroll');
  }
  assert.ok(final.players_list[0].score > 12 * 1000);
- // The skewed phone answered correctly every time, like the other even phones.
+ // The skewed phone earns exactly the bonus corresponding to server time.
  const skewed = final.players_list.find(p => p.nickname === 'בודקת 3');
- assert.ok(skewed.score > 12 * 1400, String(skewed.score));
+ const { rows: timedAnswers } = await h.db.query(
+  'select elapsed_ms, points, is_correct from public.hos_answers where room_id=$1 and player_id=$2',
+  [roomId, skewed.id]
+ );
+ assert.equal(timedAnswers.length, 12);
+ const { time_limit, points_correct, speed_bonus } = teacherState.settings;
+ const limitMs = time_limit * 1000;
+ for (const answer of timedAnswers) {
+  assert.equal(answer.is_correct, true);
+  const remainingMs = Math.max(0, limitMs - answer.elapsed_ms);
+  const bonus = Math.floor((speed_bonus * remainingMs + limitMs / 2) / limitMs);
+  assert.equal(answer.points, points_correct + bonus);
+ }
+ assert.equal(skewed.score, timedAnswers.reduce((total, answer) => total + answer.points, 0));
  assert.ok(await noHorizontalScroll(teacher));
  // Teacher refresh returns to the same room with results intact.
  await teacher.reload();
