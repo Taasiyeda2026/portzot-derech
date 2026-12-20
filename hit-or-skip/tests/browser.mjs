@@ -8,14 +8,24 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 import assert from 'node:assert/strict';
 import { harness } from './harness.mjs';
-import { seed } from './database.mjs';
+import { ADMIN, seed, testQuestion } from './database.mjs';
 
 const root = resolve(new URL('../..', import.meta.url).pathname);
 const shots = resolve(process.env.SCREENSHOTS || resolve(root, '../work/hit-or-skip-screens'));
 await mkdir(shots, { recursive: true });
 const ORIGIN = 'http://127.0.0.1:4174';
 const h = await harness();
-await seed(h.rpc, 12);                       // regular bank (test DB only)
+// Use one official bilingual question to exercise localization over the same
+// Edge/SQL path. Its correct index matches the synthetic round it replaces.
+const bilingual = testQuestion(0, {
+ product_key: 'bangs',
+ prompt: 'מה חשוב לבדוק לפני שמשתמשים במסרק לגזירת פוני?',
+ options: ['האם אפשר לכוון את אורך הגזירה בדיוק', 'האם ניתן להשתמש בו גם לניקוי נעליים',
+  'האם הוא מסוגל להחליף גם מייבש השיער', 'האם הוא מתחבר ישירות לרשת האינטרנט?'],
+ explanation: 'מוצר שמסייע בגזירת שיער צריך לאפשר שליטה ודיוק כדי למנוע טעויות.',
+});
+await h.rpc('admin.save', ADMIN, null, { question: bilingual });
+for (let i = 1; i < 12; i++) await h.rpc('admin.save', ADMIN, null, { question: testQuestion(i) });
 await seed(h.rpc, 2, { test_only: true });   // test-room bank
 const realtimeStub = `
 globalThis.supabase={createClient:()=>({
@@ -60,6 +70,11 @@ async function page({ staff = null, viewport = { width: 1366, height: 768 }, mob
  return p;
 }
 const shot = async (p, name, wait = 1300) => { await new Promise(r => setTimeout(r, wait)); await p.screenshot({ path: resolve(shots, name + '.png') }); };
+async function language(page, lang) {
+ await page.click(`[data-course-language="${lang}"]`);
+ await page.waitForFunction(lang => document.documentElement.lang === lang, {}, lang);
+}
+
 async function clickText(p, text, selector = 'button') {
  await p.waitForFunction((t, s) => [...document.querySelectorAll(s)].some(b => b.textContent.includes(t) && !b.disabled), { timeout: 15000 }, text, selector);
  await p.evaluate((t, s) => [...document.querySelectorAll(s)].find(b => b.textContent.includes(t) && !b.disabled).click(), text, selector);
@@ -82,6 +97,25 @@ try {
  assert.equal(await reels.$$eval('.reel', n => n.length), 19);
  assert.equal(await reels.$eval('a.hos-entry', a => new URL(a.href).pathname), '/hit-or-skip/teacher.html');
  await shot(reels, '00-reels-entry');
+ await reels.evaluate(() => {
+  window.reelVideo = document.querySelector('.reel video');
+  document.querySelector('.reel [data-action="heart"]').click();
+ });
+ await language(reels, 'ar');
+ assert.equal(await reels.$eval('.reel h2', n => n.textContent), 'كوب ستانلي');
+ assert.ok(await reels.evaluate(() => document.querySelector('.reel video') === window.reelVideo));
+ assert.equal(await reels.$eval('.reel [data-action="heart"]', n => n.getAttribute('aria-pressed')), 'true');
+ await shot(reels, '00-reels-ar-desktop', 200);
+ await reels.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+ assert.ok(await noHorizontalScroll(reels));
+ await shot(reels, '00-reels-ar-mobile', 200);
+ await reels.click('.hos-entry');
+ await reels.waitForFunction(() => document.documentElement.lang === 'ar' && document.querySelector('#app h1')?.textContent.includes('إدارة'));
+ await reels.click('a[href="../steps/product-reels.html"]');
+ await reels.waitForFunction(() => document.documentElement.lang === 'ar' && document.querySelector('.reel h2')?.textContent === 'كوب ستانلي');
+ await reels.reload();
+ await reels.waitForFunction(() => document.documentElement.lang === 'ar');
+ await language(reels, 'he');
 
  // Teacher without a session sees the dashboard sign-in, not the game.
  const anon = await page();
@@ -160,7 +194,16 @@ try {
   // QR entry: code shown, not retyped; no score anywhere on the join screen.
   assert.equal(await p.$eval('.code-chip b', n => n.textContent), code);
   assert.ok(await p.evaluate(() => !document.body.innerText.includes('נק׳') && document.querySelector('#topbar').hidden));
-  if (i === 0) await shot(p, '10-student-join');
+  if (i === 0) {
+   await shot(p, '10-student-join');
+   await p.type('#nickname', 'اختبار');
+   await language(p, 'ar');
+   assert.equal(await p.$eval('#nickname', n => n.value), 'اختبار');
+   assert.equal(new URL(p.url()).searchParams.get('code'), code);
+   await shot(p, '10-student-join-ar', 80);
+   await language(p, 'he');
+   await p.$eval('#nickname', n => { n.value = ''; });
+  }
   await p.type('#nickname', i === 1 ? '<script>x</script>' : `בודקת ${i + 1}`);
   await p.click('button[type=submit]');
   if (i === 1) {
@@ -194,8 +237,22 @@ try {
    assert.ok(await display.$eval('.product img', img => img.complete && img.naturalWidth > 0));
    await shot(display, '31-display-question');
    await shot(teacher, '21-teacher-question');
+   for (const p of [students[0], display, teacher]) {
+    await p.evaluate(() => { window.liveTimer = document.querySelector('.timer'); });
+    await language(p, 'ar');
+    assert.equal(await p.$eval('.prompt', n => n.textContent), 'ما المهمّ أن تتحقّقي منه قبل استخدام مشط قصّ غرّة الشعر؟');
+    assert.ok(await p.evaluate(() => document.querySelector('.timer') === window.liveTimer));
+    assert.equal(await p.$eval('.opt[data-choice="0"] .txt', n => n.textContent), 'هل يمكنكِ ضبط طول القصّ بدقّة؟');
+   }
+   await Promise.all([shot(students[0], '12-student-question-ar', 100), shot(display, '31-display-question-ar', 100), shot(teacher, '21-teacher-question-ar', 100)]);
+   await Promise.all([display, teacher].map(p => language(p, 'he')));
+   await students[0].click('.opt[data-choice="0"]');
+   await students[0].waitForFunction(() => document.querySelector('.received')?.textContent.includes('سُجّلت إجابتكِ'));
+   await language(students[0], 'he');
+   assert.equal(await students[0].$eval('.opt.chosen', n => n.dataset.choice), '0');
   }
   for (const [i, p] of students.entries()) {
+   if (qi === 0 && i === 0) continue;
    const choice = i % 2 === 0 ? qi % 4 : (qi + 1) % 4; // testQuestion correct = i % 4
    await p.click(`.opt[data-choice="${choice}"]`);
    await p.waitForFunction(() => document.querySelector('.received')?.textContent.includes('נקלטה'), { timeout: 15000 });
@@ -205,7 +262,14 @@ try {
   // Everyone answered → the teacher screen closes the round on the server.
   for (const p of students) await p.waitForSelector('.feedback', { timeout: 15000 });
   await display.waitForSelector('.stage .is-correct', { timeout: 15000 });
-  if (qi === 0) { await shot(students[0], '14-student-reveal-correct'); await shot(students[1], '15-student-reveal-wrong'); await shot(display, '32-display-reveal'); await shot(teacher, '22-teacher-reveal'); }
+  if (qi === 0) {
+   const score = await students[0].$eval('.feedback .points bdi', n => n.textContent);
+   await language(students[0], 'ar');
+   assert.equal(await students[0].$eval('.feedback .points bdi', n => n.textContent), score);
+   assert.match(await students[0].$eval('.explain', n => n.textContent), /تتيح لكِ أداة قصّ الشعر/);
+   await shot(students[0], '14-student-reveal-ar', 100);
+   await language(students[0], 'he');
+   await shot(students[0], '14-student-reveal-correct'); await shot(students[1], '15-student-reveal-wrong'); await shot(display, '32-display-reveal'); await shot(teacher, '22-teacher-reveal'); }
   await clickText(teacher, qi === 11 ? 'לתוצאות הסופיות' : [2, 5, 8].includes(qi) ? 'לטבלת המובילות' : 'לשאלה הבאה');
   if ([2, 5, 8].includes(qi)) {
    await display.waitForFunction(() => document.querySelector('.stage h1')?.textContent.includes('טבלת המובילות'), { timeout: 15000 });

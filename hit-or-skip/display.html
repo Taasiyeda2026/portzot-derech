@@ -7,9 +7,17 @@
 <link rel="stylesheet" href="styles.css">
 <script src="../inspiration/vendor/qrcode.js" defer></script>
 <script src="../inspiration/vendor/supabase.js" defer></script>
+<link rel="stylesheet" href="../css/course-language.css">
+<script src="../js/course-language.js" defer></script>
 <script type="module" src="display.js"></script>
+<script type="module" src="../js/lesson-six-language.js"></script>
 </head>
 <body>
+<div class="game-language"><nav class="course-lang-switch" aria-label="בחירת שפה / اختيار اللغة">
+  <a href="?lang=he" lang="he" hreflang="he" data-course-language="he">עברית</a>
+  <span class="lang-separator" aria-hidden="true">|</span>
+  <a href="?lang=ar" lang="ar" hreflang="ar" data-course-language="ar">العربية</a>
+</nav></div>
 <main id="app" aria-live="polite"></main>
 <span id="connection" class="connection" role="status" style="position:fixed;bottom:6px;left:10px"></span>
 </body>

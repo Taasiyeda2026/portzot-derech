@@ -6,12 +6,20 @@
 <title>HIT or SKIP? | פורצות דרך</title><link rel="icon" href="../icon/favicon.png">
 <link rel="stylesheet" href="styles.css">
 <script src="../inspiration/vendor/supabase.js" defer></script>
+<link rel="stylesheet" href="../css/course-language.css">
+<script src="../js/course-language.js" defer></script>
+<script type="module" src="../js/lesson-six-language.js"></script>
 <script type="module" src="player.js"></script>
 </head>
 <body>
 <div class="player">
+<div class="game-language"><nav class="course-lang-switch" aria-label="בחירת שפה / اختيار اللغة">
+  <a href="?lang=he" lang="he" hreflang="he" data-course-language="he">עברית</a>
+  <span class="lang-separator" aria-hidden="true">|</span>
+  <a href="?lang=ar" lang="ar" hreflang="ar" data-course-language="ar">العربية</a>
+</nav></div>
  <!-- Name and score appear only once the game has started. -->
- <div class="player-top" id="topbar" hidden><span class="me" id="me"></span><span id="connection" class="connection" role="status"></span><span class="score" id="score-box" hidden><span id="score">0</span> נק׳</span></div>
+ <div class="player-top" id="topbar" hidden><span class="me" id="me" dir="auto" translate="no"></span><span id="connection" class="connection" role="status"></span><span class="score" id="score-box" hidden><span id="score">0</span> נק׳</span></div>
  <main id="app" class="screen" aria-live="polite"><p>טוענות…</p></main>
 </div>
 <div id="notice" class="notice" role="alert" hidden></div>

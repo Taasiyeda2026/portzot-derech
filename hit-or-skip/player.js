@@ -26,7 +26,9 @@ function joinScreen(message = '') {
   el('label', { class: 'field' }, 'כינוי במשחק', nick, el('small', { class: 'muted' }, 'כינוי בלבד — בלי שם מלא ובלי פרטים אישיים.')), error, submit);
  form.addEventListener('submit', async event => {
   event.preventDefault(); error.textContent = '';
-  const value = codeInput.value.replace(/\D/g, '');
+  const value = codeInput.value
+   .replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) & 15))
+   .replace(/\D/g, '');
   if (!/^\d{6}$/.test(value)) { error.textContent = 'יש להזין קוד בן 6 ספרות מהמסך.'; return; }
   if (!nick.value.trim()) { error.textContent = 'בחרי כינוי.'; return; }
   submit.disabled = true;
@@ -34,7 +36,9 @@ function joinScreen(message = '') {
    code = value; token = participantToken(code);
    const joined = await api('participant.join', { code, nickname: nick.value }, token);
    sessionStorage.setItem('hit-or-skip-code', code);
-   history.replaceState(null, '', `?code=${code}`);
+   const roomUrl = new URL(location.href);
+   roomUrl.searchParams.set('code', code);
+   history.replaceState(history.state, '', roomUrl);
    apply(joined);
   } catch (e) {
    if (e.code === 'removed' || e.code === 'invalid_token') forgetParticipant(value);
@@ -73,7 +77,7 @@ function render() {
  const view = el('div', { class: 'screen', style: 'flex:1' });
  if (s.phase === 'lobby') {
   view.classList.add('lobby-view');
-  view.append(logo(), el('div', { class: 'joined-badge' }, '✓ הצטרפת למשחק'), el('p', { class: 'nick-big' }, s.me.nickname),
+  view.append(logo(), el('div', { class: 'joined-badge' }, '✓ הצטרפת למשחק'), el('p', { class: 'nick-big', dir: 'auto', translate: 'no' }, s.me.nickname),
    el('div', { class: 'waiting-dots', 'aria-hidden': 'true' }, el('i'), el('i'), el('i')), el('h1', {}, 'מחכות שהמשחק יתחיל'),
    el('p', { class: 'muted' }, 'שימי עין על המסך בכיתה.'), el('p', { class: 'count-pill' }, `${s.players} משתתפות בחדר`));
  } else if (s.phase === 'question' && q) {
