@@ -111,6 +111,9 @@ const spec = {
   await page.click('dialog button[type="submit"], dialog button.primary');
   await page.waitForSelector('#card-workspace:not([hidden])');
   assert.equal(await page.$eval('#card-workspace h1', el => el.textContent), 'מרחב החקר | פורצות דרך');
+  assert.equal(await page.$('#card-progress-note'), null);
+  assert.equal(await page.$('#card-overview-heading p'), null);
+  assert.equal(await page.$eval('#journey-meter-count', el => el.textContent), '0 מתוך 6');
   assert.equal(await page.$eval('#team_name', el => el.textContent), 'קבוצת בדיקה');
   assert.match(await page.$eval('#card-members', el => el.textContent), /נועה/);
   assert.equal(await page.$eval('#card-workspace', el => el.dataset.view), 'overview');
@@ -145,6 +148,9 @@ const spec = {
   await page.waitForFunction(() => location.pathname.endsWith('/ar/steps/prd-card.html'));
   await page.waitForSelector('#card-workspace:not([hidden])');
   assert.equal(await page.$eval('#card-workspace h1', el => el.textContent), 'مساحة البحث | رائدات الطريق');
+  assert.equal(await page.$('#card-progress-note'), null);
+  assert.equal(await page.$('#card-overview-heading p'), null);
+  assert.equal(await page.$eval('#journey-meter-count', el => el.textContent), '0 من 6');
   assert.equal(await page.$eval('#audience', el => el.value), 'תלמידות');
   await page.setViewport({ width: 390, height: 844 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'arabic mobile overflow');
