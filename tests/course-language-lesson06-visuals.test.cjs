@@ -92,3 +92,9 @@ test('the connected research overview is the initial screen in both languages', 
   assert.match(js, /setView\('overview'\)/);
   assert.match(js, /await flush\(\)\) setView\('overview', true\)/);
 });
+
+
+test('research cards omit the premature completion message in both languages', () => {
+  assert.doesNotMatch(read('steps/prd-card.html'), /כרטיס האפיון הראשוני שלכן מוכן|נשתמש בו בהמשך כדי לדייק את הפתרון/);
+  assert.doesNotMatch(read('ar/steps/prd-card.html'), /بطاقة التوصيف الأوّلية جاهزة|سنستخدمها لاحقًا لتحسين الحلّ/);
+});
