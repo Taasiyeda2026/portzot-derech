@@ -332,11 +332,11 @@ body.card-connected .hero.prd-hero,body.card-connected .article-return{display:n
 #continue-card{min-width:190px}
 #card-overview-back{margin:0 0 12px}
 #card-workspace .card-save-line{margin:0 0 14px;justify-content:flex-start}
-.card-progress-note{margin:0 0 14px;color:var(--muted);font-size:14px}
 #card-workspace{overflow-x:clip;max-width:100%}
-#card-workspace[data-view="editor"] #card-progress-note{display:none}
 @media(max-width:540px){#card-workspace[data-view="overview"] .progress{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#card-workspace[data-view="overview"] .step-tab{min-height:112px;font-size:14px}}
 @media print{#card-workspace #card-editor[hidden]{display:block!important}.card-overview-heading,.card-continue-row,#card-overview-back{display:none!important}}
+#card-workspace .product-meter{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;row-gap:8px;align-items:center}
+#card-workspace .product-meter .meter-count{white-space:nowrap;text-align:end;unicode-bidi:isolate}
 </style>
 <link rel="stylesheet" href="../../css/product-journey-experience.css?v=1">
 </head>
@@ -357,9 +357,8 @@ body.card-connected .hero.prd-hero,body.card-connected .article-return{display:n
 <div id="card-workspace" data-view="overview" hidden>
 <div class="card-identity"><div class="card-identity__details"><strong class="card-identity__name" id="team_name"></strong><p id="card-members"></p></div><button type="button" class="btn" id="leave-card">الخروج من المجموعة</button></div>
 <p id="card-feedback" hidden></p>
-<div id="card-overview-heading" class="card-overview-heading"><h1>مساحة البحث | رائدات الطريق</h1><p>بيانات المجموعة ومراحل البحث والمرحلة المقترحة للمتابعة. تُحفظ الإجابات تلقائيًا، ويمكن العودة إليها في أي لقاء.</p></div>
-<p id="card-progress-note" class="card-progress-note">المراحل الظاهرة هي بداية البحث. يمكن إكمالها في عدة لقاءات، ويستمر العمل حتى الملصق.</p>
-<div id="journey-meter" class="product-meter"><strong>تقدّم فريقكنّ</strong><span id="journey-meter-count" class="meter-count" aria-live="polite">اكتملت 0 من 6</span><span id="journey-meter-track" class="meter-track" role="progressbar" aria-label="التقدّم في مراحل البحث المفتوحة" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span id="journey-meter-fill" class="meter-fill"></span></span></div>
+<div id="card-overview-heading" class="card-overview-heading"><h1>مساحة البحث | رائدات الطريق</h1></div>
+<div id="journey-meter" class="product-meter"><strong>التقدّم</strong><span id="journey-meter-count" class="meter-count" aria-live="polite">0 من 6</span><span id="journey-meter-track" class="meter-track" role="progressbar" aria-label="المراحل المكتملة" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span id="journey-meter-fill" class="meter-fill"></span></span></div>
 <div class="card-save-line"><div id="save-status" class="status" role="status" aria-live="polite" data-state="idle">الحفظ تلقائي</div><button type="button" id="retry-save" class="btn" hidden>إعادة المحاولة</button></div>
 <nav class="progress" aria-label="مراحل البحث">
 <button type="button" class="step-tab" data-tab="0" data-stage-id="idea" aria-current="step"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 13v3h8v-3a7 7 0 0 0-4-13Z"/></svg></span><span class="step-no">المرحلة 1</span>فكرتنا</button>
@@ -477,7 +476,7 @@ body.card-connected .hero.prd-hero,body.card-connected .article-return{display:n
 </div>
 </main>
 <footer class="site-footer">مساحة البحث | رائدات الطريق</footer>
-<script type="module" src="../../js/research-product-card.js?v=4"></script>
-<script src="../../js/product-journey-experience.js?v=3" defer></script>
+<script type="module" src="../../js/research-product-card.js?v=5"></script>
+<script src="../../js/product-journey-experience.js?v=4" defer></script>
 </body>
 </html>

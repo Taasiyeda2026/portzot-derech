@@ -78,9 +78,7 @@
     progress.setAttribute("aria-valuetext", ar
       ? finished + " مكتملة · " + underway + " قيد العمل · " + waiting + " لم تبدأ"
       : finished + " הושלמו · " + underway + " בתהליך · " + waiting + " טרם החלו");
-    count.textContent = ar
-      ? finished + " مكتملة من " + total + " مراحل مفتوحة"
-      : "הושלמו " + finished + " מתוך " + total + " שלבים פתוחים";
+    count.textContent = ar ? finished + " من " + total : finished + " מתוך " + total;
     document.dispatchEvent(new Event("product-card-progress"));
   }
   form.addEventListener("input", refresh);

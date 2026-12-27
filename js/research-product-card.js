@@ -123,14 +123,6 @@ function updateSuggestion() {
     : started ? L('ממשיכות לשלב ' + (suggestedIndex + 1), 'نتابع المرحلة ' + (suggestedIndex + 1))
       : L('מתחילות לחקור', 'نبدأ البحث');
   $('continue-card').dataset.target = progress.counts.completed === progress.total ? stageId : suggested;
-  const note = $('card-progress-note');
-  if (note) {
-    note.textContent = progress.counts.completed === progress.total
-      ? L('השלבים הפתוחים כעת הושלמו. החקר ממשיך, והתשובות ילוו אתכן עד הפוסטר.',
-        'اكتملت المراحل المفتوحة الآن. يستمر البحث، وسترافقكنّ الإجابات حتى الملصق.')
-      : L('אפשר למלא שלב בחלקים ולחזור אליו במפגש הבא. השלמת השלבים הפתוחים אינה סוף תהליך החקר.',
-        'يمكن تعبئة المرحلة على أجزاء والعودة إليها في اللقاء التالي. إكمال المراحل المفتوحة ليس نهاية البحث.');
-  }
 }
 
 function setView(next, scroll = false) {
