@@ -48,6 +48,49 @@ function currentIndex() {
   return index < 0 ? 0 : index;
 }
 
+const ROSTER_MAX = 8;
+
+function rosterInputs() {
+  return [...$('card-members').querySelectorAll('input')];
+}
+function rosterValues() {
+  return rosterInputs().map(input => input.value);
+}
+function renderRoster(names) {
+  const list = names.length ? names.slice() : [''];
+  const host = $('card-members');
+  host.replaceChildren();
+  list.forEach((name, index) => {
+    const item = document.createElement('div');
+    item.className = 'card-roster__item';
+    const head = document.createElement('div');
+    head.className = 'card-roster__head';
+    const label = document.createElement('label');
+    const id = 'card-member-' + (index + 1);
+    label.htmlFor = id;
+    label.textContent = L('משתתפת ' + (index + 1), 'مشاركة ' + (index + 1));
+    head.append(label);
+    if (list.length > 1) {
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'card-roster__remove';
+      remove.dataset.remove = String(index);
+      remove.setAttribute('aria-label', L('הסרת משתתפת ' + (index + 1), 'إزالة المشاركة ' + (index + 1)));
+      remove.textContent = '×';
+      head.append(remove);
+    }
+    const input = document.createElement('input');
+    input.id = id;
+    input.type = 'text';
+    input.maxLength = 80;
+    input.autocomplete = 'off';
+    input.value = typeof name === 'string' ? name : '';
+    item.append(head, input);
+    host.append(item);
+  });
+  $('add-member').hidden = list.length >= ROSTER_MAX;
+}
+
 function setStatus(state, message, retry = false) {
   $('save-status').dataset.state = state;
   $('save-status').textContent = message;
@@ -165,24 +208,24 @@ async function flush() {
         } catch (error) { dirty = true; throw error; }
       }
       if (rosterDirty) {
-        const value = $('card-members').value;
-        const members = value.split(/\r?\n/).map(name => name.trim()).filter(Boolean);
-        if (members.length < 1 || members.length > 8 || members.some(name => name.length > 80)) {
+        const value = rosterValues();
+        const members = value.map(name => name.trim());
+        if (members.length < 1 || members.length > ROSTER_MAX || members.some(name => !name || name.length > 80)) {
           throw Error('members');
         }
         const result = await workspaceRequest('save', { version, name: groupName, members, proposal });
         version = result.version;
         proposal = result.proposal || proposal;
-        if ($('card-members').value === value) {
+        if (rosterValues().join('\n') === value.join('\n')) {
           rosterDirty = false;
-          $('card-members').value = (result.members || members).join('\n');
+          renderRoster(result.members || members);
         }
       }
       if (!dirty && !rosterDirty) setStatus('saved', L('נשמר במרחב החקר של הקבוצה', 'تم الحفظ في مساحة بحث المجموعة'));
       return true;
     } catch (error) {
       if (error.message === 'members') {
-        setStatus('error', L('יש להזין 1–8 שמות, שם בכל שורה (עד 80 תווים).', 'أدخلن من اسم واحد إلى 8 أسماء، اسم في كل سطر (حتى 80 حرفًا).'));
+        setStatus('error', L('יש למלא שם בכל תיבה.', 'املأن الاسم في كل خانة.'));
       } else if (error.message === 'conflict') {
         setStatus('error', L('המרחב עודכן במכשיר אחר. השינויים כאן לא נשמרו. יש לפתוח את הגרסה העדכנית לפני המשך העריכה.', 'تم تحديث المساحة في جهاز آخر. لم تُحفظ التغييرات هنا. افتحن النسخة الأحدث قبل متابعة التحرير.'));
       } else {
@@ -216,7 +259,7 @@ async function start() {
     groupName = state.name || '';
     proposal = state.proposal || {};
     rosterDirty = false;
-    $('card-members').value = (state.members || []).join('\n');
+    renderRoster(state.members || []);
     $('card-feedback').textContent = state.feedback || '';
     $('card-feedback').hidden = !state.feedback;
     $('card-topic').hidden = !state.topics?.length;
@@ -264,6 +307,25 @@ form.addEventListener('input', schedule);
 form.addEventListener('change', schedule);
 $('card-members').addEventListener('input', () => {
   rosterDirty = true;
+  setStatus('idle', L('שמות המשתתפות טרם נשמרו', 'لم تُحفظ أسماء المشاركات بعد'));
+});
+$('card-members').addEventListener('click', event => {
+  const button = event.target.closest('[data-remove]');
+  if (!button) return;
+  const names = rosterValues();
+  if (names.length < 2) return;
+  names.splice(Number(button.dataset.remove), 1);
+  renderRoster(names);
+  rosterDirty = true;
+  setStatus('idle', L('שמות המשתתפות טרם נשמרו', 'لم تُحفظ أسماء المشاركات بعد'));
+});
+$('add-member').addEventListener('click', () => {
+  const names = rosterValues();
+  if (names.length >= ROSTER_MAX) return;
+  names.push('');
+  renderRoster(names);
+  rosterDirty = true;
+  rosterInputs().at(-1)?.focus();
   setStatus('idle', L('שמות המשתתפות טרם נשמרו', 'لم تُحفظ أسماء المشاركات بعد'));
 });
 $('card-roster').addEventListener('submit', async event => {
