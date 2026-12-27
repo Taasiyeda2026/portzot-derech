@@ -86,6 +86,13 @@ const spec = {
         spec.proposal = { ...(spec.proposal || {}), name: spec.card.product_name || '', audience: spec.card.audience || '', solution: spec.card.solution || '' };
         return reply(spec);
       }
+      if (action === 'save') {
+        if (p.version !== spec.version) return reply({ error: 'conflict' });
+        spec.members = p.members;
+        spec.name = p.name;
+        spec.version += 1;
+        return reply(spec);
+      }
       if (action === 'portzot_poster_load') {
         return reply({
           linked: true, project: spec.project, version: spec.posterVersion,
@@ -115,7 +122,15 @@ const spec = {
   assert.equal(await page.$('#card-overview-heading p'), null);
   assert.equal(await page.$eval('#journey-meter-count', el => el.textContent), '0 מתוך 6');
   assert.equal(await page.$eval('#team_name', el => el.textContent), 'קבוצת בדיקה');
-  assert.match(await page.$eval('#card-members', el => el.textContent), /נועה/);
+  assert.equal(await page.$eval('#card-members', el => el.value), 'נועה\nמאיה');
+  assert.equal(await page.$('#print'), null);
+  assert.equal(await page.$('#card-poster-link'), null);
+  await page.$eval('#card-members', el => { el.value = 'נועה\nמאיה\nליה'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.click('#save-members');
+  await page.waitForFunction(() => document.querySelector('#save-status').textContent.includes('נשמר'));
+  assert.deepEqual(spec.members, ['נועה', 'מאיה', 'ליה']);
+  assert.equal(spec.name, 'קבוצת בדיקה');
+  assert.equal(spec.card.product_name, 'מנורה');
   assert.equal(await page.$eval('#card-workspace', el => el.dataset.view), 'overview');
   assert.equal(await page.$eval('#product_name', el => el.value), 'מנורה');
   assert.equal(await page.$eval('#problem', el => el.value), 'קשה למצוא ציוד');
@@ -148,6 +163,9 @@ const spec = {
   await page.waitForFunction(() => location.pathname.endsWith('/ar/steps/prd-card.html'));
   await page.waitForSelector('#card-workspace:not([hidden])');
   assert.equal(await page.$eval('#card-workspace h1', el => el.textContent), 'مساحة البحث | رائدات الطريق');
+  assert.equal(await page.$eval('#card-members', el => el.value), 'נועה\nמאיה\nליה');
+  assert.equal(await page.$('#print'), null);
+  assert.equal(await page.$('#card-poster-link'), null);
   assert.equal(await page.$('#card-progress-note'), null);
   assert.equal(await page.$('#card-overview-heading p'), null);
   assert.equal(await page.$eval('#journey-meter-count', el => el.textContent), '0 من 6');
