@@ -159,7 +159,7 @@ const spec = {
 
   await page.click('[data-stage-id="idea"]');
   await page.waitForSelector('#card-editor:not([hidden])');
-  assert.equal(await page.$eval('[data-choice-for="audience"]', els => els.length), 9);
+  assert.equal(await page.$$eval('[data-choice-for="audience"]', els => els.length), 9);
   await page.click('[data-choice-for="audience"][value="teens"]');
   await page.$eval('#audience', el => { el.value = 'תלמידות'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.waitForFunction(() => document.querySelector('#save-status').textContent.includes('נשמר'));
