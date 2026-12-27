@@ -25,6 +25,8 @@ let dirty = false;
 let saving;
 let timer;
 let view = 'overview';
+const guidedKeys = ["audience","type_reason","essential_1","essential_2","essential_3","friction_type","friction_detail","friction_fix","input_data","processing","output_data","tech_to_check","unique_value"];
+let guidedBaseline = {};
 
 function pages() {
   return stageIds.map(id => form.querySelector(`[data-stage-id="${id}"]`)).filter(Boolean);
@@ -103,6 +105,51 @@ $('leave-card').textContent = L('יציאה מהקבוצה', 'الخروج من 
 document.title = RESEARCH_SPACE.title[languageOf()];
 paintStageNumbers();
 
+function guidedControls(key) {
+  return [...form.querySelectorAll('[data-choice-for="' + key + '"]')];
+}
+function guidedSelection(key) {
+  return guidedControls(key).filter(el => el.tagName === 'SELECT' ? el.value : el.checked).map(el => el.value);
+}
+function guidedLabel(key, value) {
+  const el = guidedControls(key).find(el => el.tagName === 'SELECT' || el.value === value);
+  return el?.tagName === 'SELECT' ? [...el.options].find(option => option.value === value)?.textContent.trim() || value
+    : el?.closest('label')?.textContent.trim() || value;
+}
+function appendGuided(data) {
+  for (const key of guidedKeys) {
+    const baseline = guidedBaseline[key] || { choices: [], detail: '', value: '' };
+    const choices = guidedSelection(key);
+    const detail = $(key)?.value || '';
+    const unchanged = detail === baseline.detail && JSON.stringify(choices) === JSON.stringify(baseline.choices);
+    const labels = choices.filter(value => value !== 'other' || detail.trim()).map(value => guidedLabel(key, value));
+    if (key === 'friction_type') data[key] = choices[0] || '';
+    else if (unchanged) data[key] = baseline.value;
+    else if (key.startsWith('essential_') && !detail.trim()) data[key] = '';
+    else data[key] = [...labels, detail.trim()].filter(Boolean).join(' — ');
+    if (!unchanged || Object.hasOwn(retained, key + '_choices') || Object.hasOwn(retained, key + '_detail')) {
+      data[key + '_choices'] = choices.join('|');
+      if (key !== 'friction_type') data[key + '_detail'] = detail;
+    }
+  }
+  return data;
+}
+function restoreGuided(card) {
+  guidedBaseline = {};
+  for (const key of guidedKeys) {
+    const controls = guidedControls(key);
+    const raw = typeof card[key] === 'string' ? card[key] : '';
+    const choices = typeof card[key + '_choices'] === 'string' ? card[key + '_choices'].split('|').filter(Boolean)
+      : key === 'friction_type' && raw ? [raw] : [];
+    const detail = key === 'friction_type' ? '' : typeof card[key + '_detail'] === 'string' ? card[key + '_detail'] : raw;
+    controls.forEach(el => {
+      if (el.tagName === 'SELECT') el.value = choices[0] || '';
+      else el.checked = choices.includes(el.value);
+    });
+    if ($(key)) $(key).value = detail;
+    guidedBaseline[key] = { choices: guidedSelection(key), detail, value: raw };
+  }
+}
 function collect() {
   const data = { ...retained };
   for (const field of fields()) {
@@ -114,7 +161,7 @@ function collect() {
       data[key] = field.type === 'checkbox' ? field.checked : field.value;
     }
   }
-  return data;
+  return appendGuided(data);
 }
 
 function restore(data) {
@@ -127,6 +174,7 @@ function restore(data) {
     else if (field.type === 'radio') field.checked = value === field.value;
     else field.value = typeof value === 'string' ? value : '';
   }
+  restoreGuided(card);
   document.dispatchEvent(new Event('product-card-restored'));
 }
 
