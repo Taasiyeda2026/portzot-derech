@@ -27,6 +27,7 @@ let timer;
 let view = 'overview';
 const guidedKeys = ["audience","type_reason","essential_1","essential_2","essential_3","friction_type","friction_detail","friction_fix","input_data","processing","output_data","tech_to_check","unique_value"];
 let guidedBaseline = {};
+let flowVisible = 4;
 
 function pages() {
   return stageIds.map(id => form.querySelector(`[data-stage-id="${id}"]`)).filter(Boolean);
@@ -111,7 +112,37 @@ function guidedControls(key) {
 function guidedSelection(key) {
   return guidedControls(key).filter(el => el.tagName === 'SELECT' ? el.value : el.checked).map(el => el.value);
 }
+function flowStepLabel(n) {
+  const description = $('flow_' + n)?.value.trim() || '';
+  const number = L('שלב ' + n, 'الخطوة ' + n);
+  return description ? number + ' – ' + description : number;
+}
+function flowSelectionSignature(choices) {
+  return JSON.stringify(choices.map(n => [$('flow_' + n)?.value || '', n]));
+}
+function refreshFlow() {
+  for (let n = 1; n <= 6; n++) {
+    const field = form.querySelector('[data-flow-step="' + n + '"]');
+    const option = form.querySelector('[data-flow-option="' + n + '"]');
+    if (field) field.hidden = n > flowVisible;
+    if (option) {
+      const filled = !!$('flow_' + n)?.value.trim();
+      option.hidden = !filled;
+      option.querySelector('span').textContent = flowStepLabel(n);
+    }
+  }
+  $('add-flow-step').hidden = flowVisible >= 6;
+  $('flow-friction-empty').hidden = [1,2,3,4,5,6].some(n => $('flow_' + n)?.value.trim());
+}
+function refreshOtherDetails() {
+  for (const panel of form.querySelectorAll('[data-other-detail]')) {
+    const key = panel.dataset.otherDetail;
+    // Keep existing free-text answers visible, even if they predate guided choices.
+    panel.hidden = !guidedSelection(key).includes('other') && !panel.querySelector('[data-save]')?.value.trim();
+  }
+}
 function guidedLabel(key, value) {
+  if (key === 'friction_detail') return flowStepLabel(value);
   const el = guidedControls(key).find(el => el.tagName === 'SELECT' || el.value === value);
   return el?.tagName === 'SELECT' ? [...el.options].find(option => option.value === value)?.textContent.trim() || value
     : el?.closest('label')?.textContent.trim() || value;
@@ -121,7 +152,8 @@ function appendGuided(data) {
     const baseline = guidedBaseline[key] || { choices: [], detail: '', value: '' };
     const choices = guidedSelection(key);
     const detail = $(key)?.value || '';
-    const unchanged = detail === baseline.detail && JSON.stringify(choices) === JSON.stringify(baseline.choices);
+    const unchanged = detail === baseline.detail && JSON.stringify(choices) === JSON.stringify(baseline.choices)
+      && (key !== 'friction_detail' || flowSelectionSignature(choices) === baseline.flowSignature);
     const labels = choices.filter(value => value !== 'other' || detail.trim()).map(value => guidedLabel(key, value));
     if (key === 'friction_type') data[key] = choices[0] || '';
     else if (unchanged) data[key] = baseline.value;
@@ -147,7 +179,7 @@ function restoreGuided(card) {
       else el.checked = choices.includes(el.value);
     });
     if ($(key)) $(key).value = detail;
-    guidedBaseline[key] = { choices: guidedSelection(key), detail, value: raw };
+    guidedBaseline[key] = { choices: guidedSelection(key), detail, value: raw, flowSignature: key === 'friction_detail' ? flowSelectionSignature(guidedSelection(key)) : undefined };
   }
 }
 function collect() {
@@ -175,6 +207,9 @@ function restore(data) {
     else field.value = typeof value === 'string' ? value : '';
   }
   restoreGuided(card);
+  flowVisible = $('flow_6').value.trim() ? 6 : $('flow_5').value.trim() ? 5 : 4;
+  refreshFlow();
+  refreshOtherDetails();
   document.dispatchEvent(new Event('product-card-restored'));
 }
 
@@ -351,8 +386,25 @@ $('next').addEventListener('click', () => {
   }
 });
 form.addEventListener('submit', event => event.preventDefault());
-form.addEventListener('input', schedule);
-form.addEventListener('change', schedule);
+$('add-flow-step').addEventListener('click', () => {
+  if (flowVisible >= 6) return;
+  flowVisible++;
+  refreshFlow();
+  $('flow_' + flowVisible).focus();
+});
+function onQuestionEdit(event) {
+  const match = /^flow_([1-6])$/.exec(event.target.id || '');
+  if (match && !event.target.value.trim()) {
+    // A deliberately erased flow step is no longer a friction location.
+    const checkbox = form.querySelector('[data-choice-for="friction_detail"][value="' + match[1] + '"]');
+    if (checkbox) checkbox.checked = false;
+  }
+  refreshFlow();
+  refreshOtherDetails();
+  schedule();
+}
+form.addEventListener('input', onQuestionEdit);
+form.addEventListener('change', onQuestionEdit);
 $('card-members').addEventListener('input', () => {
   rosterDirty = true;
   setStatus('idle', L('שמות המשתתפות טרם נשמרו', 'لم تُحفظ أسماء المشاركات بعد'));

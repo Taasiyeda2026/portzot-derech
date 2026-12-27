@@ -32,7 +32,7 @@ export const RESEARCH_SPACE = {
     {
       id: 'user-flow',
       title: { he: 'מסלול שימוש', ar: 'مسار الاستخدام' },
-      questions: ['flow_1', 'flow_2', 'flow_3', 'flow_4', 'flow_5', 'flow_6', 'friction_type', 'friction_type_choices', 'friction_detail', 'friction_detail_choices', 'friction_detail_detail', 'friction_fix', 'friction_fix_choices', 'friction_fix_detail'],
+      questions: ['flow_1', 'flow_2', 'flow_3', 'flow_4', 'flow_5', 'flow_6', 'friction_type', 'friction_type_choices', 'friction_type_other', 'friction_detail', 'friction_detail_choices', 'friction_detail_detail', 'friction_fix', 'friction_fix_choices', 'friction_fix_detail'],
       required: ['flow_1', 'flow_2', 'flow_3', 'flow_4', 'friction_fix'],
     },
     {
