@@ -370,6 +370,28 @@ body.card-connected .hero.prd-hero,body.card-connected .article-return{display:n
 .prd-question-page .guided-field [hidden]{display:none!important}
 @media(max-width:760px){.prd-question-page .step .guided-options{grid-template-columns:repeat(2,minmax(0,1fr))}.prd-question-page .step > .guided-field{padding:10px 12px 12px}}
 @media(max-width:380px){.prd-question-page .step .guided-options{grid-template-columns:1fr}}
+
+/* Each research concept owns its corresponding questions. */
+.prd-question-page .flow-concept{border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px 16px;margin:0 0 12px}
+.prd-question-page .flow-concept .info{border:0;border-inline-start:3px solid var(--accent);border-radius:8px;background:var(--tint);padding:9px 12px;margin:0 0 12px}
+.prd-question-page .flow-concept .info strong{font-size:15px}
+.prd-question-page .flow-concept .info p{font-size:14px;line-height:1.5}
+.prd-question-page .flow-concept .question{margin:12px 0 8px;padding-bottom:5px;border:0;font-size:15px}
+.prd-question-page .flow-concept .flow{display:flex;flex-direction:column;gap:0;margin:8px 0}
+.prd-question-page .flow-concept .flow .field{display:grid;grid-template-columns:minmax(125px,1fr) minmax(0,3fr);align-items:center;gap:12px;background:transparent;border:0;border-radius:0;padding:8px 0;margin:0;position:relative}
+.prd-question-page .flow-concept .flow .field:not(:first-child)::after{content:"↓";position:absolute;inset-inline-start:12px;top:-12px;color:var(--accent);font-size:15px;line-height:1}
+.prd-question-page .flow-concept .flow .field label{font-size:14px;align-items:center;gap:8px;margin:0;font-weight:600;line-height:1.4}
+.prd-question-page .flow-concept .flow .field label::before{display:none;content:none}
+.prd-question-page .flow-concept .flow-num{background:var(--tint);border:1px solid var(--line);border-radius:7px;padding:4px 7px;font-size:12px;white-space:nowrap;flex:none}
+.prd-question-page .flow-concept .flow .compact-answer{min-height:62px!important;padding:9px 12px;line-height:1.5;resize:vertical}
+.prd-question-page .flow-concept .choice-list{padding:0;border:0;background:none;margin:8px 0 10px}
+.prd-question-page .flow-concept .guided-field{background:none;border:0;padding:0;margin:12px 0 0;box-shadow:none}
+.prd-question-page .flow-concept .guided-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.prd-question-page .flow-concept [data-flow-option] span{white-space:pre-wrap;overflow-wrap:anywhere}
+.prd-question-page .flow-concept [hidden]{display:none!important}
+.prd-question-page .flow-concept .flow-empty{color:var(--muted);font-size:13px;margin:6px 0 0}
+.prd-question-page .flow-concept #add-flow-step{font-size:13px;padding:6px 12px;min-height:36px;margin:5px 0}
+@media(max-width:560px){.prd-question-page .flow-concept{padding:11px}.prd-question-page .flow-concept .flow .field{grid-template-columns:1fr;gap:5px;padding:10px 0}.prd-question-page .flow-concept .flow .field:not(:first-child)::after{top:-6px}.prd-question-page .flow-concept .guided-options{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="../css/product-journey-experience.css?v=1">
 </head>
@@ -436,20 +458,19 @@ body.card-connected .hero.prd-hero,body.card-connected .article-return{display:n
 </section>
 <section class="step" data-step="3" data-stage-id="user-flow">
 <div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M5 7v4c0 2 2 3 4 3h6c2 0 4 1 4 3M10 4h7l-3-3m3 3-3 3"/></svg></span><h2>4. איך המוצר שלנו יעבוד?</h2><p class="step-sub">מתארות איך המשתמשת מגיעה מהפעולה הראשונה לתוצאה הרצויה.</p></div>
-<div class="info"><strong>מסלול משתמשת (User Flow)</strong><p>רצף הפעולות והתגובות שמוביל את המשתמשת לתוצאה הרצויה.</p></div>
+<div class="flow-concept" data-concept="user-flow"><div class="info"><strong>מסלול משתמשת (User Flow)</strong><p>רצף הפעולות והתגובות שמוביל את המשתמשת לתוצאה הרצויה.</p></div>
 <details class="step-example"><summary>איך נראה מסלול שימוש?</summary><div class="example-mini-flow"><span>מכניסה ציוד לתיק</span><b aria-hidden="true">←</b><span>התיק מזהה ציוד חסר</span><b aria-hidden="true">←</b><span>מקבלת התראה בטלפון</span><b aria-hidden="true">←</b><span>משלימה את הציוד החסר</span></div></details>
-<div class="question">תארו את מסלול המשתמשת ב־4–6 שלבים</div>
+<div class="question">תארו את מסלול השימוש</div>
 <div class="flow">
-<div class="field"><label for="flow_1"><span class="flow-num">שלב 1</span> תחילת השימוש</label><textarea data-save id="flow_1" placeholder="מה היא עושה קודם?" data-question-id="flow_1" data-required rows="1" class="compact-answer"></textarea></div>
-<div class="field"><label for="flow_2"><span class="flow-num">שלב 2</span> פעולת המשתמשת</label><textarea data-save id="flow_2" placeholder="מה קורה עכשיו?" data-question-id="flow_2" data-required rows="1" class="compact-answer"></textarea></div>
-<div class="field"><label for="flow_3"><span class="flow-num">שלב 3</span> תגובת המוצר</label><textarea data-save id="flow_3" placeholder="מה המוצר עושה?" data-question-id="flow_3" data-required rows="1" class="compact-answer"></textarea></div>
-<div class="field"><label for="flow_4"><span class="flow-num">שלב 4</span> קבלת התוצאה</label><textarea data-save id="flow_4" placeholder="מה התוצאה?" data-question-id="flow_4" data-required rows="1" class="compact-answer"></textarea></div>
-<div class="field"><label for="flow_5"><span class="flow-num">שלב 5</span> שלב נוסף (אם צריך)</label><textarea data-save id="flow_5" placeholder="שלב נוסף" data-question-id="flow_5" rows="1" class="compact-answer"></textarea></div>
-<div class="field"><label for="flow_6"><span class="flow-num">שלב 6</span> שלב נוסף (אם צריך)</label><textarea data-save id="flow_6" placeholder="שלב נוסף" data-question-id="flow_6" rows="1" class="compact-answer"></textarea></div>
+<div class="field" data-flow-step="1"><label for="flow_1"><span class="flow-num">שלב 1</span> תחילת השימוש</label><textarea data-save id="flow_1" placeholder="מה היא עושה קודם?" data-question-id="flow_1" data-required rows="2" class="compact-answer"></textarea></div>
+<div class="field" data-flow-step="2"><label for="flow_2"><span class="flow-num">שלב 2</span> פעולת המשתמשת</label><textarea data-save id="flow_2" placeholder="מה קורה עכשיו?" data-question-id="flow_2" data-required rows="2" class="compact-answer"></textarea></div>
+<div class="field" data-flow-step="3"><label for="flow_3"><span class="flow-num">שלב 3</span> תגובת המוצר</label><textarea data-save id="flow_3" placeholder="מה המוצר עושה?" data-question-id="flow_3" data-required rows="2" class="compact-answer"></textarea></div>
+<div class="field" data-flow-step="4"><label for="flow_4"><span class="flow-num">שלב 4</span> קבלת התוצאה</label><textarea data-save id="flow_4" placeholder="מה התוצאה?" data-question-id="flow_4" data-required rows="2" class="compact-answer"></textarea></div>
+<div class="field" data-flow-step="5" hidden><label for="flow_5"><span class="flow-num">שלב 5</span> שלב נוסף (אם צריך)</label><textarea data-save id="flow_5" placeholder="שלב נוסף" data-question-id="flow_5" rows="2" class="compact-answer"></textarea></div>
+<div class="field" data-flow-step="6" hidden><label for="flow_6"><span class="flow-num">שלב 6</span> שלב נוסף (אם צריך)</label><textarea data-save id="flow_6" placeholder="שלב נוסף" data-question-id="flow_6" rows="2" class="compact-answer"></textarea></div>
 </div>
-<div class="divider">
-<div class="info"><strong>חוויית משתמשת (UX)</strong><p>איך מרגיש להשתמש במוצר: האם הוא ברור, פשוט ונוח?</p></div>
-<div class="info rose"><strong>נקודת חיכוך (Friction)</strong><p>שלב שמבלבל, מעכב או מקשה על המשתמשת.</p></div>
+<button type="button" id="add-flow-step" class="btn">+ הוספת שלב</button></div>
+<div class="flow-concept" data-concept="friction"><div class="info"><strong>נקודת חיכוך (Friction)</strong><p>שלב שמבלבל, מעכב או מקשה על המשתמשת.</p></div>
 <div class="question">איזה קושי עלול להופיע בזמן השימוש?</div>
 <div class="choice-list twocol">
 <label class="choice"><input type="checkbox" data-choice-for="friction_type" value="unclear">לא ברור מה צריך לעשות</label>
@@ -459,9 +480,10 @@ body.card-connected .hero.prd-hero,body.card-connected .article-return{display:n
 <label class="choice"><input type="checkbox" data-choice-for="friction_type" value="feedback">לא ברור איך המוצר מגיב</label>
 <label class="choice"><input type="checkbox" data-choice-for="friction_type" value="other">קושי אחר</label>
 </div>
-<div class="field guided-field"><div class="question" id="guided-friction_detail">באיזה שלב יופיע הקושי?</div><div class="guided-options" role="group" aria-labelledby="guided-friction_detail"><label class="choice"><input type="radio" data-choice-for="friction_detail" name="guided-friction_detail" value="1"><span>שלב 1</span></label><label class="choice"><input type="radio" data-choice-for="friction_detail" name="guided-friction_detail" value="2"><span>שלב 2</span></label><label class="choice"><input type="radio" data-choice-for="friction_detail" name="guided-friction_detail" value="3"><span>שלב 3</span></label><label class="choice"><input type="radio" data-choice-for="friction_detail" name="guided-friction_detail" value="4"><span>שלב 4</span></label><label class="choice"><input type="radio" data-choice-for="friction_detail" name="guided-friction_detail" value="5"><span>שלב 5</span></label><label class="choice"><input type="radio" data-choice-for="friction_detail" name="guided-friction_detail" value="6"><span>שלב 6</span></label></div><label class="guided-detail-label" for="friction_detail">פרטים נוספים (אם יש)</label><input data-save id="friction_detail" type="text" data-question-id="friction_detail"></div>
-<div class="field guided-field"><div class="question" id="guided-friction_fix">איך אפשר לשפר את חוויית השימוש?</div><div class="guided-options" role="group" aria-labelledby="guided-friction_fix"><label class="choice"><input type="checkbox" data-choice-for="friction_fix" value="instructions"><span>להוסיף הוראות ברורות</span></label><label class="choice"><input type="checkbox" data-choice-for="friction_fix" value="fewer"><span>לצמצם את מספר הפעולות</span></label><label class="choice"><input type="checkbox" data-choice-for="friction_fix" value="automate"><span>להפוך פעולות לאוטומטיות</span></label><label class="choice"><input type="checkbox" data-choice-for="friction_fix" value="alerts"><span>להוסיף הודעות או התראות</span></label><label class="choice"><input type="checkbox" data-choice-for="friction_fix" value="accessibility"><span>לשפר את הנגישות</span></label><label class="choice"><input type="checkbox" data-choice-for="friction_fix" value="simplify"><span>לפשט את הממשק</span></label><label class="choice"><input type="checkbox" data-choice-for="friction_fix" value="other"><span>אחר</span></label></div><label class="guided-detail-label" for="friction_fix">איך ניישם את השיפור במוצר שלנו?</label><textarea data-save id="friction_fix" data-question-id="friction_fix" data-required rows="1" class="compact-answer"></textarea></div>
-</div>
+<div class="field" data-other-detail="friction_type" hidden><label for="friction_type_other" class="guided-detail-label">תארו את הקושי האחר</label><textarea id="friction_type_other" data-save data-question-id="friction_type_other" rows="2" class="compact-answer"></textarea></div>
+<div class="field guided-field"><div class="question" id="guided-friction_detail">באילו שלבים עלול להופיע הקושי?</div><div class="guided-options" role="group" aria-labelledby="guided-friction_detail"><label class="choice" data-flow-option="1" hidden><input type="checkbox" data-choice-for="friction_detail" value="1"><span></span></label><label class="choice" data-flow-option="2" hidden><input type="checkbox" data-choice-for="friction_detail" value="2"><span></span></label><label class="choice" data-flow-option="3" hidden><input type="checkbox" data-choice-for="friction_detail" value="3"><span></span></label><label class="choice" data-flow-option="4" hidden><input type="checkbox" data-choice-for="friction_detail" value="4"><span></span></label><label class="choice" data-flow-option="5" hidden><input type="checkbox" data-choice-for="friction_detail" value="5"><span></span></label><label class="choice" data-flow-option="6" hidden><input type="checkbox" data-choice-for="friction_detail" value="6"><span></span></label></div><p id="flow-friction-empty" class="flow-empty">מלאו תחילה את שלבי השימוש.</p><label class="guided-detail-label" for="friction_detail">פרטים נוספים (אם יש)</label><input data-save id="friction_detail" type="text" data-question-id="friction_detail"></div></div>
+<div class="flow-concept" data-concept="ux"><div class="info"><strong>חוויית משתמשת (UX)</strong><p>איך מרגיש להשתמש במוצר: האם הוא ברור, פשוט ונוח?</p></div>
+<div class="field guided-field"><div class="question" id="guided-friction_fix">איך אפשר לשפר את חוויית השימוש?</div><div class="guided-options" role="group" aria-labelledby="guided-friction_fix"><label class="choice"><input type="checkbox" data-choice-for="friction_fix" value="instructions"><span>להוסיף הוראות ברורות</span></label><label class="choice"><input type="checkbox" data-choice-for="friction_fix" value="fewer"><span>לצמצם את מספר הפעולות</span></label><label class="choice"><input type="checkbox" data-choice-for="friction_fix" value="automate"><span>להפוך פעולות לאוטומטיות</span></label><label class="choice"><input type="checkbox" data-choice-for="friction_fix" value="alerts"><span>להוסיף הודעות או התראות</span></label><label class="choice"><input type="checkbox" data-choice-for="friction_fix" value="accessibility"><span>לשפר את הנגישות</span></label><label class="choice"><input type="checkbox" data-choice-for="friction_fix" value="simplify"><span>לפשט את הממשק</span></label><label class="choice"><input type="checkbox" data-choice-for="friction_fix" value="other"><span>אחר</span></label></div><label class="guided-detail-label" for="friction_fix">איך ניישם את השיפור במוצר שלנו?</label><textarea data-save id="friction_fix" data-question-id="friction_fix" data-required rows="1" class="compact-answer"></textarea></div></div>
 </section>
 <section class="step" data-step="4" data-stage-id="technology">
 <div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9h6v6H9zM9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/></svg></span><h2>5. איזו טכנולוגיה תאפשר למוצר לפעול?</h2><p class="step-sub">מגדירות מה המוצר מקבל, מה הוא עושה ומה התוצאה.</p></div>
@@ -509,7 +531,7 @@ body.card-connected .hero.prd-hero,body.card-connected .article-return{display:n
 </div>
 </main>
 <footer class="site-footer">מרחב החקר | פורצות דרך</footer>
-<script type="module" src="../js/research-product-card.js?v=9"></script>
+<script type="module" src="../js/research-product-card.js?v=10"></script>
 <script src="../js/product-journey-experience.js?v=5" defer></script>
 </body>
 </html>
