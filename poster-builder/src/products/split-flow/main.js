@@ -12,7 +12,7 @@ const inResearch = pageParams.get('workspace') === '1';
 function researchRetry() {
   const link = document.createElement('a');
   link.href = new URL('../../../../steps/prd-card.html', import.meta.url);
-  link.textContent = document.documentElement.lang === 'ar' ? 'العودة إلى بطاقة التوصيف' : 'חזרה לכרטיס האפיון';
+  link.textContent = document.documentElement.lang === 'ar' ? 'العودة إلى مساحة البحث' : 'חזרה למרחב החקר';
   root.dataset.researchBlocked = 'true';
   root.replaceChildren(link);
 }

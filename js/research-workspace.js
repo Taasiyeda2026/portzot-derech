@@ -63,7 +63,7 @@ export function codeDialog(action, message = '') {
     const form = document.createElement('form');
     const title = document.createElement('h2');
     title.id = 'research-code-title';
-    title.textContent = trWorkspace('כניסה לכרטיס האפיון', 'الدخول إلى بطاقة التوصيف');
+    title.textContent = trWorkspace('כניסה למרחב החקר', 'الدخول إلى مساحة البحث');
     dialog.setAttribute('aria-labelledby', title.id);
     const label = document.createElement('label');
     label.textContent = trWorkspace('קוד הקבוצה', 'رمز المجموعة');

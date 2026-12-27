@@ -1,20 +1,50 @@
 import { hideOnRestore, leaveWorkspace, requireWorkspace, trWorkspace as L, workspaceRequest } from './research-workspace.js';
+import {
+  RESEARCH_SPACE,
+  languageOf,
+  mergeAnswers,
+  researchProgress,
+  resolveStageId,
+  stageIndex,
+} from './research-space-config.js';
 
 const $ = id => document.getElementById(id);
 const workspace = $('card-workspace');
 const entry = $('card-entry');
 const form = $('product-form');
-const pages = [...form.querySelectorAll('.step')];
-const tabs = [...workspace.querySelectorAll('[data-tab]')];
-const fields = [...form.querySelectorAll('[data-save]')];
 const savedFields = { name: 'product_name', audience: 'audience', solution: 'solution', topic_fit: 'topic_fit' };
-let step = 0;
+const stageIds = RESEARCH_SPACE.stages.map(stage => stage.id);
+let stageId = stageIds[0];
 let version = 0;
 let groupId;
+let retained = {};
 let dirty = false;
 let saving;
 let timer;
 let view = 'overview';
+
+function pages() {
+  return stageIds.map(id => form.querySelector(`[data-stage-id="${id}"]`)).filter(Boolean);
+}
+function paintStageNumbers() {
+  const lang = languageOf();
+  tabs().forEach(tab => {
+    const index = stageIndex(tab.dataset.stageId);
+    const label = tab.querySelector('.step-no');
+    if (label && index >= 0) label.textContent = lang === 'ar' ? 'المرحلة ' + (index + 1) : 'שלב ' + (index + 1);
+  });
+}
+function tabs() {
+  return [...workspace.querySelectorAll('[data-stage-id]')].filter(tab => tab.classList.contains('step-tab'));
+}
+function fields() {
+  return [...form.querySelectorAll('[data-save]')];
+}
+function currentIndex() {
+  const index = stageIndex(stageId);
+  return index < 0 ? 0 : index;
+}
+
 function setStatus(state, message, retry = false) {
   $('save-status').dataset.state = state;
   $('save-status').textContent = message;
@@ -25,12 +55,14 @@ hideOnRestore(workspace);
 $('enter-card').textContent = L('הזנת קוד הקבוצה', 'إدخال رمز المجموعة');
 $('leave-card').textContent = L('יציאה מהקבוצה', 'الخروج من المجموعة');
 $('card-poster-link').textContent = L('מעבר לפוסטר', 'الانتقال إلى الملصق');
-$('card-poster-link').href += '&lang=' + (document.documentElement.lang === 'ar' ? 'ar' : 'he');
+$('card-poster-link').href += '&lang=' + languageOf();
+document.title = RESEARCH_SPACE.title[languageOf()];
+paintStageNumbers();
 
 function collect() {
-  const data = {};
-  for (const field of fields) {
-    const key = field.name || field.id;
+  const data = { ...retained };
+  for (const field of fields()) {
+    const key = field.dataset.questionId || field.name || field.id;
     if (field.type === 'radio') {
       data[key] ??= '';
       if (field.checked) data[key] = field.value;
@@ -42,8 +74,11 @@ function collect() {
 }
 
 function restore(data) {
-  for (const field of fields) {
-    const value = data[field.name || field.id];
+  const card = data && typeof data === 'object' ? data : {};
+  const known = new Set(fields().map(field => field.dataset.questionId || field.name || field.id));
+  retained = Object.fromEntries(Object.entries(card).filter(([key]) => !known.has(key)));
+  for (const field of fields()) {
+    const value = card[field.dataset.questionId || field.name || field.id];
     if (field.type === 'checkbox') field.checked = value === true;
     else if (field.type === 'radio') field.checked = value === field.value;
     else field.value = typeof value === 'string' ? value : '';
@@ -51,41 +86,65 @@ function restore(data) {
   document.dispatchEvent(new Event('product-card-restored'));
 }
 
-function show(index, scroll = false) {
-  step = Math.max(0, Math.min(pages.length - 1, index));
-  pages.forEach((page, i) => page.classList.toggle('active', i === step));
-  tabs.forEach((tab, i) => {
-    if (i === step && view === 'editor') tab.setAttribute('aria-current', 'step');
+function show(nextId, scroll = false) {
+  stageId = stageIds.includes(nextId) ? nextId : stageIds[0];
+  const index = currentIndex();
+  pages().forEach(page => page.classList.toggle('active', page.dataset.stageId === stageId));
+  tabs().forEach(tab => {
+    if (tab.dataset.stageId === stageId && view === 'editor') tab.setAttribute('aria-current', 'step');
     else tab.removeAttribute('aria-current');
   });
-  $('prev').disabled = $('prev').hidden = step === 0;
-  $('next').textContent = step === 5 ? L('סיום', 'إنهاء') : L('לשלב הבא', 'المرحلة التالية');
-  $('step-counter').textContent = L(`שלב ${step + 1} מתוך 6`, `المرحلة ${step + 1} من 6`);
+  $('prev').disabled = $('prev').hidden = index === 0;
+  $('next').textContent = index === stageIds.length - 1
+    ? L('חזרה למרחב החקר', 'العودة إلى مساحة البحث')
+    : L('לשלב הבא', 'المرحلة التالية');
+  $('step-counter').textContent = L(
+    `שלב ${index + 1} מתוך ${stageIds.length}`,
+    `المرحلة ${index + 1} من ${stageIds.length}`,
+  );
   if (scroll) $('card-editor').scrollIntoView({ block: 'start' });
   updateSuggestion();
 }
 
 function updateSuggestion() {
-  const unfinished = tabs.findIndex(tab => tab.dataset.complete !== 'true');
-  const suggested = tabs[step]?.dataset.complete !== 'true' ? step : unfinished;
-  tabs.forEach((tab, i) => tab.dataset.suggested = String(i === suggested));
-  const started = tabs.some(tab => tab.dataset.started === 'true');
-  $('continue-card').textContent = suggested === -1
+  const progress = researchProgress(collect());
+  const suggested = progress.suggested;
+  tabs().forEach(tab => {
+    const status = progress.stages.find(stage => stage.id === tab.dataset.stageId)?.status || 'not_started';
+    tab.dataset.status = status;
+    tab.dataset.complete = String(status === 'completed');
+    tab.dataset.started = String(status !== 'not_started');
+    tab.dataset.suggested = String(tab.dataset.stageId === suggested && progress.counts.completed < progress.total);
+  });
+  const started = progress.counts.completed + progress.counts.in_progress > 0;
+  const suggestedIndex = stageIndex(suggested);
+  $('continue-card').textContent = progress.counts.completed === progress.total
     ? L('חזרה לתשובות', 'العودة إلى الإجابات')
-    : started ? L('ממשיכות לשלב ' + (suggested + 1), 'نتابع المرحلة ' + (suggested + 1))
+    : started ? L('ממשיכות לשלב ' + (suggestedIndex + 1), 'نتابع المرحلة ' + (suggestedIndex + 1))
       : L('מתחילות לחקור', 'نبدأ البحث');
-  $('continue-card').dataset.target = String(suggested === -1 ? step : suggested);
+  $('continue-card').dataset.target = progress.counts.completed === progress.total ? stageId : suggested;
+  const note = $('card-progress-note');
+  if (note) {
+    note.textContent = progress.counts.completed === progress.total
+      ? L('השלבים הפתוחים כעת הושלמו. החקר ממשיך, והתשובות ילוו אתכן עד הפוסטר.',
+        'اكتملت المراحل المفتوحة الآن. يستمر البحث، وسترافقكنّ الإجابات حتى الملصق.')
+      : L('אפשר למלא שלב בחלקים ולחזור אליו במפגש הבא. השלמת השלבים הפתוחים אינה סוף תהליך החקר.',
+        'يمكن تعبئة المرحلة على أجزاء والعودة إليها في اللقاء التالي. إكمال المراحل المفتوحة ليس نهاية البحث.');
+  }
 }
+
 function setView(next, scroll = false) {
   view = next;
   workspace.dataset.view = next;
   $('card-editor').hidden = next !== 'editor';
   $('card-overview-heading').hidden = next !== 'overview';
   $('card-continue-row').hidden = next !== 'overview';
-  show(step, scroll && next === 'editor');
+  show(stageId, scroll && next === 'editor');
   if (scroll && next === 'overview') workspace.scrollIntoView({ block: 'start' });
 }
+
 document.addEventListener('product-card-progress', updateSuggestion);
+
 function schedule() {
   if (!groupId) return;
   dirty = true;
@@ -101,14 +160,20 @@ async function flush() {
   const card = collect();
   saving = (async () => {
     try {
-      const result = await workspaceRequest('portzot_card_save', { version, step, card });
+      const result = await workspaceRequest('portzot_card_save', {
+        version,
+        step: currentIndex(),
+        stage: stageId,
+        card,
+      });
       version = result.version;
-      if (!dirty) setStatus('saved', L('נשמר בכרטיס הקבוצה', 'تم الحفظ في بطاقة المجموعة'));
+      retained = mergeAnswers(retained, card);
+      if (!dirty) setStatus('saved', L('נשמר במרחב החקר של הקבוצה', 'تم الحفظ في مساحة بحث المجموعة'));
       return true;
     } catch (error) {
       dirty = true;
       if (error.message === 'conflict') {
-        setStatus('error', L('הכרטיס עודכן במכשיר אחר. השינויים כאן לא נשמרו. יש לפתוח את הכרטיס העדכני לפני המשך העריכה.', 'حُدّثت البطاقة في جهاز آخر. لم تُحفظ التغييرات هنا. افتحن البطاقة الأحدث قبل متابعة التحرير.'));
+        setStatus('error', L('המרחב עודכן במכשיר אחר. השינויים כאן לא נשמרו. יש לפתוח את הגרסה העדכנית לפני המשך העריכה.', 'تم تحديث المساحة في جهاز آخر. لم تُحفظ التغييرات هنا. افتحن النسخة الأحدث قبل متابعة التحرير.'));
       } else {
         setStatus('error', L('השמירה נכשלה. השינויים עדיין לא נשמרו.', 'تعذّر الحفظ. لم تُحفظ التغييرات بعد.'), true);
       }
@@ -118,11 +183,11 @@ async function flush() {
   return saving;
 }
 
-function navigate(index) {
-  const previous = step;
+function navigate(nextId) {
+  const previous = stageId;
   setView('editor');
-  show(index, true);
-  if (step !== previous) schedule();
+  show(nextId, true);
+  if (stageId !== previous) schedule();
 }
 
 async function start() {
@@ -135,44 +200,44 @@ async function start() {
     groupId = id;
     version = state.version;
     $('team_name').textContent = state.name || (state.number ? L('קבוצה ', 'المجموعة ') + state.number : '');
-    $('card-members').textContent = state.members.join(', ');
+    $('card-members').textContent = (state.members || []).join(', ');
     $('card-feedback').textContent = state.feedback || '';
     $('card-feedback').hidden = !state.feedback;
     $('card-topic').hidden = !state.topics?.length;
     $('card-topic-label').textContent = L('הקשר לנושא הפעילות', 'صلة الحل بموضوع النشاط') + ' · ' + (state.topics || []).join(', ');
     const previous = Object.fromEntries(Object.entries(savedFields).map(([key, field]) => [field, state.proposal?.[key] || '']));
-    const product = { 'מוצר פיזי חכם':'physical', 'מוצר דיגיטלי':'digital', 'מוצר משולב':'hybrid' }[state.proposal?.product_type];
+    const product = { 'מוצר פיזי חכם': 'physical', 'מוצר דיגיטלי': 'digital', 'מוצר משולב': 'hybrid' }[state.proposal?.product_type];
     if (product) previous.product_type = product;
     if (state.proposal?.technology) previous.tech_other = state.proposal.technology;
     restore(state.card || previous);
-    show(state.step);
+    stageId = resolveStageId(state.stage, state.step);
     setView('overview');
     document.body.classList.add('card-connected');
-    setStatus('idle', L('שמירה אוטומטית לכרטיס הקבוצה', 'حفظ تلقائي في بطاقة المجموعة'));
+    setStatus('idle', L('שמירה אוטומטית למרחב החקר', 'حفظ تلقائي في مساحة البحث'));
     entry.hidden = true;
     workspace.hidden = false;
   } catch (error) {
     if (error.message !== 'cancel') $('entry-status').textContent =
-      L('טעינת הכרטיס נכשלה. נסו שוב.', 'تعذّر تحميل البطاقة. حاولن مجددًا.');
+      L('טעינת מרחב החקר נכשלה. נסו שוב.', 'تعذّر تحميل مساحة البحث. حاولن مجددًا.');
   } finally { button.disabled = false; }
 }
 
 $('enter-card').addEventListener('click', start);
 if (new URLSearchParams(location.search).has('groupHandoff')) void start();
-tabs.forEach(tab => tab.addEventListener('click', () => navigate(Number(tab.dataset.tab))));
-$('continue-card').addEventListener('click', () => navigate(Number($('continue-card').dataset.target)));
+tabs().forEach(tab => tab.addEventListener('click', () => navigate(tab.dataset.stageId)));
+$('continue-card').addEventListener('click', () => navigate($('continue-card').dataset.target));
 $('card-overview-back').addEventListener('click', async () => {
   clearTimeout(timer);
   if (await flush()) setView('overview', true);
 });
-$('prev').addEventListener('click', () => navigate(step - 1));
+$('prev').addEventListener('click', () => navigate(stageIds[currentIndex() - 1]));
 $('next').addEventListener('click', () => {
-  if (step < 5) navigate(step + 1);
+  if (currentIndex() < stageIds.length - 1) navigate(stageIds[currentIndex() + 1]);
   else {
     clearTimeout(timer);
     void flush().then(ok => {
       if (ok) {
-        setStatus('saved', L('כל השינויים נשמרו בכרטיס הקבוצה', 'تم الحفظ لجميع التغييرات في بطاقة المجموعة'));
+        setStatus('saved', L('כל השינויים נשמרו במרחב החקר', 'تم حفظ جميع التغييرات في مساحة البحث'));
         setView('overview', true);
       }
     });
@@ -197,6 +262,7 @@ $('leave-card').addEventListener('click', async () => {
     workspace.hidden = true;
     form.reset();
     groupId = null;
+    retained = {};
     leaveWorkspace();
     location.reload();
   }

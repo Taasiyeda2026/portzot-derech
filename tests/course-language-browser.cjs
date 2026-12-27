@@ -93,7 +93,7 @@ export const onSnapshot=(ref,callback)=>{let active=true;const run=async()=>{con
   });
   const groupId='60000000-0000-0000-0000-000000000001';
   const sessions=new Set();
-  const spec={linked:true,name:'فريق',members:['طالبة'],card:null,step:0,version:0,proposal:{},topics:[]};
+   const spec={linked:true,name:'فريق',members:['طالبة'],card:{future_answer:'إجابة لاحقة'},step:0,stage:'idea',version:0,proposal:{},topics:[],problem:'',cardProduct:'',school:'مدرسة',className:'ط'};
   const json=(route,body)=>route.fulfill({contentType:'application/json',body:JSON.stringify(body)});
   await ctx.route('**/app/cloud-runtime.json',route=>json(route,{url:'https://szinlhjuwyiyszdpsdop.supabase.co',publishableKey:'fixture'}));
   await ctx.route('**/rest/v1/rpc/research_group_workspace', route=>{
@@ -106,7 +106,15 @@ export const onSnapshot=(ref,callback)=>{let active=true;const run=async()=>{con
    if(p.id!==groupId||!sessions.has(p.session)) return json(route,{error:'denied'});
    if(p_action==='portzot_card_save'){
     if(p.version!==spec.version) return json(route,{error:'conflict'});
-    Object.assign(spec,{card:p.card,step:p.step,version:spec.version+1});
+    spec.card={...(spec.card||{}),...(p.card||{})};
+    spec.step=p.step;spec.stage=p.stage||spec.stage;spec.version=spec.version+1;
+    spec.proposal={...(spec.proposal||{}),name:spec.card.product_name||'',audience:spec.card.audience||'',solution:spec.card.solution||''};
+    spec.problem=spec.card.problem||'';
+   }
+   if(p_action==='portzot_poster_load') return json(route,{linked:true,project:spec.project||null,version:spec.posterVersion||0,proposal:spec.proposal,problem:spec.problem,card:spec.card,cardProduct:spec.card?.product_type||'',members:spec.members,school:spec.school,className:spec.className});
+   if(p_action==='portzot_poster_save'){
+    spec.project=p.project;spec.posterVersion=(spec.posterVersion||0)+1;
+    return json(route,{version:spec.posterVersion});
    }
    return json(route,spec);
   });
@@ -154,7 +162,7 @@ export const onSnapshot=(ref,callback)=>{let active=true;const run=async()=>{con
  assert.equal(await p.locator('.stage-icon').count(),6);
  assert.equal(await p.locator('.step-example').count(),3);
  assert.equal(await p.locator('#card-workspace').getAttribute('data-view'),'overview');
- assert.equal(await p.locator('#card-editor').isVisible(),false);
+ assert.equal(await p.locator('#card-editor').evaluate(el=>el.hidden),true);
  await p.locator('#continue-card').click();
  await p.locator('#product_name').fill('فكرة تجريبية');
  await p.locator('#problem').fill('نسيان تجهيزات المدرسة');
@@ -171,9 +179,10 @@ export const onSnapshot=(ref,callback)=>{let active=true;const run=async()=>{con
  await p.goto(base+'ar/steps/prd-card.html?lang=ar');
  await p.locator('#card-workspace').waitFor();
  assert.equal(await p.locator('#card-workspace').getAttribute('data-view'),'overview');
- assert.equal(await p.locator('[data-tab="5"]').getAttribute('data-suggested'),'true');
+ assert.equal(await p.locator('[data-tab="1"]').getAttribute('data-suggested'),'true');
  assert.equal(await p.locator('#product_name').evaluate(el=>el.value),'فكرة تجريبية');
  assert.equal(await p.locator('#journey-meter-track').getAttribute('aria-valuenow'),'1');
+ assert.equal(await p.evaluate(()=>document.querySelector('#card-workspace h1').textContent),'مساحة البحث | رائدات الطريق');
  // The same verified group remains active after switching to Hebrew.
  await p.locator('[data-tab="5"]').click();
  await p.setViewportSize({width:390,height:844});
@@ -184,17 +193,25 @@ export const onSnapshot=(ref,callback)=>{let active=true;const run=async()=>{con
  await p.waitForURL(u=>u.pathname.endsWith('/steps/prd-card.html')&&u.searchParams.get('lang')==='he');
  await p.locator('#card-workspace').waitFor();
  assert.equal(await p.locator('#card-workspace').getAttribute('data-view'),'overview');
- assert.equal(await p.locator('[data-tab="5"]').getAttribute('data-suggested'),'true');
+ assert.equal(await p.locator('[data-tab="1"]').getAttribute('data-suggested'),'true');
  assert.equal(await p.locator('#product_name').evaluate(el=>el.value),'فكرة تجريبية');
  assert.equal(await p.locator('#journey-meter-track').getAttribute('aria-valuenow'),'1');
+ assert.equal(await p.evaluate(()=>document.querySelector('#card-workspace h1').textContent),'מרחב החקר | פורצות דרך');
  await p.locator('[data-course-language="ar"]').click();
  await p.waitForURL(u=>u.pathname.endsWith('/ar/steps/prd-card.html')&&u.searchParams.get('lang')==='ar');
  await p.locator('#card-workspace').waitFor();
  assert.equal(await p.locator('#card-workspace').getAttribute('data-view'),'overview');
- assert.equal(await p.locator('[data-tab="5"]').getAttribute('data-suggested'),'true');
+ assert.equal(await p.locator('[data-tab="1"]').getAttribute('data-suggested'),'true');
  assert.equal(await p.locator('#product_name').evaluate(el=>el.value),'فكرة تجريبية');
  assert.equal(await p.locator('#journey-meter-track').getAttribute('aria-valuenow'),'1');
- console.log('PASS Arabic journey and language switch retains card answers');
+ await p.locator('#leave-card').click();
+ await p.locator('dialog input').waitFor({state:'visible'});
+ await p.locator('dialog input').fill('123456');
+ await p.locator('dialog button[type="submit"], dialog button.primary').click();
+ await p.locator('#card-workspace').waitFor();
+ assert.equal(await p.locator('#product_name').evaluate(el=>el.value),'فكرة تجريبية');
+ assert.equal(await p.locator('#problem').evaluate(el=>el.value),'نسيان تجهيزات المدرسة');
+ console.log('PASS Arabic journey, partial save, re-entry and language switch retains card answers');
 
  await p.goto(base+'ar/start/quiz.html?lang=ar&activity=42#intro');
  await p.locator('.cta-btn').click();

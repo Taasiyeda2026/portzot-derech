@@ -1,0 +1,130 @@
+// Central configuration for the Portzot Derech group research space.
+// Stage and question ids stay stable if display order changes. Answers are stored
+// under those ids, so adding a stage or reordering stages does not drop saved work.
+// The six stages below are the current opening of the research process, not the
+// finished course journey. Add later stages here and in the matching page markup.
+
+export const RESEARCH_SPACE = {
+  program: 'portzot-derech',
+  title: {
+    he: 'מרחב החקר | פורצות דרך',
+    ar: 'مساحة البحث | رائدات الطريق',
+  },
+  stages: [
+    {
+      id: 'idea',
+      title: { he: 'הרעיון שלנו', ar: 'فكرتنا' },
+      questions: ['product_name', 'problem', 'audience', 'solution'],
+      required: ['product_name', 'problem', 'audience', 'solution'],
+    },
+    {
+      id: 'product-type',
+      title: { he: 'סוג המוצר', ar: 'نوع المنتج' },
+      questions: ['product_type', 'type_reason'],
+      required: ['product_type'],
+    },
+    {
+      id: 'features',
+      title: { he: 'יכולות המוצר', ar: 'خصائص المنتج' },
+      questions: ['essential_1', 'essential_2', 'essential_3', 'future_feature'],
+      required: ['essential_1', 'essential_2', 'essential_3'],
+    },
+    {
+      id: 'user-flow',
+      title: { he: 'מסלול שימוש', ar: 'مسار الاستخدام' },
+      questions: ['flow_1', 'flow_2', 'flow_3', 'flow_4', 'flow_5', 'flow_6', 'friction_type', 'friction_detail', 'friction_fix'],
+      required: ['flow_1', 'flow_2', 'flow_3', 'flow_4', 'friction_fix'],
+    },
+    {
+      id: 'technology',
+      title: { he: 'טכנולוגיה', ar: 'التقنية' },
+      questions: ['input_data', 'processing', 'output_data', 'tech_sensor', 'tech_camera', 'tech_gps', 'tech_app', 'tech_connect', 'tech_ai', 'tech_components', 'tech_unsure', 'tech_other', 'tech_to_check'],
+      required: ['input_data', 'processing', 'output_data'],
+    },
+    {
+      id: 'review',
+      title: { he: 'בודקות ושומרות', ar: 'نراجع ونحفظ' },
+      questions: ['unique_value', 'check_problem', 'check_features', 'check_flow', 'check_tech', 'topic_fit'],
+      required: ['check_problem', 'check_features', 'check_flow', 'check_tech'],
+    },
+  ],
+  // Existing poster fields. A later mapping can add keys; filled poster answers stay untouched.
+  posterMap: [
+    { answer: 'projectName', sources: ['proposal.name', 'card.product_name'] },
+    { answer: 'audience', sources: ['proposal.audience', 'card.audience'] },
+    { answer: 'solution', sources: ['proposal.solution', 'card.solution'] },
+    { answer: 'problem', sources: ['problem', 'card.problem'] },
+    { answer: 'studentNames', sources: ['members'] },
+    { answer: 'schoolName', sources: ['school'] },
+    { answer: 'className', sources: ['className'] },
+  ],
+};
+
+export function languageOf(doc = document) {
+  return doc.documentElement.lang === 'ar' ? 'ar' : 'he';
+}
+
+export function stageById(id, space = RESEARCH_SPACE) {
+  return space.stages.find(stage => stage.id === id) || null;
+}
+
+export function stageIndex(id, space = RESEARCH_SPACE) {
+  return space.stages.findIndex(stage => stage.id === id);
+}
+
+export function resolveStageId(savedStage, savedStep, space = RESEARCH_SPACE) {
+  if (stageById(savedStage, space)) return savedStage;
+  const legacy = space.stages[Number(savedStep)];
+  return legacy?.id || space.stages[0]?.id || '';
+}
+
+export function answerFilled(value) {
+  if (value === true) return true;
+  return typeof value === 'string' && value.trim() !== '';
+}
+
+export function stageAnswers(card, stage) {
+  const source = card && typeof card === 'object' ? card : {};
+  return Object.fromEntries(stage.questions.map(id => [id, source[id]]));
+}
+
+export function stageStatus(card, stage) {
+  const answers = stageAnswers(card, stage);
+  const required = stage.required?.length ? stage.required : stage.questions;
+  const filledRequired = required.filter(id => answerFilled(answers[id])).length;
+  const started = stage.questions.some(id => answerFilled(answers[id]));
+  if (required.length && filledRequired === required.length) return 'completed';
+  if (started) return 'in_progress';
+  return 'not_started';
+}
+
+export function researchProgress(card, space = RESEARCH_SPACE) {
+  const stages = space.stages.map(stage => ({ id: stage.id, status: stageStatus(card, stage) }));
+  const counts = { completed: 0, in_progress: 0, not_started: 0 };
+  for (const stage of stages) counts[stage.status] += 1;
+  const suggested = stages.find(stage => stage.status === 'in_progress')
+    || stages.find(stage => stage.status === 'not_started')
+    || null;
+  return { stages, counts, total: stages.length, suggested: suggested?.id || stages[0]?.id || '' };
+}
+
+export function mergeAnswers(previous, next) {
+  const kept = previous && typeof previous === 'object' && !Array.isArray(previous) ? { ...previous } : {};
+  const incoming = next && typeof next === 'object' && !Array.isArray(next) ? next : {};
+  return { ...kept, ...incoming };
+}
+
+export function readPath(state, path) {
+  if (path === 'members') return state.members?.join(', ') || '';
+  return path.split('.').reduce((value, key) => (value == null ? value : value[key]), state);
+}
+
+export function posterPrefill(answers, state, space = RESEARCH_SPACE) {
+  const next = { ...answers };
+  for (const field of space.posterMap) {
+    if (!(field.answer in next) || String(next[field.answer] || '').trim()) continue;
+    const value = field.sources.map(path => readPath(state, path)).find(item => typeof item === 'string' && item.trim());
+    if (value) next[field.answer] = value;
+  }
+  return next;
+}
