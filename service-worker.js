@@ -1,4 +1,4 @@
-const SW_VERSION = "v205";
+const SW_VERSION = "v206";
 const CACHE_NAME = `portzot-derech-cache-${SW_VERSION}`;
 
 // ── נכסים שנשמרים ב-Cache בהתקנה ─────────────────────────────────────────

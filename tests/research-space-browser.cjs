@@ -174,6 +174,19 @@ const spec = {
 
   await page.click('#card-overview-back');
   await page.waitForSelector('#card-editor[hidden]');
+  await page.click('[data-stage-id="product-type"]');
+  await page.waitForSelector('#card-editor:not([hidden])');
+  assert.equal(await page.$eval('[data-other-detail="type_reason"]', el => el.hidden), true);
+  assert.equal(await page.$eval('[data-choice-for="type_reason"][value="easy"]', el => getComputedStyle(el.closest('label'), '::before').display), 'none');
+  await page.click('[data-choice-for="type_reason"][value="easy"]');
+  const chosen = await page.$eval('[data-choice-for="type_reason"][value="easy"]', el => getComputedStyle(el.closest('label')).backgroundColor);
+  assert.notEqual(chosen, 'rgb(255, 255, 255)');
+  await page.click('[data-choice-for="type_reason"][value="other"]');
+  assert.equal(await page.$eval('[data-other-detail="type_reason"]', el => el.hidden), false);
+  await page.click('[data-choice-for="type_reason"][value="other"]');
+  assert.equal(await page.$eval('[data-other-detail="type_reason"]', el => el.hidden), true);
+  await page.click('#card-overview-back');
+  await page.waitForSelector('#card-editor[hidden]');
   await page.click('[data-stage-id="technology"]');
   await page.waitForSelector('#card-editor:not([hidden])');
   await page.click('[data-choice-for="input_data"][value="image"]');

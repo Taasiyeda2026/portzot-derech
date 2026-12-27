@@ -111,6 +111,13 @@ function guidedControls(key) {
 function guidedSelection(key) {
   return guidedControls(key).filter(el => el.tagName === 'SELECT' ? el.value : el.checked).map(el => el.value);
 }
+function refreshOtherDetails() {
+  for (const panel of form.querySelectorAll('[data-other-detail]')) {
+    const key = panel.dataset.otherDetail;
+    // Keep existing free-text answers visible, even if they predate guided choices.
+    panel.hidden = !guidedSelection(key).includes('other') && !$(key)?.value.trim();
+  }
+}
 function guidedLabel(key, value) {
   const el = guidedControls(key).find(el => el.tagName === 'SELECT' || el.value === value);
   return el?.tagName === 'SELECT' ? [...el.options].find(option => option.value === value)?.textContent.trim() || value
@@ -175,6 +182,7 @@ function restore(data) {
     else field.value = typeof value === 'string' ? value : '';
   }
   restoreGuided(card);
+  refreshOtherDetails();
   document.dispatchEvent(new Event('product-card-restored'));
 }
 
@@ -351,8 +359,8 @@ $('next').addEventListener('click', () => {
   }
 });
 form.addEventListener('submit', event => event.preventDefault());
-form.addEventListener('input', schedule);
-form.addEventListener('change', schedule);
+form.addEventListener('input', () => { refreshOtherDetails(); schedule(); });
+form.addEventListener('change', () => { refreshOtherDetails(); schedule(); });
 $('card-members').addEventListener('input', () => {
   rosterDirty = true;
   setStatus('idle', L('שמות המשתתפות טרם נשמרו', 'لم تُحفظ أسماء المشاركات بعد'));
