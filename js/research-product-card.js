@@ -18,6 +18,9 @@ let stageId = stageIds[0];
 let version = 0;
 let groupId;
 let retained = {};
+let groupName = '';
+let proposal = {};
+let rosterDirty = false;
 let dirty = false;
 let saving;
 let timer;
@@ -54,8 +57,6 @@ function setStatus(state, message, retry = false) {
 hideOnRestore(workspace);
 $('enter-card').textContent = L('הזנת קוד הקבוצה', 'إدخال رمز المجموعة');
 $('leave-card').textContent = L('יציאה מהקבוצה', 'الخروج من المجموعة');
-$('card-poster-link').textContent = L('מעבר לפוסטר', 'الانتقال إلى الملصق');
-$('card-poster-link').href += '&lang=' + languageOf();
 document.title = RESEARCH_SPACE.title[languageOf()];
 paintStageNumbers();
 
@@ -147,24 +148,42 @@ function schedule() {
 
 async function flush() {
   if (saving) return (await saving) ? flush() : false;
-  if (!dirty) return true;
-  dirty = false;
-  const card = collect();
+  if (!dirty && !rosterDirty) return true;
   saving = (async () => {
+    await Promise.resolve();
     try {
-      const result = await workspaceRequest('portzot_card_save', {
-        version,
-        step: currentIndex(),
-        stage: stageId,
-        card,
-      });
-      version = result.version;
-      retained = mergeAnswers(retained, card);
-      if (!dirty) setStatus('saved', L('נשמר במרחב החקר של הקבוצה', 'تم الحفظ في مساحة بحث المجموعة'));
+      if (dirty) {
+        dirty = false;
+        const card = collect();
+        try {
+          const result = await workspaceRequest('portzot_card_save', {
+            version, step: currentIndex(), stage: stageId, card,
+          });
+          version = result.version;
+          proposal = result.proposal || proposal;
+          retained = mergeAnswers(retained, card);
+        } catch (error) { dirty = true; throw error; }
+      }
+      if (rosterDirty) {
+        const value = $('card-members').value;
+        const members = value.split(/\r?\n/).map(name => name.trim()).filter(Boolean);
+        if (members.length < 1 || members.length > 8 || members.some(name => name.length > 80)) {
+          throw Error('members');
+        }
+        const result = await workspaceRequest('save', { version, name: groupName, members, proposal });
+        version = result.version;
+        proposal = result.proposal || proposal;
+        if ($('card-members').value === value) {
+          rosterDirty = false;
+          $('card-members').value = (result.members || members).join('\n');
+        }
+      }
+      if (!dirty && !rosterDirty) setStatus('saved', L('נשמר במרחב החקר של הקבוצה', 'تم الحفظ في مساحة بحث المجموعة'));
       return true;
     } catch (error) {
-      dirty = true;
-      if (error.message === 'conflict') {
+      if (error.message === 'members') {
+        setStatus('error', L('יש להזין 1–8 שמות, שם בכל שורה (עד 80 תווים).', 'أدخلن من اسم واحد إلى 8 أسماء، اسم في كل سطر (حتى 80 حرفًا).'));
+      } else if (error.message === 'conflict') {
         setStatus('error', L('המרחב עודכן במכשיר אחר. השינויים כאן לא נשמרו. יש לפתוח את הגרסה העדכנית לפני המשך העריכה.', 'تم تحديث المساحة في جهاز آخر. لم تُحفظ التغييرات هنا. افتحن النسخة الأحدث قبل متابعة التحرير.'));
       } else {
         setStatus('error', L('השמירה נכשלה. השינויים עדיין לא נשמרו.', 'تعذّر الحفظ. لم تُحفظ التغييرات بعد.'), true);
@@ -172,10 +191,12 @@ async function flush() {
       return false;
     } finally { saving = null; }
   })();
-  return saving;
+  const ok = await saving;
+  return ok && (dirty || rosterDirty ? flush() : true);
 }
 
-function navigate(nextId) {
+async function navigate(nextId) {
+  if (rosterDirty && !(await flush())) return;
   const previous = stageId;
   setView('editor');
   show(nextId, true);
@@ -192,7 +213,10 @@ async function start() {
     groupId = id;
     version = state.version;
     $('team_name').textContent = state.name || (state.number ? L('קבוצה ', 'المجموعة ') + state.number : '');
-    $('card-members').textContent = (state.members || []).join(', ');
+    groupName = state.name || '';
+    proposal = state.proposal || {};
+    rosterDirty = false;
+    $('card-members').value = (state.members || []).join('\n');
     $('card-feedback').textContent = state.feedback || '';
     $('card-feedback').hidden = !state.feedback;
     $('card-topic').hidden = !state.topics?.length;
@@ -238,9 +262,20 @@ $('next').addEventListener('click', () => {
 form.addEventListener('submit', event => event.preventDefault());
 form.addEventListener('input', schedule);
 form.addEventListener('change', schedule);
-$('print').addEventListener('click', async () => { if (await flush()) window.print(); });
+$('card-members').addEventListener('input', () => {
+  rosterDirty = true;
+  setStatus('idle', L('שמות המשתתפות טרם נשמרו', 'لم تُحفظ أسماء المشاركات بعد'));
+});
+$('card-roster').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!groupId) return;
+  if (!dirty && !rosterDirty && !saving) { setStatus('saved', L('השמות נשמרו', 'تم حفظ الأسماء')); return; }
+  clearTimeout(timer);
+  setStatus('saving', L('שומרות…', 'جارٍ الحفظ…'));
+  await flush();
+});
 $('retry-save').addEventListener('click', () => { clearTimeout(timer); setStatus('saving', L('שומרות…', 'جارٍ الحفظ…')); void flush(); });
-for (const link of [$('card-poster-link'), ...document.querySelectorAll('[data-course-language], .article-return a, .masthead .brand, .masthead .home')]) {
+for (const link of [...document.querySelectorAll('[data-course-language], .article-return a, .masthead .brand, .masthead .home')]) {
   link.addEventListener('click', async event => {
     if (!groupId) return;
     event.preventDefault();
@@ -260,7 +295,7 @@ $('leave-card').addEventListener('click', async () => {
   }
 });
 window.addEventListener('beforeunload', event => {
-  if (groupId && (dirty || saving)) {
+  if (groupId && (dirty || rosterDirty || saving)) {
     event.preventDefault();
     event.returnValue = '';
   }

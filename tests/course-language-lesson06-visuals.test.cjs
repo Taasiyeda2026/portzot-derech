@@ -67,7 +67,9 @@ test('connected cards have one read-only group identity and no file-based backup
     assert.doesNotMatch(page, /id="(?:download|upload|backup-file)"|<input[^>]+id="team_name"/);
     assert.match(page, /id="prev" class="btn" hidden disabled/);
     assert.match(page, /id="retry-save" class="btn" hidden/);
-    assert.match(page, /id="card-poster-link"/);
+    assert.match(page, /<textarea id="card-members"/);
+    assert.match(page, /id="save-members"/);
+    assert.doesNotMatch(page, /id="(?:print|card-poster-link)"/);
   }
   const js = read('js/research-product-card.js');
   assert.doesNotMatch(js, /backup-file|createObjectURL|portzot-product-spec/);
