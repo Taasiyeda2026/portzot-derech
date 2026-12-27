@@ -150,6 +150,7 @@ async function flush() {
   if (saving) return (await saving) ? flush() : false;
   if (!dirty && !rosterDirty) return true;
   saving = (async () => {
+    await Promise.resolve();
     try {
       if (dirty) {
         dirty = false;
@@ -194,7 +195,8 @@ async function flush() {
   return ok && (dirty || rosterDirty ? flush() : true);
 }
 
-function navigate(nextId) {
+async function navigate(nextId) {
+  if (rosterDirty && !(await flush())) return;
   const previous = stageId;
   setView('editor');
   show(nextId, true);
@@ -267,6 +269,7 @@ $('card-members').addEventListener('input', () => {
 $('card-roster').addEventListener('submit', async event => {
   event.preventDefault();
   if (!groupId) return;
+  if (!dirty && !rosterDirty && !saving) { setStatus('saved', L('השמות נשמרו', 'تم حفظ الأسماء')); return; }
   clearTimeout(timer);
   setStatus('saving', L('שומרות…', 'جارٍ الحفظ…'));
   await flush();

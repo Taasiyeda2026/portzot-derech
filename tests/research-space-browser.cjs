@@ -125,6 +125,10 @@ const spec = {
   assert.equal(await page.$eval('#card-members', el => el.value), 'נועה\nמאיה');
   assert.equal(await page.$('#print'), null);
   assert.equal(await page.$('#card-poster-link'), null);
+  await page.$eval('#card-members', el => { el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.click('#save-members');
+  await page.waitForFunction(() => document.querySelector('#save-status').dataset.state === 'error');
+  assert.deepEqual(spec.members, ['נועה', 'מאיה']);
   await page.$eval('#card-members', el => { el.value = 'נועה\nמאיה\nליה'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.click('#save-members');
   await page.waitForFunction(() => document.querySelector('#save-status').textContent.includes('נשמר'));
