@@ -28,6 +28,7 @@ const spec = {
     product_name: 'מנורה',
     problem: 'קשה למצוא ציוד',
     future_answer: 'תשובה משלב עתידי',
+    flow_1: 'פותחת את התיק\nמכניסה ציוד',
   },
   step: 0,
   stage: 'idea',
@@ -168,10 +169,21 @@ const spec = {
   assert.equal(spec.card.audience, 'בני ובנות נוער — תלמידות');
   assert.equal(spec.card.audience_choices, 'teens');
   assert.equal(spec.card.audience_detail, 'תלמידות');
+  assert.equal(spec.card.flow_1, 'פותחת את התיק\nמכניסה ציוד');
   assert.equal(spec.stage, 'idea');
 
   await page.click('#card-overview-back');
   await page.waitForSelector('#card-editor[hidden]');
+  await page.click('[data-stage-id="technology"]');
+  await page.waitForSelector('#card-editor:not([hidden])');
+  await page.click('[data-choice-for="input_data"][value="image"]');
+  await page.click('[data-choice-for="input_data"][value="sensor"]');
+  await page.$eval('#input_data', el => { el.value = 'צילום של הציוד'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.click('#card-overview-back');
+  await page.waitForSelector('#card-editor[hidden]');
+  assert.equal(spec.card.input_data_choices, 'image|sensor');
+  assert.equal(spec.card.input_data_detail, 'צילום של הציוד');
+  assert.equal(spec.card.flow_1, 'פותחת את התיק\nמכניסה ציוד');
   await page.click('#leave-card');
   await page.waitForSelector('dialog input', { visible: true });
   await page.type('dialog input', '123456');
