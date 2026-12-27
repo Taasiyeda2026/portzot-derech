@@ -86,3 +86,13 @@ test('poster prefill fills only empty fields and keeps answers already edited on
   assert.equal(filled.className, 'ט');
   assert.equal(filled.solution, 'אור');
 });
+
+
+test('guided answer keys remain stable and partial feature classification does not complete a stage', () => {
+  const stage = RESEARCH_SPACE.stages[2];
+  assert.equal(stageStatus({essential_1_choices:'identify'}, stage), 'in_progress');
+  assert.equal(stageStatus({essential_1:'מזהה פריט', essential_2:'שולח התראה', essential_3:'מעדכן רשימה'}, stage), 'completed');
+  const audience = mergeAnswers({audience:'תלמידות',audience_choices:'teens',audience_detail:'תלמידות'}, {solution:'פתרון'});
+  assert.equal(audience.audience_choices,'teens');
+  assert.equal(audience.audience_detail,'תלמידות');
+});

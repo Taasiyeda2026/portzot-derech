@@ -28,6 +28,7 @@ const spec = {
     product_name: 'מנורה',
     problem: 'קשה למצוא ציוד',
     future_answer: 'תשובה משלב עתידי',
+    flow_1: 'פותחת את התיק\nמכניסה ציוד',
   },
   step: 0,
   stage: 'idea',
@@ -159,15 +160,30 @@ const spec = {
 
   await page.click('[data-stage-id="idea"]');
   await page.waitForSelector('#card-editor:not([hidden])');
+  assert.equal(await page.$$eval('[data-choice-for="audience"]', els => els.length), 9);
+  await page.click('[data-choice-for="audience"][value="teens"]');
   await page.$eval('#audience', el => { el.value = 'תלמידות'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.waitForFunction(() => document.querySelector('#save-status').textContent.includes('נשמר'));
   assert.equal(spec.card.future_answer, 'תשובה משלב עתידי');
   assert.equal(spec.card.product_name, 'מנורה');
-  assert.equal(spec.card.audience, 'תלמידות');
+  assert.equal(spec.card.audience, 'בני ובנות נוער — תלמידות');
+  assert.equal(spec.card.audience_choices, 'teens');
+  assert.equal(spec.card.audience_detail, 'תלמידות');
+  assert.equal(spec.card.flow_1, 'פותחת את התיק\nמכניסה ציוד');
   assert.equal(spec.stage, 'idea');
 
   await page.click('#card-overview-back');
   await page.waitForSelector('#card-editor[hidden]');
+  await page.click('[data-stage-id="technology"]');
+  await page.waitForSelector('#card-editor:not([hidden])');
+  await page.click('[data-choice-for="input_data"][value="image"]');
+  await page.click('[data-choice-for="input_data"][value="sensor"]');
+  await page.$eval('#input_data', el => { el.value = 'צילום של הציוד'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.click('#card-overview-back');
+  await page.waitForSelector('#card-editor[hidden]');
+  assert.equal(spec.card.input_data_choices, 'image|sensor');
+  assert.equal(spec.card.input_data_detail, 'צילום של הציוד');
+  assert.equal(spec.card.flow_1, 'פותחת את התיק\nמכניסה ציוד');
   await page.click('#leave-card');
   await page.waitForSelector('dialog input', { visible: true });
   await page.type('dialog input', '123456');
@@ -190,13 +206,14 @@ const spec = {
   assert.equal(await page.$('#card-overview-heading p'), null);
   assert.equal(await page.$eval('#journey-meter-count', el => el.textContent), '0 من 6');
   assert.equal(await page.$eval('#audience', el => el.value), 'תלמידות');
+  assert.equal(await page.$eval('[data-choice-for="audience"][value="teens"]', el => el.checked), true);
   await page.setViewport({ width: 390, height: 844 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'arabic mobile overflow');
 
   await page.goto(base + 'poster-builder/product/digital.html?workspace=1&lang=ar', { waitUntil: 'networkidle2' });
   await page.waitForSelector('textarea[data-research="projectName"]');
   assert.equal(await page.$eval('textarea[data-research="projectName"]', el => el.value), 'שם שכבר נערך בפוסטר');
-  assert.equal(await page.$eval('textarea[data-research="audience"], input[data-research="audience"]', el => el.value), 'תלמידות');
+  assert.equal(await page.$eval('textarea[data-research="audience"], input[data-research="audience"]', el => el.value), 'בני ובנות נוער — תלמידות');
   assert.equal(await page.$eval('textarea[data-research="problem"]', el => el.value), 'קשה למצוא ציוד');
   assert.equal(spec.card.future_answer, 'תשובה משלב עתידי');
 

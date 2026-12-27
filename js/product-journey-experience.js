@@ -21,6 +21,10 @@
     const marked = form.querySelector('[data-question-id="' + id + '"]');
     const el = marked || document.getElementById(id) ||
       form.querySelector('input[name="' + id + '"]:checked');
+    const guided = [...form.querySelectorAll('[data-choice-for="' + id + '"]')];
+    if (guided.length && !id.startsWith('essential_')) {
+      if (guided.some(option => (option.tagName === 'SELECT' ? option.value : option.checked) && option.value !== 'other')) return true;
+    }
     if (!el) return false;
     if (el.type === "radio") {
       return !!form.querySelector('[data-question-id="' + id + '"]:checked, input[name="' + id + '"]:checked');
@@ -29,7 +33,7 @@
     return !!String(el.value || "").trim();
   }
   function started(section) {
-    return Array.from(section.querySelectorAll("[data-save]")).some(el => {
+    return Array.from(section.querySelectorAll("[data-save], [data-choice-for]")).some(el => {
       if (el.type === "checkbox" || el.type === "radio") return el.checked;
       return !!String(el.value || "").trim();
     });
