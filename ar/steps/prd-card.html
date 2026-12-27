@@ -294,9 +294,13 @@ body{background:#fff!important}
 .card-identity__details{min-width:0;flex:1}
 .card-identity__name{display:block;font-size:18px;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
 .card-roster{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 18px;margin:0 0 16px}
-.card-roster label{display:block;font-weight:700;margin-bottom:6px}
-.card-roster__fields{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
-#card-members{flex:1;min-width:min(100%,180px);width:100%;font:inherit;line-height:1.5;color:var(--ink);padding:8px 10px;border:1px solid #cbd1e1;border-radius:10px;resize:vertical}
+.card-roster__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr));gap:8px}
+.card-roster__item{min-width:0}
+.card-roster__head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.card-roster__item label{display:block;font-weight:700;font-size:13px;margin:0}
+.card-roster__item input{width:100%;min-width:0;font:inherit;line-height:1.4;color:var(--ink);padding:7px 9px;border:1px solid #cbd1e1;border-radius:10px}
+.card-roster__remove,.card-roster__add{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;min-width:28px;min-height:28px;padding:0 8px;font:inherit;line-height:1;cursor:pointer}
+.card-roster__actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
 #save-members{flex:none}
 #card-workspace[data-view="editor"] .card-roster{display:none}
 @media print{.card-roster{display:none!important}}
@@ -362,7 +366,7 @@ body.card-connected .hero.prd-hero,body.card-connected .article-return{display:n
 <div id="card-entry"><button type="button" class="btn primary" id="enter-card">إدخال رمز المجموعة</button><p id="entry-status" role="status"></p></div>
 <div id="card-workspace" data-view="overview" hidden>
 <div class="card-identity"><div class="card-identity__details"><strong class="card-identity__name" id="team_name"></strong></div><button type="button" class="btn" id="leave-card">الخروج من المجموعة</button></div>
-<form id="card-roster" class="card-roster"><label for="card-members">أسماء المشاركات</label><div class="card-roster__fields"><textarea id="card-members" rows="3" placeholder="اسم كامل في كل سطر" autocomplete="off"></textarea><button type="submit" class="btn" id="save-members">حفظ الأسماء</button></div></form>
+<form id="card-roster" class="card-roster"><div id="card-members" class="card-roster__grid"></div><div class="card-roster__actions"><button type="button" class="card-roster__add" id="add-member" aria-label="إضافة مشاركة">+</button><button type="submit" class="btn" id="save-members">حفظ الأسماء</button></div></form>
 <p id="card-feedback" hidden></p>
 <div id="card-overview-heading" class="card-overview-heading"><h1>مساحة البحث | رائدات الطريق</h1></div>
 <div id="journey-meter" class="product-meter"><strong>التقدّم</strong><span id="journey-meter-count" class="meter-count" aria-live="polite">0 من 6</span><span id="journey-meter-track" class="meter-track" role="progressbar" aria-label="المراحل المكتملة" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span id="journey-meter-fill" class="meter-fill"></span></span></div>
@@ -482,7 +486,7 @@ body.card-connected .hero.prd-hero,body.card-connected .article-return{display:n
 </div>
 </main>
 <footer class="site-footer">مساحة البحث | رائدات الطريق</footer>
-<script type="module" src="../../js/research-product-card.js?v=6"></script>
+<script type="module" src="../../js/research-product-card.js?v=7"></script>
 <script src="../../js/product-journey-experience.js?v=4" defer></script>
 </body>
 </html>
