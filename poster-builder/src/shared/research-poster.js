@@ -1,4 +1,5 @@
 import { mountPosterNavigation, hideOnRestore, requireWorkspace, trWorkspace as L, workspaceRequest } from '../../../js/research-workspace.js';
+import { posterPrefill } from '../../../js/research-space-config.js';
 
 export async function openResearchPoster(root) {
   hideOnRestore(root);
@@ -54,16 +55,6 @@ export async function openResearchPoster(root) {
 }
 
 export function prefillResearchAnswers(answers, state) {
-  const mapped = {
-    projectName: state.proposal?.name,
-    audience: state.proposal?.audience,
-    solution: state.proposal?.solution,
-    problem: state.problem,
-    studentNames: state.members?.join(', '),
-    schoolName: state.school,
-    className: state.className,
-  };
-  for (const [key, value] of Object.entries(mapped)) {
-    if (key in answers && !answers[key]?.trim() && value) answers[key] = value;
-  }
+  const filled = posterPrefill(answers, state);
+  for (const key of Object.keys(answers)) answers[key] = filled[key];
 }

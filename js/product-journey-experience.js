@@ -1,30 +1,29 @@
 /* Visual state only; does not read/write any stored drafts.
-   Draft data and backup remain owned by the original questionnaire script. */
+   Group data remains owned by the connected questionnaire script. */
 (function () {
   "use strict";
   if (!document.body.classList.contains("prd-card-page")) return;
-  const tabs = Array.from(document.querySelectorAll(".step-tab"));
-  const sections = Array.from(document.querySelectorAll("#product-form .step"));
+  const form = document.getElementById("product-form");
   const meter = document.getElementById("journey-meter");
   const fill = document.getElementById("journey-meter-fill");
   const count = document.getElementById("journey-meter-count");
   const progress = document.getElementById("journey-meter-track");
-  if (!meter || !fill || !count || !progress || tabs.length !== 6 || sections.length !== 6) return;
+  if (!form || !meter || !fill || !count || !progress) return;
   const ar = document.documentElement.lang === "ar";
-  const necessary = [
-    ["product_name", "problem", "audience", "solution"],
-    ["product_type"],
-    ["essential_1", "essential_2", "essential_3"],
-    ["flow_1", "flow_2", "flow_3", "flow_4", "friction_fix"],
-    ["input_data", "processing", "output_data"],
-    ["check_problem", "check_features", "check_flow", "check_tech"]
-  ];
+
+  function tabs() {
+    return Array.from(document.querySelectorAll(".step-tab[data-stage-id]"));
+  }
+  function sections() {
+    return Array.from(form.querySelectorAll(".step[data-stage-id]"));
+  }
   function filled(id) {
-    const el = document.getElementById(id) ||
-      document.querySelector('#product-form input[name="' + id + '"]:checked');
+    const marked = form.querySelector('[data-question-id="' + id + '"]');
+    const el = marked || document.getElementById(id) ||
+      form.querySelector('input[name="' + id + '"]:checked');
     if (!el) return false;
     if (el.type === "radio") {
-      return !!document.querySelector('#product-form input[name="' + id + '"]:checked');
+      return !!form.querySelector('[data-question-id="' + id + '"]:checked, input[name="' + id + '"]:checked');
     }
     if (el.type === "checkbox") return el.checked;
     return !!String(el.value || "").trim();
@@ -35,24 +34,57 @@
       return !!String(el.value || "").trim();
     });
   }
-  function refresh() {
-    let finished = 0;
-    sections.forEach((section, i) => {
-      const complete = necessary[i].every(filled);
-      const begun = started(section);
-      tabs[i].dataset.complete = String(complete);
-      tabs[i].dataset.started = String(begun);
-      if (complete) finished += 1;
-    });
-    const ratio = Math.round(finished / 6 * 100);
-    fill.style.width = ratio + "%";
-    progress.setAttribute("aria-valuenow", String(finished));
-    progress.setAttribute("aria-valuetext", ar ?
-      "اكتملت " + finished + " من 6 مراحل" : "הושלמו " + finished + " מתוך 6 שלבים");
-    count.textContent = ar ? "اكتملت " + finished + " من 6" : "הושלמו " + finished + " מתוך 6";
+  function requiredIds(section) {
+    const marked = Array.from(section.querySelectorAll("[data-required]")).map(el => el.dataset.questionId || el.name || el.id);
+    const ids = marked.length ? marked : Array.from(section.querySelectorAll("[data-save]")).map(el => el.dataset.questionId || el.name || el.id);
+    return [...new Set(ids)];
   }
-  document.getElementById("product-form").addEventListener("input", refresh);
-  document.getElementById("product-form").addEventListener("change", refresh);
+  function refresh() {
+    const stageTabs = tabs();
+    const stageSections = sections();
+    if (!stageTabs.length || stageTabs.length !== stageSections.length) return;
+    let finished = 0;
+    let underway = 0;
+    stageSections.forEach(section => {
+      const tab = stageTabs.find(item => item.dataset.stageId === section.dataset.stageId);
+      if (!tab) return;
+      const required = requiredIds(section);
+      const complete = required.length > 0 && required.every(filled);
+      const begun = started(section);
+      let label = tab.querySelector(".step-status");
+      if (!label) {
+        label = document.createElement("span");
+        label.className = "step-status";
+        tab.append(label);
+      }
+      const answered = required.filter(filled).length;
+      const status = complete ? "completed" : begun ? "in_progress" : "not_started";
+      label.textContent = (status === "completed" ? (ar ? "مكتمل" : "הושלם")
+        : status === "in_progress" ? (ar ? "قيد العمل" : "בתהליך")
+          : (ar ? "لم يبدأ" : "טרם התחיל"))
+        + " · " + answered + "/" + required.length;
+      tab.dataset.status = status;
+      tab.dataset.complete = String(complete);
+      tab.dataset.started = String(begun);
+      if (complete) finished += 1;
+      else if (begun) underway += 1;
+    });
+    const total = stageSections.length;
+    const waiting = total - finished - underway;
+    fill.style.width = Math.round(finished / total * 100) + "%";
+    progress.setAttribute("aria-valuemin", "0");
+    progress.setAttribute("aria-valuemax", String(total));
+    progress.setAttribute("aria-valuenow", String(finished));
+    progress.setAttribute("aria-valuetext", ar
+      ? finished + " مكتملة · " + underway + " قيد العمل · " + waiting + " لم تبدأ"
+      : finished + " הושלמו · " + underway + " בתהליך · " + waiting + " טרם החלו");
+    count.textContent = ar
+      ? finished + " مكتملة من " + total + " مراحل مفتوحة"
+      : "הושלמו " + finished + " מתוך " + total + " שלבים פתוחים";
+    document.dispatchEvent(new Event("product-card-progress"));
+  }
+  form.addEventListener("input", refresh);
+  form.addEventListener("change", refresh);
   document.addEventListener("product-card-restored", refresh);
   window.updateProductJourney = refresh;
   refresh();

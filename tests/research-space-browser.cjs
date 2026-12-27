@@ -1,0 +1,166 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const puppeteer = require('puppeteer');
+
+const root = path.resolve(__dirname, '..');
+const server = http.createServer((req, res) => {
+  const target = path.resolve(root, '.' + decodeURIComponent(new URL(req.url, 'http://localhost').pathname));
+  if (!target.startsWith(root + path.sep)) { res.writeHead(403); return res.end(); }
+  fs.readFile(target, (error, body) => {
+    if (error) { res.writeHead(404); return res.end(); }
+    res.setHeader('Content-Type', ({
+      '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+      '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json',
+    })[path.extname(target)] || 'application/octet-stream');
+    res.end(body);
+  });
+});
+
+const groupId = '60000000-0000-0000-0000-000000000001';
+const sessions = new Set();
+const spec = {
+  linked: true,
+  name: 'קבוצת בדיקה',
+  members: ['נועה', 'מאיה'],
+  card: {
+    product_name: 'מנורה',
+    problem: 'קשה למצוא ציוד',
+    future_answer: 'תשובה משלב עתידי',
+  },
+  step: 0,
+  stage: 'idea',
+  version: 3,
+  proposal: { name: 'מנורה', audience: '', solution: '' },
+  topics: [],
+  project: {
+    productType: 'digital',
+    splitFlowState: {
+      productType: 'digital',
+      research: { projectName: 'שם שכבר נערך בפוסטר', audience: '', problem: '', solution: '', studentNames: '', schoolName: '', className: '' },
+    },
+  },
+  posterVersion: 1,
+  school: 'אלון',
+  className: 'ט',
+};
+
+(async () => {
+  await new Promise(resolve => server.listen(8766, '127.0.0.1', resolve));
+  const browser = await puppeteer.launch({
+    headless: true,
+    executablePath: process.env.CHROME_BIN || '/usr/bin/google-chrome',
+    args: ['--no-sandbox', '--disable-dev-shm-usage'],
+  });
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewport({ width: 1280, height: 900 });
+  await page.setRequestInterception(true);
+  page.on('request', async request => {
+    const cors = {
+      'access-control-allow-origin': '*',
+      'access-control-allow-methods': 'GET, POST, OPTIONS',
+      'access-control-allow-headers': 'apikey, content-type',
+    };
+    if (request.url().includes('/app/cloud-runtime.json')) {
+      return request.respond({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ url: 'https://szinlhjuwyiyszdpsdop.supabase.co', publishableKey: 'fixture' }) });
+    }
+    if (request.url().includes('/rest/v1/rpc/research_group_workspace')) {
+      if (request.method() === 'OPTIONS') return request.respond({ status: 204, headers: cors });
+      const { p_action: action, p } = JSON.parse(request.postData());
+      const reply = body => request.respond({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify(body) });
+      if (action === 'resume') {
+        if (p.code !== '123456' || p.program !== 'portzot-derech') return reply({ error: 'code' });
+        sessions.add(p.session);
+        return reply({ id: groupId, program: p.program, linked: true });
+      }
+      if (p.id !== groupId || !sessions.has(p.session)) return reply({ error: 'denied' });
+      if (action === 'portzot_card_save') {
+        if (p.version !== spec.version) return reply({ error: 'conflict' });
+        spec.card = { ...(spec.card || {}), ...(p.card || {}) };
+        spec.step = p.step;
+        spec.stage = p.stage || spec.stage;
+        spec.version += 1;
+        spec.proposal = { ...(spec.proposal || {}), name: spec.card.product_name || '', audience: spec.card.audience || '', solution: spec.card.solution || '' };
+        return reply(spec);
+      }
+      if (action === 'portzot_poster_load') {
+        return reply({
+          linked: true, project: spec.project, version: spec.posterVersion,
+          proposal: spec.proposal, problem: spec.card?.problem || '', card: spec.card,
+          cardProduct: spec.card?.product_type || 'digital', members: spec.members,
+          school: spec.school, className: spec.className,
+        });
+      }
+      if (action === 'portzot_poster_save') {
+        spec.project = p.project;
+        spec.posterVersion += 1;
+        return reply({ version: spec.posterVersion });
+      }
+      return reply(spec);
+    }
+    return request.continue();
+  });
+
+  const base = 'http://127.0.0.1:8766/';
+  await page.goto(base + 'steps/prd-card.html', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('dialog input', { visible: true });
+  await page.type('dialog input', '123456');
+  await page.click('dialog button[type="submit"], dialog button.primary');
+  await page.waitForSelector('#card-workspace:not([hidden])');
+  assert.equal(await page.$eval('#card-workspace h1', el => el.textContent), 'מרחב החקר | פורצות דרך');
+  assert.equal(await page.$eval('#team_name', el => el.textContent), 'קבוצת בדיקה');
+  assert.match(await page.$eval('#card-members', el => el.textContent), /נועה/);
+  assert.equal(await page.$eval('#card-workspace', el => el.dataset.view), 'overview');
+  assert.equal(await page.$eval('#product_name', el => el.value), 'מנורה');
+  assert.equal(await page.$eval('#problem', el => el.value), 'קשה למצוא ציוד');
+  assert.equal(await page.$eval('[data-stage-id="idea"]', el => el.dataset.status), 'in_progress');
+  assert.equal(await page.$eval('[data-stage-id="product-type"]', el => el.dataset.status), 'not_started');
+  assert.equal(await page.$eval('#continue-card', el => el.dataset.target), 'idea');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
+
+  await page.click('[data-stage-id="idea"]');
+  await page.waitForSelector('#card-editor:not([hidden])');
+  await page.$eval('#audience', el => { el.value = 'תלמידות'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.waitForFunction(() => document.querySelector('#save-status').textContent.includes('נשמר'));
+  assert.equal(spec.card.future_answer, 'תשובה משלב עתידי');
+  assert.equal(spec.card.product_name, 'מנורה');
+  assert.equal(spec.card.audience, 'תלמידות');
+  assert.equal(spec.stage, 'idea');
+
+  await page.click('#card-overview-back');
+  await page.waitForSelector('#card-editor[hidden]');
+  await page.click('#leave-card');
+  await page.waitForSelector('dialog input', { visible: true });
+  await page.type('dialog input', '123456');
+  await page.click('dialog button[type="submit"], dialog button.primary');
+  await page.waitForSelector('#card-workspace:not([hidden])');
+  assert.equal(await page.$eval('#audience', el => el.value), 'תלמידות');
+  assert.equal(await page.$eval('#product_name', el => el.value), 'מנורה');
+  assert.equal(await page.$eval('[data-stage-id="idea"]', el => el.dataset.status), 'in_progress');
+
+  await page.click('[data-course-language="ar"]');
+  await page.waitForFunction(() => location.pathname.endsWith('/ar/steps/prd-card.html'));
+  await page.waitForSelector('#card-workspace:not([hidden])');
+  assert.equal(await page.$eval('#card-workspace h1', el => el.textContent), 'مساحة البحث | رائدات الطريق');
+  assert.equal(await page.$eval('#audience', el => el.value), 'תלמידות');
+  await page.setViewport({ width: 390, height: 844 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'arabic mobile overflow');
+
+  await page.goto(base + 'poster-builder/product/digital.html?workspace=1&lang=ar', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('textarea[data-research="projectName"]');
+  assert.equal(await page.$eval('textarea[data-research="projectName"]', el => el.value), 'שם שכבר נערך בפוסטר');
+  assert.equal(await page.$eval('textarea[data-research="audience"], input[data-research="audience"]', el => el.value), 'תלמידות');
+  assert.equal(await page.$eval('textarea[data-research="problem"]', el => el.value), 'קשה למצוא ציוד');
+  assert.equal(spec.card.future_answer, 'תשובה משלב עתידי');
+
+  assert.deepEqual(errors, []);
+  console.log('PASS research space login, load, partial save, re-entry, language, retained later answer and poster prefill');
+  await browser.close();
+  await new Promise(resolve => server.close(resolve));
+})().catch(async error => {
+  console.error(error);
+  process.exit(1);
+});

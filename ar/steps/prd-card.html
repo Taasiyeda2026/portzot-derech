@@ -5,8 +5,8 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>بطاقة توصيف المنتج | رائدات الطريق</title>
-<meta name="description" content="بطاقة توصيف رقمية لطالبات رائدات الطريق: ننتقل خطوة بخطوة من الفكرة إلى تخطيط المنتج.">
+<title>مساحة البحث | رائدات الطريق</title>
+<meta name="description" content="مساحة البحث لمجموعة رائدات الطريق: تُحفظ مراحل البحث وترافق العمل حتى الملصق.">
 <link rel="icon" href="../../icon/favicon.png">
 <link rel="stylesheet" href="../../css/domains-2027.css?v=2027-10">
 <link rel="stylesheet" href="../../css/course-language.css?v=2027-11">
@@ -287,6 +287,56 @@ body{background:#fff!important}
 .article-return a:hover{background:var(--soft)}
 .article-return a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media print{.article-return{display:none!important}}
+
+/* Connected group identity and compact card controls. */
+#card-workspace{width:100%;max-width:var(--prd-content-width,990px);margin-inline:auto}
+.card-identity{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 18px;margin:0 0 16px}
+.card-identity__details{min-width:0;flex:1}
+.card-identity__name{display:block;font-size:18px;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+#card-members{margin:2px 0 0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+#card-feedback{margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:12px;background:var(--tint);white-space:pre-wrap;overflow-wrap:anywhere}
+#card-feedback[hidden],#prev[hidden],#retry-save[hidden]{display:none!important}
+#card-workspace .workcard{width:100%}
+#card-workspace .bottom-tools{width:100%;max-width:none;justify-content:flex-end;margin:12px 0 0;padding:0;gap:8px}
+#card-workspace .bottom-tools .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+#card-workspace .foot-actions{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+#prev{grid-column:1;justify-self:start}
+#step-counter{grid-column:2;justify-self:center}
+#next{grid-column:3;justify-self:end}
+.card-save-line{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0 0;text-align:center}
+#save-status{font-size:13px;color:var(--muted)}
+#save-status:before{content:none}
+#save-status[data-state="saved"]{color:var(--success)}
+#save-status[data-state="saved"]:before{content:"✓"}
+#save-status[data-state="error"]{color:#a52c32}
+#save-status[data-state="error"]:before{content:"!";background:#fbe8e8;color:#a52c32}
+#retry-save{font-size:13px;padding:4px 12px;min-height:32px}
+@media(max-width:540px){.card-identity{padding:10px 12px;gap:8px}.card-identity .btn{padding:6px 10px;font-size:13px;min-height:36px}#card-workspace .foot-actions .btn{padding:8px 10px;font-size:13px;min-height:40px}#step-counter{font-size:11px;white-space:nowrap}}
+@media print{.card-identity #leave-card,.card-save-line{display:none!important}.card-identity{border:0;padding:0;margin:0 0 10px}}
+
+/* The connected card is the research workspace, with a landing overview. */
+body.card-connected .hero.prd-hero,body.card-connected .article-return{display:none}
+#card-workspace [hidden]{display:none!important}
+#card-workspace .card-overview-heading{margin:8px 0 14px}
+.card-overview-heading h1{font-size:clamp(25px,3vw,34px);margin:0 0 4px}
+.card-overview-heading p{margin:0;color:var(--muted);font-size:15px}
+#card-workspace[data-view="overview"] .progress{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+#card-workspace[data-view="overview"] .step-tab{min-height:124px;gap:5px;padding:15px 10px;font-size:16px;background:#fff}
+#card-workspace[data-view="overview"] .step-tab .tab-icon{width:36px;height:36px}
+#card-workspace[data-view="overview"] .step-tab[data-suggested="true"]{border:2px solid var(--accent);background:var(--tint)}
+#card-workspace[data-view="overview"] .step-tab[data-complete="true"]{background:#f4faf8}
+#card-workspace[data-view="overview"] .step-status{display:block;font-size:12px;color:var(--muted);font-weight:400}
+#card-workspace[data-view="overview"] .step-tab[data-complete="true"] .step-status{color:var(--success)}
+#card-workspace[data-view="editor"] .progress,#card-workspace[data-view="editor"] .step-status{display:none}
+.card-continue-row{display:flex;gap:10px;align-items:center;justify-content:center;margin:0 0 16px;flex-wrap:wrap}
+#continue-card{min-width:190px}
+#card-overview-back{margin:0 0 12px}
+#card-workspace .card-save-line{margin:0 0 14px;justify-content:flex-start}
+.card-progress-note{margin:0 0 14px;color:var(--muted);font-size:14px}
+#card-workspace{overflow-x:clip;max-width:100%}
+#card-workspace[data-view="editor"] #card-progress-note{display:none}
+@media(max-width:540px){#card-workspace[data-view="overview"] .progress{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#card-workspace[data-view="overview"] .step-tab{min-height:112px;font-size:14px}}
+@media print{#card-workspace #card-editor[hidden]{display:block!important}.card-overview-heading,.card-continue-row,#card-overview-back{display:none!important}}
 </style>
 <link rel="stylesheet" href="../../css/product-journey-experience.css?v=1">
 </head>
@@ -304,125 +354,130 @@ body{background:#fff!important}
 </section>
 <div class="article-return"><a href="prd.html">العودة إلى قراءة «توصيف المنتج»</a></div>
 <div id="card-entry"><button type="button" class="btn primary" id="enter-card">إدخال رمز المجموعة</button><p id="entry-status" role="status"></p></div>
-<div id="card-workspace" hidden>
-<nav class="progress" aria-label="مراحل التوصيف">
-<button type="button" class="step-tab" data-tab="0" aria-current="step"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 13v3h8v-3a7 7 0 0 0-4-13Z"/></svg></span><span class="step-no">المرحلة 1</span>فكرتنا</button>
-<button type="button" class="step-tab" data-tab="1"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="2"/><rect x="13" y="2" width="9" height="9" rx="2"/><rect x="2" y="13" width="9" height="9" rx="2"/><rect x="13" y="13" width="9" height="9" rx="2"/></svg></span><span class="step-no">المرحلة 2</span>نوع المنتج</button>
-<button type="button" class="step-tab" data-tab="2"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="16" cy="12" r="2" fill="#fff"/><circle cx="11" cy="18" r="2" fill="#fff"/></svg></span><span class="step-no">المرحلة 3</span>خصائص المنتج</button>
-<button type="button" class="step-tab" data-tab="3"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M5 7v4c0 2 2 3 4 3h6c2 0 4 1 4 3M10 4h7l-3-3m3 3-3 3"/></svg></span><span class="step-no">المرحلة 4</span>مسار الاستخدام</button>
-<button type="button" class="step-tab" data-tab="4"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9h6v6H9zM9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/></svg></span><span class="step-no">المرحلة 5</span>التقنية</button>
-<button type="button" class="step-tab" data-tab="5"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="19" rx="2"/><path d="M9 3V2h6v1m-6 9 2 2 4-4m-6 8h6"/></svg></span><span class="step-no">المرحلة 6</span>نراجع ونحفظ</button>
+<div id="card-workspace" data-view="overview" hidden>
+<div class="card-identity"><div class="card-identity__details"><strong class="card-identity__name" id="team_name"></strong><p id="card-members"></p></div><button type="button" class="btn" id="leave-card">الخروج من المجموعة</button></div>
+<p id="card-feedback" hidden></p>
+<div id="card-overview-heading" class="card-overview-heading"><h1>مساحة البحث | رائدات الطريق</h1><p>بيانات المجموعة ومراحل البحث والمرحلة المقترحة للمتابعة. تُحفظ الإجابات تلقائيًا، ويمكن العودة إليها في أي لقاء.</p></div>
+<p id="card-progress-note" class="card-progress-note">المراحل الظاهرة هي بداية البحث. يمكن إكمالها في عدة لقاءات، ويستمر العمل حتى الملصق.</p>
+<div id="journey-meter" class="product-meter"><strong>تقدّم فريقكنّ</strong><span id="journey-meter-count" class="meter-count" aria-live="polite">اكتملت 0 من 6</span><span id="journey-meter-track" class="meter-track" role="progressbar" aria-label="التقدّم في مراحل البحث المفتوحة" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span id="journey-meter-fill" class="meter-fill"></span></span></div>
+<div class="card-save-line"><div id="save-status" class="status" role="status" aria-live="polite" data-state="idle">الحفظ تلقائي</div><button type="button" id="retry-save" class="btn" hidden>إعادة المحاولة</button></div>
+<nav class="progress" aria-label="مراحل البحث">
+<button type="button" class="step-tab" data-tab="0" data-stage-id="idea" aria-current="step"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 13v3h8v-3a7 7 0 0 0-4-13Z"/></svg></span><span class="step-no">المرحلة 1</span>فكرتنا</button>
+<button type="button" class="step-tab" data-tab="1" data-stage-id="product-type"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="2"/><rect x="13" y="2" width="9" height="9" rx="2"/><rect x="2" y="13" width="9" height="9" rx="2"/><rect x="13" y="13" width="9" height="9" rx="2"/></svg></span><span class="step-no">المرحلة 2</span>نوع المنتج</button>
+<button type="button" class="step-tab" data-tab="2" data-stage-id="features"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="16" cy="12" r="2" fill="#fff"/><circle cx="11" cy="18" r="2" fill="#fff"/></svg></span><span class="step-no">المرحلة 3</span>خصائص المنتج</button>
+<button type="button" class="step-tab" data-tab="3" data-stage-id="user-flow"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M5 7v4c0 2 2 3 4 3h6c2 0 4 1 4 3M10 4h7l-3-3m3 3-3 3"/></svg></span><span class="step-no">المرحلة 4</span>مسار الاستخدام</button>
+<button type="button" class="step-tab" data-tab="4" data-stage-id="technology"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9h6v6H9zM9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/></svg></span><span class="step-no">المرحلة 5</span>التقنية</button>
+<button type="button" class="step-tab" data-tab="5" data-stage-id="review"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="19" rx="2"/><path d="M9 3V2h6v1m-6 9 2 2 4-4m-6 8h6"/></svg></span><span class="step-no">المرحلة 6</span>نراجع ونحفظ</button>
 </nav>
-<div id="journey-meter" class="product-meter"><strong>تقدّم فريقكنّ</strong><span id="journey-meter-count" class="meter-count" aria-live="polite">اكتملت 0 من 6</span><span id="journey-meter-track" class="meter-track" role="progressbar" aria-label="تقدّم مراحل توصيف المنتج" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span id="journey-meter-fill" class="meter-fill"></span></span></div>
-<div class="workcard prd-question-page" aria-label="أسئلة بطاقة التوصيف">
+
+<div id="card-continue-row" class="card-continue-row"><button type="button" class="btn primary" id="continue-card">نبدأ البحث</button></div>
+<div id="card-editor" hidden><button type="button" id="card-overview-back" class="btn">العودة إلى مساحة البحث</button>
+<div class="workcard prd-question-page" aria-label="أسئلة مساحة البحث">
 <form id="product-form" autocomplete="on">
-<section class="step active" data-step="0">
+<section class="step active" data-step="0" data-stage-id="idea">
 <div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 13v3h8v-3a7 7 0 0 0-4-13Z"/></svg></span><h2>1. نبدأ بالفكرة</h2><p class="step-sub">نعود إلى ما تعلّمناه عن المشكلة والمستخدمات والحلّ.</p></div>
-<div class="cols">
-<div class="field"><label for="team_name">اسم الفريق</label><input id="team_name" type="text" readonly placeholder="اسم فريقكنّ"></div>
-<p id="card-members"></p><p id="card-feedback" hidden></p>
-<div class="field"><label for="product_name">ما اسم منتجكنّ؟</label><input data-save id="product_name" type="text" placeholder="يمكن اختيار اسم مؤقّت"></div>
-</div>
-<div class="field"><label for="problem">ما المشكلة التي يحلّها المنتج؟</label><p class="hint">ما الصعوبة التي تردن حلّها؟</p><textarea data-save id="problem" placeholder="صفن المشكلة بجملة أو جملتين"></textarea></div>
-<div class="field"><label for="audience">لمن صُمّم المنتج؟</label><p class="hint">من سيستخدم المنتج؟</p><textarea data-save id="audience" placeholder="صفن الفئة المستهدفة"></textarea></div>
-<div class="field"><label for="solution">كيف سيساعد منتجكنّ على حلّ المشكلة؟</label><textarea data-save id="solution" placeholder="اشرحْن الحلّ باختصار"></textarea></div>
+<div class="field"><label for="product_name">ما اسم منتجكنّ؟</label><input data-save id="product_name" type="text" placeholder="يمكن اختيار اسم مؤقّت" data-question-id="product_name" data-required></div>
+<div class="field"><label for="problem">ما المشكلة التي يحلّها المنتج؟</label><p class="hint">ما الصعوبة التي تردن حلّها؟</p><textarea data-save id="problem" placeholder="صفن المشكلة بجملة أو جملتين" data-question-id="problem" data-required></textarea></div>
+<div class="field"><label for="audience">لمن صُمّم المنتج؟</label><p class="hint">من سيستخدم المنتج؟</p><textarea data-save id="audience" placeholder="صفن الفئة المستهدفة" data-question-id="audience" data-required></textarea></div>
+<div class="field"><label for="solution">كيف سيساعد منتجكنّ على حلّ المشكلة؟</label><textarea data-save id="solution" placeholder="اشرحْن الحلّ باختصار" data-question-id="solution" data-required></textarea></div>
 </section>
-<section class="step" data-step="1">
+<section class="step" data-step="1" data-stage-id="product-type">
 <div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="2"/><rect x="13" y="2" width="9" height="9" rx="2"/><rect x="2" y="13" width="9" height="9" rx="2"/><rect x="13" y="13" width="9" height="9" rx="2"/></svg></span><h2>2. أيّ نوع من المنتجات نطوّر؟</h2><p class="step-sub">اخترن نوع المنتج الأنسب لحلّكنّ.</p></div>
 <div class="choice-list">
-<label class="choice"><input type="radio" data-save name="product_type" value="physical"><span><strong>منتج مادي ذكي</strong><span class="small">غرض أو جهاز يدمج مكوّنات تقنية.</span></span></label>
-<label class="choice"><input type="radio" data-save name="product_type" value="digital"><span><strong>منتج رقمي</strong><span class="small">تطبيق أو موقع إلكتروني أو برنامج.</span></span></label>
-<label class="choice"><input type="radio" data-save name="product_type" value="hybrid"><span><strong>منتج مدمج</strong><span class="small">منتج مادي يعمل مع نظام رقمي.</span></span></label>
+<label class="choice"><input type="radio" data-save name="product_type" value="physical" data-question-id="product_type" data-required><span><strong>منتج مادي ذكي</strong><span class="small">غرض أو جهاز يدمج مكوّنات تقنية.</span></span></label>
+<label class="choice"><input type="radio" data-save name="product_type" value="digital" data-question-id="product_type" data-required><span><strong>منتج رقمي</strong><span class="small">تطبيق أو موقع إلكتروني أو برنامج.</span></span></label>
+<label class="choice"><input type="radio" data-save name="product_type" value="hybrid" data-question-id="product_type" data-required><span><strong>منتج مدمج</strong><span class="small">منتج مادي يعمل مع نظام رقمي.</span></span></label>
 </div>
-<div class="field"><label for="type_reason">لماذا يناسب هذا النوع حلّكنّ؟</label><textarea data-save id="type_reason" placeholder="اشرحْن في جملة أو جملتين"></textarea></div>
+<div class="field"><label for="type_reason">لماذا يناسب هذا النوع حلّكنّ؟</label><textarea data-save id="type_reason" placeholder="اشرحْن في جملة أو جملتين" data-question-id="type_reason"></textarea></div>
 </section>
-<section class="step" data-step="2">
+<section class="step" data-step="2" data-stage-id="features">
 <div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="16" cy="12" r="2" fill="#fff"/><circle cx="11" cy="18" r="2" fill="#fff"/></svg></span><h2>3. ما الذي لا يمكن أن يستغني عنه المنتج؟</h2><p class="step-sub">نميّز بين الخصائص الضرورية والإضافات التي يمكن تطويرها لاحقًا.</p></div>
 <div class="info"><strong>خاصية (Feature)</strong><p>قدرة محدّدة تتيح تنفيذ فعل أو تقديم خدمة للمستخدمة، مثل التعرّف على الوجه أو عدّ الخطوات أو إرسال تنبيه.</p></div>
 <div class="info rose"><strong>MVP – نبدأ بما هو ضروري</strong><p>النسخة الأوّلية الأبسط للمنتج، التي تتضمّن الخصائص الضرورية فقط لحلّ المشكلة وتتيح للمستخدمات تجربته وإعطاء ملاحظات.</p></div>
 <details class="step-example"><summary>هل تردن مثالًا لخاصية أساسية؟</summary><p>في الحقيبة الذكية: اكتشاف غرض ناقص وإرسال تنبيه. أمّا لون السحّاب فيمكن اختياره لاحقًا.</p></details>
 <div class="question">ثلاث خصائص أساسية يجب أن ينفّذها المنتج</div>
-<div class="feature"><div class="field"><label for="essential_1">الخاصية الأساسية 1</label><input data-save id="essential_1" type="text" placeholder="ما الذي يجب أن يكون المنتج قادرًا على فعله؟"></div></div>
-<div class="feature"><div class="field"><label for="essential_2">الخاصية الأساسية 2</label><input data-save id="essential_2" type="text" placeholder="ما الشيء الضروري الآخر لحلّ المشكلة؟"></div></div>
-<div class="feature"><div class="field"><label for="essential_3">الخاصية الأساسية 3</label><input data-save id="essential_3" type="text" placeholder="خاصية مهمّة أخرى"></div></div>
-<div class="field"><label for="future_feature">خاصية يمكن إضافتها لاحقًا</label><p class="hint">إضافة تحسّن المنتج لكنها غير ضرورية في المرحلة الأولى.</p><input data-save id="future_feature" type="text" placeholder="إضافة ممكنة"></div>
+<div class="feature"><div class="field"><label for="essential_1">الخاصية الأساسية 1</label><input data-save id="essential_1" type="text" placeholder="ما الذي يجب أن يكون المنتج قادرًا على فعله؟" data-question-id="essential_1" data-required></div></div>
+<div class="feature"><div class="field"><label for="essential_2">الخاصية الأساسية 2</label><input data-save id="essential_2" type="text" placeholder="ما الشيء الضروري الآخر لحلّ المشكلة؟" data-question-id="essential_2" data-required></div></div>
+<div class="feature"><div class="field"><label for="essential_3">الخاصية الأساسية 3</label><input data-save id="essential_3" type="text" placeholder="خاصية مهمّة أخرى" data-question-id="essential_3" data-required></div></div>
+<div class="field"><label for="future_feature">خاصية يمكن إضافتها لاحقًا</label><p class="hint">إضافة تحسّن المنتج لكنها غير ضرورية في المرحلة الأولى.</p><input data-save id="future_feature" type="text" placeholder="إضافة ممكنة" data-question-id="future_feature"></div>
 </section>
-<section class="step" data-step="3">
+<section class="step" data-step="3" data-stage-id="user-flow">
 <div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M5 7v4c0 2 2 3 4 3h6c2 0 4 1 4 3M10 4h7l-3-3m3 3-3 3"/></svg></span><h2>4. كيف سيعمل منتجنا؟</h2><p class="step-sub">نصف كيف تنتقل المستخدمة من الفعل الأوّل إلى النتيجة المطلوبة.</p></div>
 <div class="info"><strong>مسار المستخدمة (User Flow)</strong><p>تسلسل الأفعال والاستجابات الذي يقود المستخدمة إلى النتيجة المطلوبة.</p></div>
 <details class="step-example"><summary>كيف يبدو مسار الاستخدام؟</summary><div class="example-mini-flow"><span>تضع الأغراض في الحقيبة</span><b aria-hidden="true">←</b><span>تكتشف الحقيبة غرضًا ناقصًا</span><b aria-hidden="true">←</b><span>تتلقى تنبيهًا على الهاتف</span><b aria-hidden="true">←</b><span>تضيف الغرض الناقص</span></div></details>
 <div class="question">صفن مسار المستخدمة في 4–6 خطوات</div>
 <div class="flow">
-<div class="field"><label for="flow_1"><span class="flow-num">المرحلة 1</span> تبدأ الاستخدام</label><textarea data-save id="flow_1" rows="2" placeholder="ماذا تفعل أوّلًا؟"></textarea></div>
-<div class="field"><label for="flow_2"><span class="flow-num">المرحلة 2</span></label><textarea data-save id="flow_2" rows="2" placeholder="ماذا يحدث الآن؟"></textarea></div>
-<div class="field"><label for="flow_3"><span class="flow-num">المرحلة 3</span></label><textarea data-save id="flow_3" rows="2" placeholder="ماذا يفعل المنتج؟"></textarea></div>
-<div class="field"><label for="flow_4"><span class="flow-num">المرحلة 4</span> تصل إلى النتيجة</label><textarea data-save id="flow_4" rows="2" placeholder="ما النتيجة؟"></textarea></div>
-<div class="field"><label for="flow_5"><span class="flow-num">المرحلة 5</span> (عند الحاجة)</label><textarea data-save id="flow_5" rows="2" placeholder="خطوة إضافية"></textarea></div>
-<div class="field"><label for="flow_6"><span class="flow-num">المرحلة 6</span> (عند الحاجة)</label><textarea data-save id="flow_6" rows="2" placeholder="خطوة إضافية"></textarea></div>
+<div class="field"><label for="flow_1"><span class="flow-num">المرحلة 1</span> تبدأ الاستخدام</label><textarea data-save id="flow_1" rows="2" placeholder="ماذا تفعل أوّلًا؟" data-question-id="flow_1" data-required></textarea></div>
+<div class="field"><label for="flow_2"><span class="flow-num">المرحلة 2</span></label><textarea data-save id="flow_2" rows="2" placeholder="ماذا يحدث الآن؟" data-question-id="flow_2" data-required></textarea></div>
+<div class="field"><label for="flow_3"><span class="flow-num">المرحلة 3</span></label><textarea data-save id="flow_3" rows="2" placeholder="ماذا يفعل المنتج؟" data-question-id="flow_3" data-required></textarea></div>
+<div class="field"><label for="flow_4"><span class="flow-num">المرحلة 4</span> تصل إلى النتيجة</label><textarea data-save id="flow_4" rows="2" placeholder="ما النتيجة؟" data-question-id="flow_4" data-required></textarea></div>
+<div class="field"><label for="flow_5"><span class="flow-num">المرحلة 5</span> (عند الحاجة)</label><textarea data-save id="flow_5" rows="2" placeholder="خطوة إضافية" data-question-id="flow_5"></textarea></div>
+<div class="field"><label for="flow_6"><span class="flow-num">المرحلة 6</span> (عند الحاجة)</label><textarea data-save id="flow_6" rows="2" placeholder="خطوة إضافية" data-question-id="flow_6"></textarea></div>
 </div>
 <div class="divider">
 <div class="info"><strong>تجربة المستخدمة (UX)</strong><p>كيف تبدو تجربة استخدام المنتج؟ هل هي واضحة وسهلة ومريحة؟</p></div>
 <div class="info rose"><strong>نقطة صعوبة (Friction)</strong><p>خطوة تربك المستخدمة أو تؤخّرها أو تصعّب عليها الوصول إلى النتيجة.</p></div>
 <div class="question">ما الصعوبة التي قد تظهر أثناء الاستخدام؟</div>
 <div class="choice-list twocol">
-<label class="choice"><input type="radio" data-save name="friction_type" value="unclear">ليس واضحًا ما يجب فعله</label>
-<label class="choice"><input type="radio" data-save name="friction_type" value="many_steps">هناك خطوات كثيرة جدًا</label>
-<label class="choice"><input type="radio" data-save name="friction_type" value="repeat">يجب تكرار الفعل مرارًا</label>
-<label class="choice"><input type="radio" data-save name="friction_type" value="hard">التشغيل صعب أو معقّد</label>
-<label class="choice"><input type="radio" data-save name="friction_type" value="feedback">استجابة المنتج غير واضحة</label>
-<label class="choice"><input type="radio" data-save name="friction_type" value="other">صعوبة أخرى</label>
+<label class="choice"><input type="radio" data-save name="friction_type" value="unclear" data-question-id="friction_type">ليس واضحًا ما يجب فعله</label>
+<label class="choice"><input type="radio" data-save name="friction_type" value="many_steps" data-question-id="friction_type">هناك خطوات كثيرة جدًا</label>
+<label class="choice"><input type="radio" data-save name="friction_type" value="repeat" data-question-id="friction_type">يجب تكرار الفعل مرارًا</label>
+<label class="choice"><input type="radio" data-save name="friction_type" value="hard" data-question-id="friction_type">التشغيل صعب أو معقّد</label>
+<label class="choice"><input type="radio" data-save name="friction_type" value="feedback" data-question-id="friction_type">استجابة المنتج غير واضحة</label>
+<label class="choice"><input type="radio" data-save name="friction_type" value="other" data-question-id="friction_type">صعوبة أخرى</label>
 </div>
-<div class="field"><label for="friction_detail">في أيّ خطوة قد تظهر الصعوبة؟</label><input data-save id="friction_detail" type="text" placeholder="صفن الصعوبة باختصار"></div>
-<div class="field"><label for="friction_fix">كيف يمكن تحسين تجربة الاستخدام؟</label><textarea data-save id="friction_fix" placeholder="اقترحن تعديلًا يسهّل الأمر على المستخدمة"></textarea></div>
+<div class="field"><label for="friction_detail">في أيّ خطوة قد تظهر الصعوبة؟</label><input data-save id="friction_detail" type="text" placeholder="صفن الصعوبة باختصار" data-question-id="friction_detail"></div>
+<div class="field"><label for="friction_fix">كيف يمكن تحسين تجربة الاستخدام؟</label><textarea data-save id="friction_fix" placeholder="اقترحن تعديلًا يسهّل الأمر على المستخدمة" data-question-id="friction_fix" data-required></textarea></div>
 </div>
 </section>
-<section class="step" data-step="4">
+<section class="step" data-step="4" data-stage-id="technology">
 <div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9h6v6H9zM9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/></svg></span><h2>5. ما التقنية التي ستمكّن المنتج من العمل؟</h2><p class="step-sub">نحدّد المعلومات التي يستقبلها المنتج، وما يفعله بها، وما النتيجة.</p></div>
 <div class="task"><p><strong>مدخلات ← معالجة ← مخرجات</strong> — مثلًا، في تطبيق للملاحة: الموقع والوجهة ← حساب المسار ← تعليمات الملاحة.</p></div>
 <details class="step-example"><summary>مثال: كيف تعمل الحقيبة الذكية؟</summary><div class="example-mini-flow"><span>مدخلات: الأغراض</span><b aria-hidden="true">←</b><span>معالجة: مقارنة بالقائمة</span><b aria-hidden="true">←</b><span>مخرجات: تنبيه</span></div></details>
-<div class="field"><label for="input_data">المدخلات (Input) – ما المعلومات التي يحتاج المنتج إلى استقبالها؟</label><p class="hint">مثلًا: الموقع أو صورة أو حركة أو اختيار المستخدمة أو بيانات مستشعر.</p><textarea data-save id="input_data" placeholder="المعلومات التي يستقبلها المنتج"></textarea></div>
-<div class="field"><label for="processing">المعالجة (Process) – ماذا يفعل المنتج بالمعلومات؟</label><p class="hint">مثلًا: يكتشف أو يقارن أو يحسب أو يقرّر أيّ فعل ينفّذ.</p><textarea data-save id="processing" placeholder="ما يفعله النظام بالمعلومات"></textarea></div>
-<div class="field"><label for="output_data">المخرجات (Output) – ما النتيجة التي ينتجها المنتج؟</label><p class="hint">مثلًا: تنبيه أو رسالة أو صوت أو ضوء أو حركة مادية.</p><textarea data-save id="output_data" placeholder="النتيجة التي تتلقّاها المستخدمة"></textarea></div>
+<div class="field"><label for="input_data">المدخلات (Input) – ما المعلومات التي يحتاج المنتج إلى استقبالها؟</label><p class="hint">مثلًا: الموقع أو صورة أو حركة أو اختيار المستخدمة أو بيانات مستشعر.</p><textarea data-save id="input_data" placeholder="المعلومات التي يستقبلها المنتج" data-question-id="input_data" data-required></textarea></div>
+<div class="field"><label for="processing">المعالجة (Process) – ماذا يفعل المنتج بالمعلومات؟</label><p class="hint">مثلًا: يكتشف أو يقارن أو يحسب أو يقرّر أيّ فعل ينفّذ.</p><textarea data-save id="processing" placeholder="ما يفعله النظام بالمعلومات" data-question-id="processing" data-required></textarea></div>
+<div class="field"><label for="output_data">المخرجات (Output) – ما النتيجة التي ينتجها المنتج؟</label><p class="hint">مثلًا: تنبيه أو رسالة أو صوت أو ضوء أو حركة مادية.</p><textarea data-save id="output_data" placeholder="النتيجة التي تتلقّاها المستخدمة" data-question-id="output_data" data-required></textarea></div>
 <div class="divider">
 <div class="question">ما التقنيات التي قد تساعد المنتج على العمل؟</div>
 <p class="hint">يمكن اختيار أكثر من إجابة. لا يلزم معرفة كلّ التفاصيل التقنية الآن.</p>
 <div class="choice-list twocol">
-<label class="choice"><input data-save type="checkbox" id="tech_sensor">مستشعرات</label>
-<label class="choice"><input data-save type="checkbox" id="tech_camera">كاميرا أو تعرّف على الصور</label>
-<label class="choice"><input data-save type="checkbox" id="tech_gps">الموقع ونظام GPS</label>
-<label class="choice"><input data-save type="checkbox" id="tech_app">تطبيق أو موقع</label>
-<label class="choice"><input data-save type="checkbox" id="tech_connect">إنترنت أو اتصال لاسلكي</label>
-<label class="choice"><input data-save type="checkbox" id="tech_ai">ذكاء اصطناعي (AI)</label>
-<label class="choice"><input data-save type="checkbox" id="tech_components">مكوّنات إلكترونية أو آلية مادية</label>
-<label class="choice"><input data-save type="checkbox" id="tech_unsure">لسنا متأكّدات بعد</label>
+<label class="choice"><input data-save type="checkbox" id="tech_sensor" data-question-id="tech_sensor">مستشعرات</label>
+<label class="choice"><input data-save type="checkbox" id="tech_camera" data-question-id="tech_camera">كاميرا أو تعرّف على الصور</label>
+<label class="choice"><input data-save type="checkbox" id="tech_gps" data-question-id="tech_gps">الموقع ونظام GPS</label>
+<label class="choice"><input data-save type="checkbox" id="tech_app" data-question-id="tech_app">تطبيق أو موقع</label>
+<label class="choice"><input data-save type="checkbox" id="tech_connect" data-question-id="tech_connect">إنترنت أو اتصال لاسلكي</label>
+<label class="choice"><input data-save type="checkbox" id="tech_ai" data-question-id="tech_ai">ذكاء اصطناعي (AI)</label>
+<label class="choice"><input data-save type="checkbox" id="tech_components" data-question-id="tech_components">مكوّنات إلكترونية أو آلية مادية</label>
+<label class="choice"><input data-save type="checkbox" id="tech_unsure" data-question-id="tech_unsure">لسنا متأكّدات بعد</label>
 </div>
-<div class="field"><label for="tech_other">تقنية إضافية (إن وُجدت)</label><input data-save id="tech_other" type="text" placeholder="تقنية أخرى"></div>
+<div class="field"><label for="tech_other">تقنية إضافية (إن وُجدت)</label><input data-save id="tech_other" type="text" placeholder="تقنية أخرى" data-question-id="tech_other"></div>
 <p class="hint">إذا اخترتن الذكاء الاصطناعي، فاشرحْن في قسم المعالجة ما الذي يُفترض أن يفعله.</p>
-<div class="field"><label for="tech_to_check">ما الذي ما زلنا بحاجة إلى التحقّق منه بشأن التقنية؟</label><textarea data-save id="tech_to_check" placeholder="سؤال تردن بحثه لاحقًا"></textarea></div>
+<div class="field"><label for="tech_to_check">ما الذي ما زلنا بحاجة إلى التحقّق منه بشأن التقنية؟</label><textarea data-save id="tech_to_check" placeholder="سؤال تردن بحثه لاحقًا" data-question-id="tech_to_check"></textarea></div>
 </div>
 </section>
-<section class="step" data-step="5">
+<section class="step" data-step="5" data-stage-id="review">
 <div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="19" rx="2"/><path d="M9 3V2h6v1m-6 9 2 2 4-4m-6 8h6"/></svg></span><h2>6. نراجع بطاقة التوصيف</h2><p class="step-sub">نراجع الإجابات، ونكمل المعلومات، ونحفظ البطاقة.</p></div>
-<div class="field"><label for="unique_value">ما الميزة الأهمّ لمنتجكنّ؟</label><p class="hint">ما الذي يجعل الحلّ مفيدًا أو مناسبًا للفئة المستهدفة؟</p><textarea data-save id="unique_value" placeholder="الفائدة أو الميزة الرئيسية"></textarea></div>
+<div class="field"><label for="unique_value">ما الميزة الأهمّ لمنتجكنّ؟</label><p class="hint">ما الذي يجعل الحلّ مفيدًا أو مناسبًا للفئة المستهدفة؟</p><textarea data-save id="unique_value" placeholder="الفائدة أو الميزة الرئيسية" data-question-id="unique_value"></textarea></div>
 <div class="checklist-title">قبل أن ننهي، نراجع:</div>
 <div class="choice-list">
-<label class="choice"><input data-save type="checkbox" id="check_problem">من الواضح ما المشكلة التي يحلّها المنتج ولمن صُمّم.</label>
-<label class="choice"><input data-save type="checkbox" id="check_features">حدّدنا نوع المنتج وثلاث خصائص أساسية.</label>
-<label class="choice"><input data-save type="checkbox" id="check_flow">وصفنا مسار الاستخدام وفكّرنا كيف نحسّنه.</label>
-<label class="choice"><input data-save type="checkbox" id="check_tech">شرحنا ما يستقبله المنتج وما يفعله وما النتيجة التي ينتجها.</label>
+<label class="choice"><input data-save type="checkbox" id="check_problem" data-question-id="check_problem" data-required>من الواضح ما المشكلة التي يحلّها المنتج ولمن صُمّم.</label>
+<label class="choice"><input data-save type="checkbox" id="check_features" data-question-id="check_features" data-required>حدّدنا نوع المنتج وثلاث خصائص أساسية.</label>
+<label class="choice"><input data-save type="checkbox" id="check_flow" data-question-id="check_flow" data-required>وصفنا مسار الاستخدام وفكّرنا كيف نحسّنه.</label>
+<label class="choice"><input data-save type="checkbox" id="check_tech" data-question-id="check_tech" data-required>شرحنا ما يستقبله المنتج وما يفعله وما النتيجة التي ينتجها.</label>
 </div>
-<div class="field" id="card-topic" hidden><label for="topic_fit" id="card-topic-label"></label><textarea data-save id="topic_fit"></textarea></div>
+<div class="field" id="card-topic" hidden><label for="topic_fit" id="card-topic-label"></label><textarea data-save id="topic_fit" data-question-id="topic_fit"></textarea></div>
 <div class="task"><p><strong>بطاقة التوصيف الأوّلية جاهزة!</strong> سنستخدمها لاحقًا لتحسين الحلّ وإعداد محاكاة رقمية بمساعدة الذكاء الاصطناعي.</p></div>
 </section>
-<div class="foot-actions"><button type="button" id="prev" class="btn">المرحلة السابقة</button><span id="step-counter" class="step-counter">المرحلة 1 من 6</span><button type="button" id="next" class="btn primary">إلى المرحلة التالية</button></div>
+<div class="foot-actions"><button type="button" id="prev" class="btn" hidden disabled>المرحلة السابقة</button><span id="step-counter" class="step-counter">المرحلة 1 من 6</span><button type="button" id="next" class="btn primary">إلى المرحلة التالية</button></div>
+
 </form>
 </div>
-<div class="bottom-tools"><div class="tool-group"><button type="button" class="btn secondary" id="download">تنزيل نسخة احتياطية</button><button type="button" class="btn" id="upload">استيراد نسخة احتياطية</button><button type="button" class="btn" id="print">طباعة / PDF</button><input type="file" id="backup-file" accept=".json,application/json" class="hidden"></div><div id="save-status" class="status" role="status" aria-live="polite">جاهز للحفظ</div></div>
-<p><a id="card-poster-link" href="../../poster-builder/?workspace=1">الانتقال إلى الملصق</a> · <button type="button" class="btn" id="leave-card">الخروج من المجموعة</button></p>
+</div>
+<div class="bottom-tools"><button type="button" class="btn" id="print">طباعة / PDF</button><a class="btn secondary" id="card-poster-link" href="../../poster-builder/?workspace=1">الانتقال إلى الملصق</a></div>
 </div>
 </main>
-<footer class="site-footer">رائدات الطريق • بطاقة توصيف المنتج</footer>
-<script type="module" src="../../js/research-product-card.js"></script>
-<script src="../../js/product-journey-experience.js?v=1" defer></script>
+<footer class="site-footer">مساحة البحث | رائدات الطريق</footer>
+<script type="module" src="../../js/research-product-card.js?v=4"></script>
+<script src="../../js/product-journey-experience.js?v=3" defer></script>
 </body>
 </html>

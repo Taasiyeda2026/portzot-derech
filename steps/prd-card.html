@@ -5,8 +5,8 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>כרטיס אפיון מוצר | פורצות דרך</title>
-<meta name="description" content="כרטיס אפיון מוצר דיגיטלי לתלמידות פורצות דרך – מתקדמות שלב אחר שלב מהרעיון לתכנון המוצר.">
+<title>מרחב החקר | פורצות דרך</title>
+<meta name="description" content="מרחב החקר של פורצות דרך – שלבי החקר נשמרים לקבוצה ומלווים את העבודה עד הפוסטר.">
 <link rel="icon" href="../icon/favicon.png">
 <link rel="stylesheet" href="../css/domains-2027.css?v=2027-10">
 <link rel="stylesheet" href="../css/course-language.css?v=2027-11">
@@ -287,6 +287,56 @@ body{background:#fff!important}
 .article-return a:hover{background:var(--soft)}
 .article-return a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media print{.article-return{display:none!important}}
+
+/* Connected group identity and compact card controls. */
+#card-workspace{width:100%;max-width:var(--prd-content-width,990px);margin-inline:auto}
+.card-identity{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 18px;margin:0 0 16px}
+.card-identity__details{min-width:0;flex:1}
+.card-identity__name{display:block;font-size:18px;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+#card-members{margin:2px 0 0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+#card-feedback{margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:12px;background:var(--tint);white-space:pre-wrap;overflow-wrap:anywhere}
+#card-feedback[hidden],#prev[hidden],#retry-save[hidden]{display:none!important}
+#card-workspace .workcard{width:100%}
+#card-workspace .bottom-tools{width:100%;max-width:none;justify-content:flex-end;margin:12px 0 0;padding:0;gap:8px}
+#card-workspace .bottom-tools .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+#card-workspace .foot-actions{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+#prev{grid-column:1;justify-self:start}
+#step-counter{grid-column:2;justify-self:center}
+#next{grid-column:3;justify-self:end}
+.card-save-line{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0 0;text-align:center}
+#save-status{font-size:13px;color:var(--muted)}
+#save-status:before{content:none}
+#save-status[data-state="saved"]{color:var(--success)}
+#save-status[data-state="saved"]:before{content:"✓"}
+#save-status[data-state="error"]{color:#a52c32}
+#save-status[data-state="error"]:before{content:"!";background:#fbe8e8;color:#a52c32}
+#retry-save{font-size:13px;padding:4px 12px;min-height:32px}
+@media(max-width:540px){.card-identity{padding:10px 12px;gap:8px}.card-identity .btn{padding:6px 10px;font-size:13px;min-height:36px}#card-workspace .foot-actions .btn{padding:8px 10px;font-size:13px;min-height:40px}#step-counter{font-size:11px;white-space:nowrap}}
+@media print{.card-identity #leave-card,.card-save-line{display:none!important}.card-identity{border:0;padding:0;margin:0 0 10px}}
+
+/* The connected card is the research workspace, with a landing overview. */
+body.card-connected .hero.prd-hero,body.card-connected .article-return{display:none}
+#card-workspace [hidden]{display:none!important}
+#card-workspace .card-overview-heading{margin:8px 0 14px}
+.card-overview-heading h1{font-size:clamp(25px,3vw,34px);margin:0 0 4px}
+.card-overview-heading p{margin:0;color:var(--muted);font-size:15px}
+#card-workspace[data-view="overview"] .progress{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+#card-workspace[data-view="overview"] .step-tab{min-height:124px;gap:5px;padding:15px 10px;font-size:16px;background:#fff}
+#card-workspace[data-view="overview"] .step-tab .tab-icon{width:36px;height:36px}
+#card-workspace[data-view="overview"] .step-tab[data-suggested="true"]{border:2px solid var(--accent);background:var(--tint)}
+#card-workspace[data-view="overview"] .step-tab[data-complete="true"]{background:#f4faf8}
+#card-workspace[data-view="overview"] .step-status{display:block;font-size:12px;color:var(--muted);font-weight:400}
+#card-workspace[data-view="overview"] .step-tab[data-complete="true"] .step-status{color:var(--success)}
+#card-workspace[data-view="editor"] .progress,#card-workspace[data-view="editor"] .step-status{display:none}
+.card-continue-row{display:flex;gap:10px;align-items:center;justify-content:center;margin:0 0 16px;flex-wrap:wrap}
+#continue-card{min-width:190px}
+#card-overview-back{margin:0 0 12px}
+#card-workspace .card-save-line{margin:0 0 14px;justify-content:flex-start}
+.card-progress-note{margin:0 0 14px;color:var(--muted);font-size:14px}
+#card-workspace{overflow-x:clip;max-width:100%}
+#card-workspace[data-view="editor"] #card-progress-note{display:none}
+@media(max-width:540px){#card-workspace[data-view="overview"] .progress{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#card-workspace[data-view="overview"] .step-tab{min-height:112px;font-size:14px}}
+@media print{#card-workspace #card-editor[hidden]{display:block!important}.card-overview-heading,.card-continue-row,#card-overview-back{display:none!important}}
 </style>
 <link rel="stylesheet" href="../css/product-journey-experience.css?v=1">
 </head>
@@ -304,125 +354,130 @@ body{background:#fff!important}
 </section>
 <div class="article-return"><a href="prd.html">חזרה לכתבת אפיון המוצר</a></div>
 <div id="card-entry"><button type="button" class="btn primary" id="enter-card">הזנת קוד הקבוצה</button><p id="entry-status" role="status"></p></div>
-<div id="card-workspace" hidden>
-<nav class="progress" aria-label="שלבי האפיון">
-<button type="button" class="step-tab" data-tab="0" aria-current="step"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 13v3h8v-3a7 7 0 0 0-4-13Z"/></svg></span><span class="step-no">שלב 1</span>הרעיון שלנו</button>
-<button type="button" class="step-tab" data-tab="1"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="2"/><rect x="13" y="2" width="9" height="9" rx="2"/><rect x="2" y="13" width="9" height="9" rx="2"/><rect x="13" y="13" width="9" height="9" rx="2"/></svg></span><span class="step-no">שלב 2</span>סוג המוצר</button>
-<button type="button" class="step-tab" data-tab="2"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="16" cy="12" r="2" fill="#fff"/><circle cx="11" cy="18" r="2" fill="#fff"/></svg></span><span class="step-no">שלב 3</span>יכולות המוצר</button>
-<button type="button" class="step-tab" data-tab="3"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M5 7v4c0 2 2 3 4 3h6c2 0 4 1 4 3M10 4h7l-3-3m3 3-3 3"/></svg></span><span class="step-no">שלב 4</span>מסלול שימוש</button>
-<button type="button" class="step-tab" data-tab="4"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9h6v6H9zM9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/></svg></span><span class="step-no">שלב 5</span>טכנולוגיה</button>
-<button type="button" class="step-tab" data-tab="5"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="19" rx="2"/><path d="M9 3V2h6v1m-6 9 2 2 4-4m-6 8h6"/></svg></span><span class="step-no">שלב 6</span>בודקות ושומרות</button>
+<div id="card-workspace" data-view="overview" hidden>
+<div class="card-identity"><div class="card-identity__details"><strong class="card-identity__name" id="team_name"></strong><p id="card-members"></p></div><button type="button" class="btn" id="leave-card">יציאה מהקבוצה</button></div>
+<p id="card-feedback" hidden></p>
+<div id="card-overview-heading" class="card-overview-heading"><h1>מרחב החקר | פורצות דרך</h1><p>פרטי הקבוצה, שלבי החקר והשלב המומלץ להמשך. התשובות נשמרות אוטומטית, ואפשר לחזור אליהן בכל מפגש.</p></div>
+<p id="card-progress-note" class="card-progress-note">השלבים המוצגים הם תחילת החקר. אפשר להשלים אותם בכמה מפגשים, והעבודה ממשיכה עד הפוסטר.</p>
+<div id="journey-meter" class="product-meter"><strong>ההתקדמות שלכן</strong><span id="journey-meter-count" class="meter-count" aria-live="polite">הושלמו 0 מתוך 6</span><span id="journey-meter-track" class="meter-track" role="progressbar" aria-label="התקדמות בשלבי החקר הפתוחים" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span id="journey-meter-fill" class="meter-fill"></span></span></div>
+<div class="card-save-line"><div id="save-status" class="status" role="status" aria-live="polite" data-state="idle">שמירה אוטומטית</div><button type="button" id="retry-save" class="btn" hidden>ניסיון נוסף</button></div>
+<nav class="progress" aria-label="שלבי החקר">
+<button type="button" class="step-tab" data-tab="0" data-stage-id="idea" aria-current="step"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 13v3h8v-3a7 7 0 0 0-4-13Z"/></svg></span><span class="step-no">שלב 1</span>הרעיון שלנו</button>
+<button type="button" class="step-tab" data-tab="1" data-stage-id="product-type"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="2"/><rect x="13" y="2" width="9" height="9" rx="2"/><rect x="2" y="13" width="9" height="9" rx="2"/><rect x="13" y="13" width="9" height="9" rx="2"/></svg></span><span class="step-no">שלב 2</span>סוג המוצר</button>
+<button type="button" class="step-tab" data-tab="2" data-stage-id="features"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="16" cy="12" r="2" fill="#fff"/><circle cx="11" cy="18" r="2" fill="#fff"/></svg></span><span class="step-no">שלב 3</span>יכולות המוצר</button>
+<button type="button" class="step-tab" data-tab="3" data-stage-id="user-flow"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M5 7v4c0 2 2 3 4 3h6c2 0 4 1 4 3M10 4h7l-3-3m3 3-3 3"/></svg></span><span class="step-no">שלב 4</span>מסלול שימוש</button>
+<button type="button" class="step-tab" data-tab="4" data-stage-id="technology"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9h6v6H9zM9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/></svg></span><span class="step-no">שלב 5</span>טכנולוגיה</button>
+<button type="button" class="step-tab" data-tab="5" data-stage-id="review"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="19" rx="2"/><path d="M9 3V2h6v1m-6 9 2 2 4-4m-6 8h6"/></svg></span><span class="step-no">שלב 6</span>בודקות ושומרות</button>
 </nav>
-<div id="journey-meter" class="product-meter"><strong>ההתקדמות שלכן</strong><span id="journey-meter-count" class="meter-count" aria-live="polite">הושלמו 0 מתוך 6</span><span id="journey-meter-track" class="meter-track" role="progressbar" aria-label="השלמת שלבי האפיון" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span id="journey-meter-fill" class="meter-fill"></span></span></div>
-<div class="workcard prd-question-page" aria-label="שאלות כרטיס האפיון">
+
+<div id="card-continue-row" class="card-continue-row"><button type="button" class="btn primary" id="continue-card">מתחילות לחקור</button></div>
+<div id="card-editor" hidden><button type="button" id="card-overview-back" class="btn">חזרה למרחב החקר</button>
+<div class="workcard prd-question-page" aria-label="שאלות מרחב החקר">
 <form id="product-form" autocomplete="on">
-<section class="step active" data-step="0">
+<section class="step active" data-step="0" data-stage-id="idea">
 <div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 13v3h8v-3a7 7 0 0 0-4-13Z"/></svg></span><h2>1. מתחילות מהרעיון</h2><p class="step-sub">חוזרות למה שכבר גיליתן על הבעיה, המשתמשות והפתרון.</p></div>
-<div class="cols">
-<div class="field"><label for="team_name">שם הצוות</label><input id="team_name" type="text" readonly placeholder="שם הצוות שלכן"></div>
-<p id="card-members"></p><p id="card-feedback" hidden></p>
-<div class="field"><label for="product_name">איך קוראים למוצר שלכן?</label><input data-save id="product_name" type="text" placeholder="אפשר גם שם זמני"></div>
-</div>
-<div class="field"><label for="problem">איזו בעיה המוצר פותר?</label><p class="hint">מהו הקושי שאתן רוצות לפתור?</p><textarea data-save id="problem" placeholder="תארו את הבעיה במשפט או שניים"></textarea></div>
-<div class="field"><label for="audience">למי המוצר מיועד?</label><p class="hint">מי תשתמש או ישתמש במוצר?</p><textarea data-save id="audience" placeholder="תארו את קהל היעד"></textarea></div>
-<div class="field"><label for="solution">איך המוצר שלכן יעזור לפתור את הבעיה?</label><textarea data-save id="solution" placeholder="הסבירו בקצרה את הפתרון"></textarea></div>
+<div class="field"><label for="product_name">איך קוראים למוצר שלכן?</label><input data-save id="product_name" type="text" placeholder="אפשר גם שם זמני" data-question-id="product_name" data-required></div>
+<div class="field"><label for="problem">איזו בעיה המוצר פותר?</label><p class="hint">מהו הקושי שאתן רוצות לפתור?</p><textarea data-save id="problem" placeholder="תארו את הבעיה במשפט או שניים" data-question-id="problem" data-required></textarea></div>
+<div class="field"><label for="audience">למי המוצר מיועד?</label><p class="hint">מי תשתמש או ישתמש במוצר?</p><textarea data-save id="audience" placeholder="תארו את קהל היעד" data-question-id="audience" data-required></textarea></div>
+<div class="field"><label for="solution">איך המוצר שלכן יעזור לפתור את הבעיה?</label><textarea data-save id="solution" placeholder="הסבירו בקצרה את הפתרון" data-question-id="solution" data-required></textarea></div>
 </section>
-<section class="step" data-step="1">
+<section class="step" data-step="1" data-stage-id="product-type">
 <div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="2"/><rect x="13" y="2" width="9" height="9" rx="2"/><rect x="2" y="13" width="9" height="9" rx="2"/><rect x="13" y="13" width="9" height="9" rx="2"/></svg></span><h2>2. איזה סוג מוצר אנחנו מפתחות?</h2><p class="step-sub">בחרו את סוג המוצר שמתאים לפתרון שלכן.</p></div>
 <div class="choice-list">
-<label class="choice"><input type="radio" data-save name="product_type" value="physical"><span><strong>מוצר פיזי חכם</strong><span class="small">חפץ או מכשיר שמשלב רכיבים טכנולוגיים.</span></span></label>
-<label class="choice"><input type="radio" data-save name="product_type" value="digital"><span><strong>מוצר דיגיטלי</strong><span class="small">אפליקציה, אתר או תוכנה.</span></span></label>
-<label class="choice"><input type="radio" data-save name="product_type" value="hybrid"><span><strong>מוצר משולב</strong><span class="small">מוצר פיזי שפועל יחד עם מערכת דיגיטלית.</span></span></label>
+<label class="choice"><input type="radio" data-save name="product_type" value="physical" data-question-id="product_type" data-required><span><strong>מוצר פיזי חכם</strong><span class="small">חפץ או מכשיר שמשלב רכיבים טכנולוגיים.</span></span></label>
+<label class="choice"><input type="radio" data-save name="product_type" value="digital" data-question-id="product_type" data-required><span><strong>מוצר דיגיטלי</strong><span class="small">אפליקציה, אתר או תוכנה.</span></span></label>
+<label class="choice"><input type="radio" data-save name="product_type" value="hybrid" data-question-id="product_type" data-required><span><strong>מוצר משולב</strong><span class="small">מוצר פיזי שפועל יחד עם מערכת דיגיטלית.</span></span></label>
 </div>
-<div class="field"><label for="type_reason">למה סוג המוצר הזה מתאים לפתרון שלכן?</label><textarea data-save id="type_reason" placeholder="הסבירו במשפט או שניים"></textarea></div>
+<div class="field"><label for="type_reason">למה סוג המוצר הזה מתאים לפתרון שלכן?</label><textarea data-save id="type_reason" placeholder="הסבירו במשפט או שניים" data-question-id="type_reason"></textarea></div>
 </section>
-<section class="step" data-step="2">
+<section class="step" data-step="2" data-stage-id="features">
 <div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="16" cy="12" r="2" fill="#fff"/><circle cx="11" cy="18" r="2" fill="#fff"/></svg></span><h2>3. מה חייב להיות במוצר?</h2><p class="step-sub">מבדילות בין יכולות חיוניות לבין תוספות שאפשר לפתח בהמשך.</p></div>
 <div class="info"><strong>פיצ׳ר (Feature)</strong><p>יכולת מסוימת של המוצר שמאפשרת לבצע פעולה או נותנת שירות למשתמשת, כמו זיהוי פנים, ספירת צעדים או שליחת התראה.</p></div>
 <div class="info rose"><strong>MVP – מתחילות מהדברים החשובים</strong><p>הגרסה הראשונית והפשוטה ביותר של המוצר, שכוללת רק את הפיצ׳רים ההכרחיים כדי לפתור את הבעיה ולאפשר למשתמשות להתנסות ולתת משוב.</p></div>
 <details class="step-example"><summary>רוצות דוגמה לפיצ׳ר חיוני?</summary><p>בתיק חכם: לזהות שחסר פריט ולשלוח התראה. צבע הרוכסן יכול לחכות להמשך.</p></details>
 <div class="question">שלוש היכולות שהמוצר חייב לבצע</div>
-<div class="feature"><div class="field"><label for="essential_1">יכולת חיונית 1</label><input data-save id="essential_1" type="text" placeholder="מה המוצר חייב לדעת לעשות?"></div></div>
-<div class="feature"><div class="field"><label for="essential_2">יכולת חיונית 2</label><input data-save id="essential_2" type="text" placeholder="מה עוד הכרחי לפתרון הבעיה?"></div></div>
-<div class="feature"><div class="field"><label for="essential_3">יכולת חיונית 3</label><input data-save id="essential_3" type="text" placeholder="יכולת חשובה נוספת"></div></div>
-<div class="field"><label for="future_feature">יכולת אחת שאפשר להוסיף בהמשך</label><p class="hint">משהו שישפר את המוצר אבל אינו הכרחי בשלב הראשון.</p><input data-save id="future_feature" type="text" placeholder="תוספת אפשרית"></div>
+<div class="feature"><div class="field"><label for="essential_1">יכולת חיונית 1</label><input data-save id="essential_1" type="text" placeholder="מה המוצר חייב לדעת לעשות?" data-question-id="essential_1" data-required></div></div>
+<div class="feature"><div class="field"><label for="essential_2">יכולת חיונית 2</label><input data-save id="essential_2" type="text" placeholder="מה עוד הכרחי לפתרון הבעיה?" data-question-id="essential_2" data-required></div></div>
+<div class="feature"><div class="field"><label for="essential_3">יכולת חיונית 3</label><input data-save id="essential_3" type="text" placeholder="יכולת חשובה נוספת" data-question-id="essential_3" data-required></div></div>
+<div class="field"><label for="future_feature">יכולת אחת שאפשר להוסיף בהמשך</label><p class="hint">משהו שישפר את המוצר אבל אינו הכרחי בשלב הראשון.</p><input data-save id="future_feature" type="text" placeholder="תוספת אפשרית" data-question-id="future_feature"></div>
 </section>
-<section class="step" data-step="3">
+<section class="step" data-step="3" data-stage-id="user-flow">
 <div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M5 7v4c0 2 2 3 4 3h6c2 0 4 1 4 3M10 4h7l-3-3m3 3-3 3"/></svg></span><h2>4. איך המוצר שלנו יעבוד?</h2><p class="step-sub">מתארות איך המשתמשת מגיעה מהפעולה הראשונה לתוצאה הרצויה.</p></div>
 <div class="info"><strong>מסלול משתמשת (User Flow)</strong><p>רצף הפעולות והתגובות שמוביל את המשתמשת לתוצאה הרצויה.</p></div>
 <details class="step-example"><summary>איך נראה מסלול שימוש?</summary><div class="example-mini-flow"><span>מכניסה ציוד לתיק</span><b aria-hidden="true">←</b><span>התיק מזהה ציוד חסר</span><b aria-hidden="true">←</b><span>מקבלת התראה בטלפון</span><b aria-hidden="true">←</b><span>משלימה את הציוד החסר</span></div></details>
 <div class="question">תארו את מסלול המשתמשת ב־4–6 שלבים</div>
 <div class="flow">
-<div class="field"><label for="flow_1"><span class="flow-num">שלב 1</span> מתחילה להשתמש</label><textarea data-save id="flow_1" rows="2" placeholder="מה היא עושה קודם?"></textarea></div>
-<div class="field"><label for="flow_2"><span class="flow-num">שלב 2</span></label><textarea data-save id="flow_2" rows="2" placeholder="מה קורה עכשיו?"></textarea></div>
-<div class="field"><label for="flow_3"><span class="flow-num">שלב 3</span></label><textarea data-save id="flow_3" rows="2" placeholder="מה המוצר עושה?"></textarea></div>
-<div class="field"><label for="flow_4"><span class="flow-num">שלב 4</span> מגיעה לתוצאה</label><textarea data-save id="flow_4" rows="2" placeholder="מה התוצאה?"></textarea></div>
-<div class="field"><label for="flow_5"><span class="flow-num">שלב 5</span> (אם צריך)</label><textarea data-save id="flow_5" rows="2" placeholder="שלב נוסף"></textarea></div>
-<div class="field"><label for="flow_6"><span class="flow-num">שלב 6</span> (אם צריך)</label><textarea data-save id="flow_6" rows="2" placeholder="שלב נוסף"></textarea></div>
+<div class="field"><label for="flow_1"><span class="flow-num">שלב 1</span> מתחילה להשתמש</label><textarea data-save id="flow_1" rows="2" placeholder="מה היא עושה קודם?" data-question-id="flow_1" data-required></textarea></div>
+<div class="field"><label for="flow_2"><span class="flow-num">שלב 2</span></label><textarea data-save id="flow_2" rows="2" placeholder="מה קורה עכשיו?" data-question-id="flow_2" data-required></textarea></div>
+<div class="field"><label for="flow_3"><span class="flow-num">שלב 3</span></label><textarea data-save id="flow_3" rows="2" placeholder="מה המוצר עושה?" data-question-id="flow_3" data-required></textarea></div>
+<div class="field"><label for="flow_4"><span class="flow-num">שלב 4</span> מגיעה לתוצאה</label><textarea data-save id="flow_4" rows="2" placeholder="מה התוצאה?" data-question-id="flow_4" data-required></textarea></div>
+<div class="field"><label for="flow_5"><span class="flow-num">שלב 5</span> (אם צריך)</label><textarea data-save id="flow_5" rows="2" placeholder="שלב נוסף" data-question-id="flow_5"></textarea></div>
+<div class="field"><label for="flow_6"><span class="flow-num">שלב 6</span> (אם צריך)</label><textarea data-save id="flow_6" rows="2" placeholder="שלב נוסף" data-question-id="flow_6"></textarea></div>
 </div>
 <div class="divider">
 <div class="info"><strong>חוויית משתמשת (UX)</strong><p>איך מרגיש להשתמש במוצר: האם הוא ברור, פשוט ונוח?</p></div>
 <div class="info rose"><strong>נקודת חיכוך (Friction)</strong><p>שלב שמבלבל, מעכב או מקשה על המשתמשת.</p></div>
 <div class="question">איזה קושי עלול להופיע בזמן השימוש?</div>
 <div class="choice-list twocol">
-<label class="choice"><input type="radio" data-save name="friction_type" value="unclear">לא ברור מה צריך לעשות</label>
-<label class="choice"><input type="radio" data-save name="friction_type" value="many_steps">יש יותר מדי שלבים</label>
-<label class="choice"><input type="radio" data-save name="friction_type" value="repeat">צריך לחזור על פעולה שוב ושוב</label>
-<label class="choice"><input type="radio" data-save name="friction_type" value="hard">קשה או מסובך להפעיל</label>
-<label class="choice"><input type="radio" data-save name="friction_type" value="feedback">לא ברור איך המוצר מגיב</label>
-<label class="choice"><input type="radio" data-save name="friction_type" value="other">קושי אחר</label>
+<label class="choice"><input type="radio" data-save name="friction_type" value="unclear" data-question-id="friction_type">לא ברור מה צריך לעשות</label>
+<label class="choice"><input type="radio" data-save name="friction_type" value="many_steps" data-question-id="friction_type">יש יותר מדי שלבים</label>
+<label class="choice"><input type="radio" data-save name="friction_type" value="repeat" data-question-id="friction_type">צריך לחזור על פעולה שוב ושוב</label>
+<label class="choice"><input type="radio" data-save name="friction_type" value="hard" data-question-id="friction_type">קשה או מסובך להפעיל</label>
+<label class="choice"><input type="radio" data-save name="friction_type" value="feedback" data-question-id="friction_type">לא ברור איך המוצר מגיב</label>
+<label class="choice"><input type="radio" data-save name="friction_type" value="other" data-question-id="friction_type">קושי אחר</label>
 </div>
-<div class="field"><label for="friction_detail">באיזה שלב יופיע הקושי?</label><input data-save id="friction_detail" type="text" placeholder="תארו בקצרה את הקושי"></div>
-<div class="field"><label for="friction_fix">איך אפשר לשפר את חוויית השימוש?</label><textarea data-save id="friction_fix" placeholder="הציעו שינוי אחד שיקל על המשתמשת"></textarea></div>
+<div class="field"><label for="friction_detail">באיזה שלב יופיע הקושי?</label><input data-save id="friction_detail" type="text" placeholder="תארו בקצרה את הקושי" data-question-id="friction_detail"></div>
+<div class="field"><label for="friction_fix">איך אפשר לשפר את חוויית השימוש?</label><textarea data-save id="friction_fix" placeholder="הציעו שינוי אחד שיקל על המשתמשת" data-question-id="friction_fix" data-required></textarea></div>
 </div>
 </section>
-<section class="step" data-step="4">
+<section class="step" data-step="4" data-stage-id="technology">
 <div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9h6v6H9zM9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/></svg></span><h2>5. איזו טכנולוגיה תאפשר למוצר לפעול?</h2><p class="step-sub">מגדירות מה המוצר מקבל, מה הוא עושה ומה התוצאה.</p></div>
 <div class="task"><p><strong>קלט ← עיבוד ← פלט</strong> — למשל באפליקציית ניווט: מיקום ויעד ← חישוב מסלול ← הנחיות ניווט.</p></div>
 <details class="step-example"><summary>דוגמה: איך תיק חכם פועל?</summary><div class="example-mini-flow"><span>קלט: ציוד בתיק</span><b aria-hidden="true">←</b><span>עיבוד: השוואה לרשימה</span><b aria-hidden="true">←</b><span>פלט: התראה</span></div></details>
-<div class="field"><label for="input_data">קלט (Input) – איזה מידע המוצר צריך לקבל?</label><p class="hint">למשל: מיקום, תמונה, תנועה, בחירה של המשתמשת או מידע מחיישן.</p><textarea data-save id="input_data" placeholder="המידע שהמוצר מקבל"></textarea></div>
-<div class="field"><label for="processing">עיבוד (Process) – מה המוצר עושה עם המידע?</label><p class="hint">למשל: מזהה, משווה, מחשב או מחליט איזו פעולה לבצע.</p><textarea data-save id="processing" placeholder="הפעולה שהמערכת מבצעת עם המידע"></textarea></div>
-<div class="field"><label for="output_data">פלט (Output) – איזו תוצאה המוצר מפיק?</label><p class="hint">למשל: התראה, הודעה, צליל, אור או פעולה פיזית.</p><textarea data-save id="output_data" placeholder="התוצאה שהמשתמשת מקבלת"></textarea></div>
+<div class="field"><label for="input_data">קלט (Input) – איזה מידע המוצר צריך לקבל?</label><p class="hint">למשל: מיקום, תמונה, תנועה, בחירה של המשתמשת או מידע מחיישן.</p><textarea data-save id="input_data" placeholder="המידע שהמוצר מקבל" data-question-id="input_data" data-required></textarea></div>
+<div class="field"><label for="processing">עיבוד (Process) – מה המוצר עושה עם המידע?</label><p class="hint">למשל: מזהה, משווה, מחשב או מחליט איזו פעולה לבצע.</p><textarea data-save id="processing" placeholder="הפעולה שהמערכת מבצעת עם המידע" data-question-id="processing" data-required></textarea></div>
+<div class="field"><label for="output_data">פלט (Output) – איזו תוצאה המוצר מפיק?</label><p class="hint">למשל: התראה, הודעה, צליל, אור או פעולה פיזית.</p><textarea data-save id="output_data" placeholder="התוצאה שהמשתמשת מקבלת" data-question-id="output_data" data-required></textarea></div>
 <div class="divider">
 <div class="question">אילו טכנולוגיות עשויות לעזור למוצר לפעול?</div>
 <p class="hint">אפשר לסמן יותר מאפשרות אחת. לא צריך לדעת עדיין את כל הפרטים הטכניים.</p>
 <div class="choice-list twocol">
-<label class="choice"><input data-save type="checkbox" id="tech_sensor">חיישנים</label>
-<label class="choice"><input data-save type="checkbox" id="tech_camera">מצלמה או זיהוי תמונה</label>
-<label class="choice"><input data-save type="checkbox" id="tech_gps">מיקום ו־GPS</label>
-<label class="choice"><input data-save type="checkbox" id="tech_app">אפליקציה או אתר</label>
-<label class="choice"><input data-save type="checkbox" id="tech_connect">אינטרנט או תקשורת אלחוטית</label>
-<label class="choice"><input data-save type="checkbox" id="tech_ai">בינה מלאכותית (AI)</label>
-<label class="choice"><input data-save type="checkbox" id="tech_components">רכיבים אלקטרוניים או מנגנון פיזי</label>
-<label class="choice"><input data-save type="checkbox" id="tech_unsure">עדיין לא בטוחות</label>
+<label class="choice"><input data-save type="checkbox" id="tech_sensor" data-question-id="tech_sensor">חיישנים</label>
+<label class="choice"><input data-save type="checkbox" id="tech_camera" data-question-id="tech_camera">מצלמה או זיהוי תמונה</label>
+<label class="choice"><input data-save type="checkbox" id="tech_gps" data-question-id="tech_gps">מיקום ו־GPS</label>
+<label class="choice"><input data-save type="checkbox" id="tech_app" data-question-id="tech_app">אפליקציה או אתר</label>
+<label class="choice"><input data-save type="checkbox" id="tech_connect" data-question-id="tech_connect">אינטרנט או תקשורת אלחוטית</label>
+<label class="choice"><input data-save type="checkbox" id="tech_ai" data-question-id="tech_ai">בינה מלאכותית (AI)</label>
+<label class="choice"><input data-save type="checkbox" id="tech_components" data-question-id="tech_components">רכיבים אלקטרוניים או מנגנון פיזי</label>
+<label class="choice"><input data-save type="checkbox" id="tech_unsure" data-question-id="tech_unsure">עדיין לא בטוחות</label>
 </div>
-<div class="field"><label for="tech_other">טכנולוגיה נוספת (אם יש)</label><input data-save id="tech_other" type="text" placeholder="טכנולוגיה אחרת"></div>
+<div class="field"><label for="tech_other">טכנולוגיה נוספת (אם יש)</label><input data-save id="tech_other" type="text" placeholder="טכנולוגיה אחרת" data-question-id="tech_other"></div>
 <p class="hint">אם בחרתן ב־AI, הסבירו בסעיף העיבוד מה בדיוק היא אמורה לעשות.</p>
-<div class="field"><label for="tech_to_check">מה עדיין צריך לבדוק לגבי הטכנולוגיה?</label><textarea data-save id="tech_to_check" placeholder="שאלה שתרצו לברר בהמשך"></textarea></div>
+<div class="field"><label for="tech_to_check">מה עדיין צריך לבדוק לגבי הטכנולוגיה?</label><textarea data-save id="tech_to_check" placeholder="שאלה שתרצו לברר בהמשך" data-question-id="tech_to_check"></textarea></div>
 </div>
 </section>
-<section class="step" data-step="5">
+<section class="step" data-step="5" data-stage-id="review">
 <div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="19" rx="2"/><path d="M9 3V2h6v1m-6 9 2 2 4-4m-6 8h6"/></svg></span><h2>6. בודקות את כרטיס האפיון</h2><p class="step-sub">עוברות על התשובות, משלימות פרטים ושומרות את התוצר.</p></div>
-<div class="field"><label for="unique_value">מה היתרון המרכזי של המוצר שלכן?</label><p class="hint">מה יהפוך את הפתרון למועיל או למתאים במיוחד לקהל היעד?</p><textarea data-save id="unique_value" placeholder="התועלת או היתרון העיקרי"></textarea></div>
+<div class="field"><label for="unique_value">מה היתרון המרכזי של המוצר שלכן?</label><p class="hint">מה יהפוך את הפתרון למועיל או למתאים במיוחד לקהל היעד?</p><textarea data-save id="unique_value" placeholder="התועלת או היתרון העיקרי" data-question-id="unique_value"></textarea></div>
 <div class="checklist-title">לפני שמסיימות, בודקות:</div>
 <div class="choice-list">
-<label class="choice"><input data-save type="checkbox" id="check_problem">ברור איזו בעיה המוצר פותר ולמי הוא מיועד.</label>
-<label class="choice"><input data-save type="checkbox" id="check_features">הגדרנו את סוג המוצר ואת שלוש היכולות החיוניות.</label>
-<label class="choice"><input data-save type="checkbox" id="check_flow">תיארנו את מסלול השימוש וחשבנו איך לשפר אותו.</label>
-<label class="choice"><input data-save type="checkbox" id="check_tech">הסברנו מה המוצר מקבל, מה הוא עושה ואיזו תוצאה הוא מפיק.</label>
+<label class="choice"><input data-save type="checkbox" id="check_problem" data-question-id="check_problem" data-required>ברור איזו בעיה המוצר פותר ולמי הוא מיועד.</label>
+<label class="choice"><input data-save type="checkbox" id="check_features" data-question-id="check_features" data-required>הגדרנו את סוג המוצר ואת שלוש היכולות החיוניות.</label>
+<label class="choice"><input data-save type="checkbox" id="check_flow" data-question-id="check_flow" data-required>תיארנו את מסלול השימוש וחשבנו איך לשפר אותו.</label>
+<label class="choice"><input data-save type="checkbox" id="check_tech" data-question-id="check_tech" data-required>הסברנו מה המוצר מקבל, מה הוא עושה ואיזו תוצאה הוא מפיק.</label>
 </div>
-<div class="field" id="card-topic" hidden><label for="topic_fit" id="card-topic-label"></label><textarea data-save id="topic_fit"></textarea></div>
+<div class="field" id="card-topic" hidden><label for="topic_fit" id="card-topic-label"></label><textarea data-save id="topic_fit" data-question-id="topic_fit"></textarea></div>
 <div class="task"><p><strong>כרטיס האפיון הראשוני שלכן מוכן!</strong> נשתמש בו בהמשך כדי לדייק את הפתרון ולהכין הדמיה דיגיטלית באמצעות AI.</p></div>
 </section>
-<div class="foot-actions"><button type="button" id="prev" class="btn">השלב הקודם</button><span id="step-counter" class="step-counter">שלב 1 מתוך 6</span><button type="button" id="next" class="btn primary">לשלב הבא</button></div>
+<div class="foot-actions"><button type="button" id="prev" class="btn" hidden disabled>השלב הקודם</button><span id="step-counter" class="step-counter">שלב 1 מתוך 6</span><button type="button" id="next" class="btn primary">לשלב הבא</button></div>
+
 </form>
 </div>
-<div class="bottom-tools"><div class="tool-group"><button type="button" class="btn secondary" id="download">הורדת גיבוי</button><button type="button" class="btn" id="upload">טעינת גיבוי</button><button type="button" class="btn" id="print">הדפסה / PDF</button><input type="file" id="backup-file" accept=".json,application/json" class="hidden"></div><div id="save-status" class="status" role="status" aria-live="polite">מוכן לשמירה</div></div>
-<p><a id="card-poster-link" href="../poster-builder/?workspace=1">מעבר לפוסטר</a> · <button type="button" class="btn" id="leave-card">יציאה מהקבוצה</button></p>
+</div>
+<div class="bottom-tools"><button type="button" class="btn" id="print">הדפסה / PDF</button><a class="btn secondary" id="card-poster-link" href="../poster-builder/?workspace=1">מעבר לפוסטר</a></div>
 </div>
 </main>
-<footer class="site-footer">פורצות דרך • כרטיס אפיון מוצר</footer>
-<script type="module" src="../js/research-product-card.js"></script>
-<script src="../js/product-journey-experience.js?v=1" defer></script>
+<footer class="site-footer">מרחב החקר | פורצות דרך</footer>
+<script type="module" src="../js/research-product-card.js?v=4"></script>
+<script src="../js/product-journey-experience.js?v=3" defer></script>
 </body>
 </html>
