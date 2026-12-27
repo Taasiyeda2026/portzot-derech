@@ -14,6 +14,7 @@ let groupId;
 let dirty = false;
 let saving;
 let timer;
+let view = 'overview';
 function setStatus(state, message, retry = false) {
   $('save-status').dataset.state = state;
   $('save-status').textContent = message;
@@ -54,15 +55,37 @@ function show(index, scroll = false) {
   step = Math.max(0, Math.min(pages.length - 1, index));
   pages.forEach((page, i) => page.classList.toggle('active', i === step));
   tabs.forEach((tab, i) => {
-    if (i === step) tab.setAttribute('aria-current', 'step');
+    if (i === step && view === 'editor') tab.setAttribute('aria-current', 'step');
     else tab.removeAttribute('aria-current');
   });
   $('prev').disabled = $('prev').hidden = step === 0;
   $('next').textContent = step === 5 ? L('סיום', 'إنهاء') : L('לשלב הבא', 'المرحلة التالية');
   $('step-counter').textContent = L(`שלב ${step + 1} מתוך 6`, `المرحلة ${step + 1} من 6`);
-  if (scroll) workspace.querySelector('.progress').scrollIntoView({ block: 'start' });
+  if (scroll) $('card-editor').scrollIntoView({ block: 'start' });
+  updateSuggestion();
 }
 
+function updateSuggestion() {
+  const unfinished = tabs.findIndex(tab => tab.dataset.complete !== 'true');
+  const suggested = tabs[step]?.dataset.complete !== 'true' ? step : unfinished;
+  tabs.forEach((tab, i) => tab.dataset.suggested = String(i === suggested));
+  const started = tabs.some(tab => tab.dataset.started === 'true');
+  $('continue-card').textContent = suggested === -1
+    ? L('חזרה לתשובות', 'العودة إلى الإجابات')
+    : started ? L('ממשיכות לשלב ' + (suggested + 1), 'نتابع المرحلة ' + (suggested + 1))
+      : L('מתחילות לחקור', 'نبدأ البحث');
+  $('continue-card').dataset.target = String(suggested === -1 ? step : suggested);
+}
+function setView(next, scroll = false) {
+  view = next;
+  workspace.dataset.view = next;
+  $('card-editor').hidden = next !== 'editor';
+  $('card-overview-heading').hidden = next !== 'overview';
+  $('card-continue-row').hidden = next !== 'overview';
+  show(step, scroll && next === 'editor');
+  if (scroll && next === 'overview') workspace.scrollIntoView({ block: 'start' });
+}
+document.addEventListener('product-card-progress', updateSuggestion);
 function schedule() {
   if (!groupId) return;
   dirty = true;
@@ -97,6 +120,7 @@ async function flush() {
 
 function navigate(index) {
   const previous = step;
+  setView('editor');
   show(index, true);
   if (step !== previous) schedule();
 }
@@ -122,6 +146,8 @@ async function start() {
     if (state.proposal?.technology) previous.tech_other = state.proposal.technology;
     restore(state.card || previous);
     show(state.step);
+    setView('overview');
+    document.body.classList.add('card-connected');
     setStatus('idle', L('שמירה אוטומטית לכרטיס הקבוצה', 'حفظ تلقائي في بطاقة المجموعة'));
     entry.hidden = true;
     workspace.hidden = false;
@@ -134,13 +160,21 @@ async function start() {
 $('enter-card').addEventListener('click', start);
 if (new URLSearchParams(location.search).has('groupHandoff')) void start();
 tabs.forEach(tab => tab.addEventListener('click', () => navigate(Number(tab.dataset.tab))));
+$('continue-card').addEventListener('click', () => navigate(Number($('continue-card').dataset.target)));
+$('card-overview-back').addEventListener('click', async () => {
+  clearTimeout(timer);
+  if (await flush()) setView('overview', true);
+});
 $('prev').addEventListener('click', () => navigate(step - 1));
 $('next').addEventListener('click', () => {
   if (step < 5) navigate(step + 1);
   else {
     clearTimeout(timer);
     void flush().then(ok => {
-      if (ok) setStatus('saved', L('כל השינויים נשמרו בכרטיס הקבוצה', 'تم الحفظ لجميع التغييرات في بطاقة المجموعة'));
+      if (ok) {
+        setStatus('saved', L('כל השינויים נשמרו בכרטיס הקבוצה', 'تم الحفظ لجميع التغييرات في بطاقة المجموعة'));
+        setView('overview', true);
+      }
     });
   }
 });

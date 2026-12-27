@@ -40,6 +40,16 @@
     sections.forEach((section, i) => {
       const complete = necessary[i].every(filled);
       const begun = started(section);
+      let label = tabs[i].querySelector('.step-status');
+      if (!label) {
+        label = document.createElement('span');
+        label.className = 'step-status';
+        tabs[i].append(label);
+      }
+      const answered = necessary[i].filter(filled).length;
+      label.textContent = (complete ? (ar ? 'مكتمل' : 'הושלם') : begun
+        ? (ar ? 'قيد العمل' : 'בתהליך') : (ar ? 'لم يبدأ' : 'טרם התחיל'))
+        + ' · ' + answered + '/' + necessary[i].length;
       tabs[i].dataset.complete = String(complete);
       tabs[i].dataset.started = String(begun);
       if (complete) finished += 1;
@@ -50,6 +60,7 @@
     progress.setAttribute("aria-valuetext", ar ?
       "اكتملت " + finished + " من 6 مراحل" : "הושלמו " + finished + " מתוך 6 שלבים");
     count.textContent = ar ? "اكتملت " + finished + " من 6" : "הושלמו " + finished + " מתוך 6";
+    document.dispatchEvent(new Event('product-card-progress'));
   }
   document.getElementById("product-form").addEventListener("input", refresh);
   document.getElementById("product-form").addEventListener("change", refresh);

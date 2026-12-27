@@ -153,18 +153,25 @@ export const onSnapshot=(ref,callback)=>{let active=true;const run=async()=>{con
  assert.equal(await p.locator('.step-tab .tab-icon').count(),6);
  assert.equal(await p.locator('.stage-icon').count(),6);
  assert.equal(await p.locator('.step-example').count(),3);
+ assert.equal(await p.locator('#card-workspace').getAttribute('data-view'),'overview');
+ assert.equal(await p.locator('#card-editor').isVisible(),false);
+ await p.locator('#continue-card').click();
  await p.locator('#product_name').fill('فكرة تجريبية');
  await p.locator('#problem').fill('نسيان تجهيزات المدرسة');
  await p.locator('#audience').fill('طالبات المدرسة');
  await p.locator('#solution').fill('تنبيه عند نقص غرض');
  assert.equal(await p.locator('#journey-meter-track').getAttribute('aria-valuenow'),'1');
+ await p.locator('#card-overview-back').click();
+ await p.locator('#card-editor').waitFor({state:'hidden'});
+ assert.equal(await p.locator('[data-tab="0"]').getAttribute('data-complete'),'true');
  // Returning and switching languages restore the stage saved for this group.
  await p.locator('[data-tab="5"]').click();
  assert.equal(await p.locator('[data-tab="5"]').getAttribute('aria-current'),'step');
  await p.page.waitForFunction(()=>document.querySelector('#save-status').textContent.includes('تم الحفظ'));
  await p.goto(base+'ar/steps/prd-card.html?lang=ar');
  await p.locator('#card-workspace').waitFor();
- assert.equal(await p.locator('[data-tab="5"]').getAttribute('aria-current'),'step');
+ assert.equal(await p.locator('#card-workspace').getAttribute('data-view'),'overview');
+ assert.equal(await p.locator('[data-tab="5"]').getAttribute('data-suggested'),'true');
  assert.equal(await p.locator('#product_name').evaluate(el=>el.value),'فكرة تجريبية');
  assert.equal(await p.locator('#journey-meter-track').getAttribute('aria-valuenow'),'1');
  // The same verified group remains active after switching to Hebrew.
@@ -176,13 +183,15 @@ export const onSnapshot=(ref,callback)=>{let active=true;const run=async()=>{con
  await p.locator('[data-course-language="he"]').click();
  await p.waitForURL(u=>u.pathname.endsWith('/steps/prd-card.html')&&u.searchParams.get('lang')==='he');
  await p.locator('#card-workspace').waitFor();
- assert.equal(await p.locator('[data-tab="5"]').getAttribute('aria-current'),'step');
+ assert.equal(await p.locator('#card-workspace').getAttribute('data-view'),'overview');
+ assert.equal(await p.locator('[data-tab="5"]').getAttribute('data-suggested'),'true');
  assert.equal(await p.locator('#product_name').evaluate(el=>el.value),'فكرة تجريبية');
  assert.equal(await p.locator('#journey-meter-track').getAttribute('aria-valuenow'),'1');
  await p.locator('[data-course-language="ar"]').click();
  await p.waitForURL(u=>u.pathname.endsWith('/ar/steps/prd-card.html')&&u.searchParams.get('lang')==='ar');
  await p.locator('#card-workspace').waitFor();
- assert.equal(await p.locator('[data-tab="5"]').getAttribute('aria-current'),'step');
+ assert.equal(await p.locator('#card-workspace').getAttribute('data-view'),'overview');
+ assert.equal(await p.locator('[data-tab="5"]').getAttribute('data-suggested'),'true');
  assert.equal(await p.locator('#product_name').evaluate(el=>el.value),'فكرة تجريبية');
  assert.equal(await p.locator('#journey-meter-track').getAttribute('aria-valuenow'),'1');
  console.log('PASS Arabic journey and language switch retains card answers');

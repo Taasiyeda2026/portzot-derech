@@ -43,7 +43,7 @@ test('both cards preserve the six steps and require the same group workspace', (
     assert.equal((page.match(/class="step-example"/g)||[]).length, 3);
     assert.match(page, /id="journey-meter-track"/);
     assert.match(page, /id="journey-meter-fill"/);
-    assert.match(page, /id="card-workspace" hidden/);
+    assert.match(page, /id="card-workspace" data-view="overview" hidden/);
     assert.match(page, /research-product-card\.js/);
     assert.doesNotMatch(page, /localStorage|portzot-prd-lesson6-2027-v1/);
     assert.match(page, /product-journey-experience.js/);
@@ -74,4 +74,17 @@ test('connected cards have one read-only group identity and no file-based backup
   assert.match(js, /workspaceRequest\('portzot_card_save'/);
   assert.match(js, /requireWorkspace\('portzot_card_load'/);
   assert.match(js, /setStatus\('error'/);
+});
+
+test('the connected research overview is the initial screen in both languages', () => {
+  for (const path of pairs[2]) {
+    const page = read(path);
+    assert.match(page, /id="card-workspace" data-view="overview" hidden/);
+    assert.match(page, /id="card-editor" hidden/);
+    assert.match(page, /id="continue-card"/);
+    assert.match(page, /id="card-overview-back"/);
+  }
+  const js = read('js/research-product-card.js');
+  assert.match(js, /setView\('overview'\)/);
+  assert.match(js, /await flush\(\)\) setView\('overview', true\)/);
 });
