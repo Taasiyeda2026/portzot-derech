@@ -1,5 +1,5 @@
 /* Visual state only; does not read/write any stored drafts.
-   Draft data and backup remain owned by the original questionnaire script. */
+   Group data remains owned by the connected questionnaire script. */
 (function () {
   "use strict";
   if (!document.body.classList.contains("prd-card-page")) return;

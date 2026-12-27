@@ -14,6 +14,11 @@ let groupId;
 let dirty = false;
 let saving;
 let timer;
+function setStatus(state, message, retry = false) {
+  $('save-status').dataset.state = state;
+  $('save-status').textContent = message;
+  $('retry-save').hidden = !retry;
+}
 
 hideOnRestore(workspace);
 $('enter-card').textContent = L('הזנת קוד הקבוצה', 'إدخال رمز المجموعة');
@@ -52,8 +57,8 @@ function show(index, scroll = false) {
     if (i === step) tab.setAttribute('aria-current', 'step');
     else tab.removeAttribute('aria-current');
   });
-  $('prev').disabled = step === 0;
-  $('next').textContent = step === 5 ? L('סיימנו – שמירת הכרטיס', 'إنهاء وحفظ البطاقة') : L('לשלב הבא', 'المرحلة التالية');
+  $('prev').disabled = $('prev').hidden = step === 0;
+  $('next').textContent = step === 5 ? L('סיום', 'إنهاء') : L('לשלב הבא', 'المرحلة التالية');
   $('step-counter').textContent = L(`שלב ${step + 1} מתוך 6`, `المرحلة ${step + 1} من 6`);
   if (scroll) workspace.querySelector('.progress').scrollIntoView({ block: 'start' });
 }
@@ -61,7 +66,7 @@ function show(index, scroll = false) {
 function schedule() {
   if (!groupId) return;
   dirty = true;
-  $('save-status').textContent = L('שומרות…', 'جارٍ الحفظ…');
+  setStatus('saving', L('שומרות…', 'جارٍ الحفظ…'));
   clearTimeout(timer);
   timer = setTimeout(() => void flush(), 500);
 }
@@ -75,13 +80,15 @@ async function flush() {
     try {
       const result = await workspaceRequest('portzot_card_save', { version, step, card });
       version = result.version;
-      if (!dirty) $('save-status').textContent = L('נשמר בכרטיס הקבוצה', 'تم الحفظ في بطاقة المجموعة');
+      if (!dirty) setStatus('saved', L('נשמר בכרטיס הקבוצה', 'تم الحفظ في بطاقة المجموعة'));
       return true;
     } catch (error) {
       dirty = true;
-      $('save-status').textContent = error.message === 'conflict'
-        ? L('הכרטיס עודכן בחלון אחר. הורידו גיבוי או טענו מחדש לפני העריכה.', 'حُدّثت البطاقة في نافذة أخرى. نزّلن نسخة احتياطية أو أعدن التحميل قبل التحرير.')
-        : L('השמירה נכשלה. נסו לשמור שוב או הורידו גיבוי.', 'تعذّر الحفظ. حاولن مجددًا أو نزّلن نسخة احتياطية.');
+      if (error.message === 'conflict') {
+        setStatus('error', L('הכרטיס עודכן במכשיר אחר. השינויים כאן לא נשמרו. יש לפתוח את הכרטיס העדכני לפני המשך העריכה.', 'حُدّثت البطاقة في جهاز آخر. لم تُحفظ التغييرات هنا. افتحن البطاقة الأحدث قبل متابعة التحرير.'));
+      } else {
+        setStatus('error', L('השמירה נכשלה. השינויים עדיין לא נשמרו.', 'تعذّر الحفظ. لم تُحفظ التغييرات بعد.'), true);
+      }
       return false;
     } finally { saving = null; }
   })();
@@ -103,7 +110,7 @@ async function start() {
     const { id, state } = await requireWorkspace('portzot_card_load');
     groupId = id;
     version = state.version;
-    $('team_name').value = state.name || (state.number ? L('קבוצה ', 'المجموعة ') + state.number : '');
+    $('team_name').textContent = state.name || (state.number ? L('קבוצה ', 'المجموعة ') + state.number : '');
     $('card-members').textContent = state.members.join(', ');
     $('card-feedback').textContent = state.feedback || '';
     $('card-feedback').hidden = !state.feedback;
@@ -115,7 +122,7 @@ async function start() {
     if (state.proposal?.technology) previous.tech_other = state.proposal.technology;
     restore(state.card || previous);
     show(state.step);
-    $('save-status').textContent = L('שמירה אוטומטית לכרטיס הקבוצה', 'حفظ تلقائي في بطاقة المجموعة');
+    setStatus('idle', L('שמירה אוטומטית לכרטיס הקבוצה', 'حفظ تلقائي في بطاقة المجموعة'));
     entry.hidden = true;
     workspace.hidden = false;
   } catch (error) {
@@ -130,39 +137,19 @@ tabs.forEach(tab => tab.addEventListener('click', () => navigate(Number(tab.data
 $('prev').addEventListener('click', () => navigate(step - 1));
 $('next').addEventListener('click', () => {
   if (step < 5) navigate(step + 1);
-  else { dirty = true; void flush(); }
+  else {
+    clearTimeout(timer);
+    void flush().then(ok => {
+      if (ok) setStatus('saved', L('כל השינויים נשמרו בכרטיס הקבוצה', 'تم الحفظ لجميع التغييرات في بطاقة المجموعة'));
+    });
+  }
 });
 form.addEventListener('submit', event => event.preventDefault());
 form.addEventListener('input', schedule);
 form.addEventListener('change', schedule);
 $('print').addEventListener('click', async () => { if (await flush()) window.print(); });
-$('download').addEventListener('click', () => {
-  const backup = { kind: 'portzot-product-spec', version: 1, step, data: collect() };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'כרטיס-אפיון-פורצות-דרך.json';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
-$('upload').addEventListener('click', () => $('backup-file').click());
-$('backup-file').addEventListener('change', async event => {
-  const file = event.target.files[0];
-  if (!file) return;
-  try {
-    if (file.size > 160000) throw Error('invalid');
-    const backup = JSON.parse(await file.text());
-    if (backup?.kind !== 'portzot-product-spec' || backup.version !== 1 ||
-      !backup.data || typeof backup.data !== 'object' || Array.isArray(backup.data)) throw Error('invalid');
-    if (!window.confirm(L('להחליף את התשובות של הקבוצה המחוברת בתוכן הגיבוי?', 'هل تريدن استبدال إجابات المجموعة الحالية بالنسخة الاحتياطية؟'))) return;
-    restore(backup.data);
-    show(Number.isInteger(backup.step) ? backup.step : 0, true);
-    schedule();
-  } catch {
-    $('save-status').textContent = L('קובץ הגיבוי אינו מתאים.', 'ملف النسخة الاحتياطية غير مناسب.');
-  } finally { event.target.value = ''; }
-});
-for (const link of [$('card-poster-link'), ...document.querySelectorAll('[data-course-language], .article-return a')]) {
+$('retry-save').addEventListener('click', () => { clearTimeout(timer); setStatus('saving', L('שומרות…', 'جارٍ الحفظ…')); void flush(); });
+for (const link of [$('card-poster-link'), ...document.querySelectorAll('[data-course-language], .article-return a, .masthead .brand, .masthead .home')]) {
   link.addEventListener('click', async event => {
     if (!groupId) return;
     event.preventDefault();

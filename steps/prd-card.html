@@ -287,6 +287,32 @@ body{background:#fff!important}
 .article-return a:hover{background:var(--soft)}
 .article-return a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media print{.article-return{display:none!important}}
+
+/* Connected group identity and compact card controls. */
+#card-workspace{width:100%;max-width:var(--prd-content-width,990px);margin-inline:auto}
+.card-identity{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 18px;margin:0 0 16px}
+.card-identity__details{min-width:0;flex:1}
+.card-identity__name{display:block;font-size:18px;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+#card-members{margin:2px 0 0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+#card-feedback{margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:12px;background:var(--tint);white-space:pre-wrap;overflow-wrap:anywhere}
+#card-feedback[hidden],#prev[hidden],#retry-save[hidden]{display:none!important}
+#card-workspace .workcard{width:100%}
+#card-workspace .bottom-tools{width:100%;max-width:none;justify-content:flex-end;margin:12px 0 0;padding:0;gap:8px}
+#card-workspace .bottom-tools .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+#card-workspace .foot-actions{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+#prev{grid-column:1;justify-self:start}
+#step-counter{grid-column:2;justify-self:center}
+#next{grid-column:3;justify-self:end}
+.card-save-line{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0 0;text-align:center}
+#save-status{font-size:13px;color:var(--muted)}
+#save-status:before{content:none}
+#save-status[data-state="saved"]{color:var(--success)}
+#save-status[data-state="saved"]:before{content:"✓"}
+#save-status[data-state="error"]{color:#a52c32}
+#save-status[data-state="error"]:before{content:"!";background:#fbe8e8;color:#a52c32}
+#retry-save{font-size:13px;padding:4px 12px;min-height:32px}
+@media(max-width:540px){.card-identity{padding:10px 12px;gap:8px}.card-identity .btn{padding:6px 10px;font-size:13px;min-height:36px}#card-workspace .foot-actions .btn{padding:8px 10px;font-size:13px;min-height:40px}#step-counter{font-size:11px;white-space:nowrap}}
+@media print{.card-identity #leave-card,.card-save-line{display:none!important}.card-identity{border:0;padding:0;margin:0 0 10px}}
 </style>
 <link rel="stylesheet" href="../css/product-journey-experience.css?v=1">
 </head>
@@ -305,6 +331,8 @@ body{background:#fff!important}
 <div class="article-return"><a href="prd.html">חזרה לכתבת אפיון המוצר</a></div>
 <div id="card-entry"><button type="button" class="btn primary" id="enter-card">הזנת קוד הקבוצה</button><p id="entry-status" role="status"></p></div>
 <div id="card-workspace" hidden>
+<div class="card-identity"><div class="card-identity__details"><strong class="card-identity__name" id="team_name"></strong><p id="card-members"></p></div><button type="button" class="btn" id="leave-card">יציאה מהקבוצה</button></div>
+<p id="card-feedback" hidden></p>
 <nav class="progress" aria-label="שלבי האפיון">
 <button type="button" class="step-tab" data-tab="0" aria-current="step"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 13v3h8v-3a7 7 0 0 0-4-13Z"/></svg></span><span class="step-no">שלב 1</span>הרעיון שלנו</button>
 <button type="button" class="step-tab" data-tab="1"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="2"/><rect x="13" y="2" width="9" height="9" rx="2"/><rect x="2" y="13" width="9" height="9" rx="2"/><rect x="13" y="13" width="9" height="9" rx="2"/></svg></span><span class="step-no">שלב 2</span>סוג המוצר</button>
@@ -318,11 +346,7 @@ body{background:#fff!important}
 <form id="product-form" autocomplete="on">
 <section class="step active" data-step="0">
 <div class="step-head"><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 13v3h8v-3a7 7 0 0 0-4-13Z"/></svg></span><h2>1. מתחילות מהרעיון</h2><p class="step-sub">חוזרות למה שכבר גיליתן על הבעיה, המשתמשות והפתרון.</p></div>
-<div class="cols">
-<div class="field"><label for="team_name">שם הצוות</label><input id="team_name" type="text" readonly placeholder="שם הצוות שלכן"></div>
-<p id="card-members"></p><p id="card-feedback" hidden></p>
 <div class="field"><label for="product_name">איך קוראים למוצר שלכן?</label><input data-save id="product_name" type="text" placeholder="אפשר גם שם זמני"></div>
-</div>
 <div class="field"><label for="problem">איזו בעיה המוצר פותר?</label><p class="hint">מהו הקושי שאתן רוצות לפתור?</p><textarea data-save id="problem" placeholder="תארו את הבעיה במשפט או שניים"></textarea></div>
 <div class="field"><label for="audience">למי המוצר מיועד?</label><p class="hint">מי תשתמש או ישתמש במוצר?</p><textarea data-save id="audience" placeholder="תארו את קהל היעד"></textarea></div>
 <div class="field"><label for="solution">איך המוצר שלכן יעזור לפתור את הבעיה?</label><textarea data-save id="solution" placeholder="הסבירו בקצרה את הפתרון"></textarea></div>
@@ -414,15 +438,15 @@ body{background:#fff!important}
 <div class="field" id="card-topic" hidden><label for="topic_fit" id="card-topic-label"></label><textarea data-save id="topic_fit"></textarea></div>
 <div class="task"><p><strong>כרטיס האפיון הראשוני שלכן מוכן!</strong> נשתמש בו בהמשך כדי לדייק את הפתרון ולהכין הדמיה דיגיטלית באמצעות AI.</p></div>
 </section>
-<div class="foot-actions"><button type="button" id="prev" class="btn">השלב הקודם</button><span id="step-counter" class="step-counter">שלב 1 מתוך 6</span><button type="button" id="next" class="btn primary">לשלב הבא</button></div>
+<div class="foot-actions"><button type="button" id="prev" class="btn" hidden disabled>השלב הקודם</button><span id="step-counter" class="step-counter">שלב 1 מתוך 6</span><button type="button" id="next" class="btn primary">לשלב הבא</button></div>
+<div class="card-save-line"><div id="save-status" class="status" role="status" aria-live="polite" data-state="idle">שמירה אוטומטית</div><button type="button" id="retry-save" class="btn" hidden>ניסיון נוסף</button></div>
 </form>
 </div>
-<div class="bottom-tools"><div class="tool-group"><button type="button" class="btn secondary" id="download">הורדת גיבוי</button><button type="button" class="btn" id="upload">טעינת גיבוי</button><button type="button" class="btn" id="print">הדפסה / PDF</button><input type="file" id="backup-file" accept=".json,application/json" class="hidden"></div><div id="save-status" class="status" role="status" aria-live="polite">מוכן לשמירה</div></div>
-<p><a id="card-poster-link" href="../poster-builder/?workspace=1">מעבר לפוסטר</a> · <button type="button" class="btn" id="leave-card">יציאה מהקבוצה</button></p>
+<div class="bottom-tools"><button type="button" class="btn" id="print">הדפסה / PDF</button><a class="btn secondary" id="card-poster-link" href="../poster-builder/?workspace=1">מעבר לפוסטר</a></div>
 </div>
 </main>
 <footer class="site-footer">פורצות דרך • כרטיס אפיון מוצר</footer>
-<script type="module" src="../js/research-product-card.js"></script>
+<script type="module" src="../js/research-product-card.js?v=2"></script>
 <script src="../js/product-journey-experience.js?v=1" defer></script>
 </body>
 </html>

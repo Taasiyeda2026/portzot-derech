@@ -58,3 +58,20 @@ test('standalone visual progress script compiles without mutating saved answer d
   assert.match(js, /document\.addEventListener\("product-card-restored"/);
   assert.doesNotThrow(() => new vm.Script(js));
 });
+
+test('connected cards have one read-only group identity and no file-based backups', () => {
+  for (const path of pairs[2]) {
+    const page = read(path);
+    assert.match(page, /<strong class="card-identity__name" id="team_name"><\/strong>/);
+    assert.equal((page.match(/id="card-members"/g)||[]).length, 1);
+    assert.doesNotMatch(page, /id="(?:download|upload|backup-file)"|<input[^>]+id="team_name"/);
+    assert.match(page, /id="prev" class="btn" hidden disabled/);
+    assert.match(page, /id="retry-save" class="btn" hidden/);
+    assert.match(page, /id="card-poster-link"/);
+  }
+  const js = read('js/research-product-card.js');
+  assert.doesNotMatch(js, /backup-file|createObjectURL|portzot-product-spec/);
+  assert.match(js, /workspaceRequest\('portzot_card_save'/);
+  assert.match(js, /requireWorkspace\('portzot_card_load'/);
+  assert.match(js, /setStatus\('error'/);
+});
