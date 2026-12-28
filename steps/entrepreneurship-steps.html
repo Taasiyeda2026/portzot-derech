@@ -263,11 +263,26 @@ h1 {
         <a href="product-reels.html" class="card">
             <div class="icon"><img src="../icon/product-reels.svg" alt="גאוני או מגוחך?"></div>
         </a>
-        <a href="../dessert-challenge/" class="card">
-            <div class="icon"><img src="../icon/dessert-challenge.svg" alt="אתגר הקינוח"></div>
+        <a href="../dessert-challenge/" class="card" id="conflict-entry">
+            <div class="icon"><img src="../icon/dessert-challenge.svg" alt="קונפליקט"></div>
         </a>
     </div>
 </div>
 
+<script type="module">
+import {dashboardLogin,SUPABASE_URL,PUBLISHABLE_KEY} from '../inspiration/common.js';
+const entry=document.querySelector('#conflict-entry');
+let opening=false;
+entry.addEventListener('click',async e=>{
+ e.preventDefault();if(opening)return;opening=true;entry.setAttribute('aria-busy','true');
+ try{
+  await dashboardLogin();
+  const response=await fetch(SUPABASE_URL+'/functions/v1/dessert-challenge',{method:'POST',headers:{'Content-Type':'application/json',apikey:PUBLISHABLE_KEY,Authorization:'Bearer '+sessionStorage.getItem('inspiration-teacher-access')},body:JSON.stringify({action:'teacher.me',payload:{}}),cache:'no-store'});
+  if(!response.ok)throw Error('אין הרשאה לניהול המשחק או שהחיבור אינו זמין.');
+  location.href=entry.href;
+ }catch(err){alert(err.message||'לא ניתן להתחבר. נסי שוב.');}
+ finally{opening=false;entry.removeAttribute('aria-busy');}
+});
+</script>
 </body>
 </html>
