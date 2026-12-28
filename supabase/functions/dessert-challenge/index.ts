@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 const client=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}});
 const origins=['https://portzot-derech.org','https://www.portzot-derech.org','https://taasiyeda2026.github.io'];
-const conflictActions=new Set(['teacher.me','teacher.create','teacher.state','teacher.control','player.join','player.state']);
+const conflictActions=new Set(['teacher.demo','teacher.me','teacher.create','teacher.state','teacher.control','player.join','player.state']);
 const actions=new Set(['teacher.create','teacher.state','teacher.control','team.state','team.card','team.hide']);
 const errors=new Set(['forbidden','invalid_request','invalid_phase','room_unavailable','stale','rate_limited','cards_pending','room_closed','room_full','not_ready']);
 async function limit(key:string,n:number){
@@ -35,6 +35,17 @@ Deno.serve(async req=>{
   if(typeof token!=='string'||!/^[0-9a-f]{64}$/.test(token))return reply({error:'forbidden'},403);
   await limit('ip:'+(req.headers.get('cf-connecting-ip')||req.headers.get('x-forwarded-for')||'unknown'),3000);
   await limit('token:'+token,120);
+ }
+ if(action==='teacher.me'||action==='teacher.demo'){
+  const {data:staff,error:staffError}=await client.from('users').select('role').eq('auth_user_id',actor).eq('is_active',true).maybeSingle();
+  if(staffError||!staff)return reply({error:'forbidden'},403);
+  const isAdmin=staff.role==='admin';
+  if(action==='teacher.me')return reply({ok:true,is_admin:isAdmin});
+  if(!isAdmin)return reply({error:'forbidden'},403);
+  const shuffle=(a:number[])=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const players=shuffle([1,2,3,4,5,6,7,8]);const assignments=[];
+  for(let i=0;i<2;i++){const cards=shuffle(shuffle([1,2,3,4,5]).slice(0,4));for(let j=0;j<4;j++)assignments.push({id:players[i*4+j],team:i+1,card:cards[j]});}
+  return reply({players:assignments.sort((a,b)=>a.id-b.id)});
  }
  const conflict=conflictActions.has(action)&&(payload.mode==='conflict'||action==='teacher.me'||action.startsWith('player.'));
  const clean=conflict?{room:payload.room,code:payload.code,expected:payload.expected,command:payload.command,revision:payload.revision}:action==='teacher.create'?{sizes:payload.sizes,lang:payload.lang}:{room:payload.room,...(action==='teacher.control'?{command:payload.command,revision:payload.revision,lang:payload.lang}:action==='team.hide'?{pos:payload.pos}:{})};
