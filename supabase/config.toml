@@ -10,3 +10,6 @@ verify_jwt = false
 # Staff JWTs are verified by Auth.getUser. Participant/display tokens are separate.
 [functions.hit-or-skip]
 verify_jwt = false
+
+[functions.dessert-challenge]
+verify_jwt = false
