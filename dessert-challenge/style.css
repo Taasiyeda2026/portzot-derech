@@ -5,3 +5,6 @@
 /* Keep the participant label and its compact number field on one RTL row. */
 label:has(> #count),label:has(> #expected){display:flex;align-items:center;gap:12px;flex-wrap:nowrap;}
 #count,#expected{flex:0 0 auto;display:inline-block;}
+
+/* Personal assignment: closed by default, tap to reveal/hide. */
+.team-number{background:#643b93;color:white;max-width:400px;margin:0 auto 16px}.team-number p{margin:0}.team-number h1{font-size:60px;margin:0}.secret-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;width:100%;max-width:400px;margin:0 auto;min-height:280px;background:#292044;color:white;text-align:center;border:2px solid #9b75c9;border-radius:22px;padding:24px}.secret-card strong{font-size:24px}.secret-lock{font-size:48px}.secret-card.is-revealed{background:white;color:#20213d;gap:8px;padding:16px}.secret-card .card{width:100%;text-align:start;margin:0;box-shadow:none}.secret-card .card h2{font-size:24px}.secret-card .card li{font-weight:600}.secret-card span{font-size:16px}.team-number+button+p{max-width:400px;margin:16px auto}.row button[data-act=close],button[data-act=close],button[data-act=demo-close]{background:#a62953}#demo-view{font:inherit;max-width:100%;padding:8px;border:1px solid #ccc;border-radius:8px}#qr svg{max-width:100%;height:auto}
