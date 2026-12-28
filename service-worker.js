@@ -403,7 +403,7 @@ self.addEventListener("fetch", function (event) {
   // Inspiration, Pairing and HIT or SKIP? have live room state and answers.
   // Never cache them,
   // or substitute an unrelated course page when a participant is offline.
-  if (url.pathname.includes("/inspiration/") || url.pathname.includes("/pairing/") || url.pathname.includes("/hit-or-skip/")) return;
+  if (url.pathname.includes("/inspiration/") || url.pathname.includes("/pairing/") || url.pathname.includes("/hit-or-skip/") || url.pathname.includes("/dessert-challenge/")) return;
 
   // /api/* — תמיד ישירות לשרת
   if (url.pathname.startsWith("/api/")) return;
