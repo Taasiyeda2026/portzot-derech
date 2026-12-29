@@ -1,6 +1,7 @@
 import { hideOnRestore, leaveWorkspace, requireWorkspace, trWorkspace as L, workspaceRequest } from './research-workspace.js';
 import {
   RESEARCH_SPACE,
+  decisionReady,
   languageOf,
   mergeAnswers,
   researchProgress,
@@ -14,6 +15,7 @@ const entry = $('card-entry');
 const form = $('product-form');
 const savedFields = { name: 'product_name', audience: 'audience', solution: 'solution', topic_fit: 'topic_fit' };
 const stageIds = RESEARCH_SPACE.stages.map(stage => stage.id);
+const editableStages = RESEARCH_SPACE.stages.filter(stage => !stage.placeholder).map(stage => stage.id);
 let stageId = stageIds[0];
 let version = 0;
 let groupId;
@@ -193,6 +195,7 @@ function collect() {
       data[key] = field.type === 'checkbox' ? field.checked : field.value;
     }
   }
+  if (data.decision_change !== 'refine') data.decision_change_note = '';
   return appendGuided(data);
 }
 
@@ -210,11 +213,21 @@ function restore(data) {
   flowVisible = $('flow_6').value.trim() ? 6 : $('flow_5').value.trim() ? 5 : 4;
   refreshFlow();
   refreshOtherDetails();
+  refreshDecision();
   document.dispatchEvent(new Event('product-card-restored'));
 }
 
+function refreshDecision() {
+  const change = form.querySelector('[name="decision_change"]:checked')?.value;
+  const decision = form.querySelector('[name="team_decision"]:checked')?.value;
+  $('decision-change-panel').hidden = change !== 'refine';
+  $('decision_change_note').toggleAttribute('data-required', change === 'refine');
+  $('decision-no-go-hint').hidden = decision !== 'no_go';
+  $('next').disabled = stageId === 'decision' && !decisionReady(collect());
+}
+
 function show(nextId, scroll = false) {
-  stageId = stageIds.includes(nextId) ? nextId : stageIds[0];
+  stageId = editableStages.includes(nextId) ? nextId : (nextId === 'visualization' ? 'decision' : stageIds[0]);
   const index = currentIndex();
   pages().forEach(page => page.classList.toggle('active', page.dataset.stageId === stageId));
   tabs().forEach(tab => {
@@ -222,9 +235,11 @@ function show(nextId, scroll = false) {
     else tab.removeAttribute('aria-current');
   });
   $('prev').disabled = $('prev').hidden = index === 0;
-  $('next').textContent = index === stageIds.length - 1
-    ? L('חזרה למרחב החקר', 'العودة إلى مساحة البحث')
+  $('next').textContent = stageId === 'decision'
+    ? L('שמירת ההחלטה וחזרה למרחב החקר', 'حفظ القرار والعودة إلى مساحة البحث')
+    : stageId === 'review' ? L('לישיבת ההכרעה', 'إلى اجتماع اتخاذ القرار')
     : L('לשלב הבא', 'المرحلة التالية');
+  refreshDecision();
   $('step-counter').textContent = L(
     `שלב ${index + 1} מתוך ${stageIds.length}`,
     `المرحلة ${index + 1} من ${stageIds.length}`,
@@ -236,20 +251,21 @@ function show(nextId, scroll = false) {
 function updateSuggestion() {
   const progress = researchProgress(collect());
   const suggested = progress.suggested;
+  const allEditableComplete = progress.stages.filter(stage => editableStages.includes(stage.id)).every(stage => stage.status === 'completed');
   tabs().forEach(tab => {
     const status = progress.stages.find(stage => stage.id === tab.dataset.stageId)?.status || 'not_started';
     tab.dataset.status = status;
     tab.dataset.complete = String(status === 'completed');
     tab.dataset.started = String(status !== 'not_started');
-    tab.dataset.suggested = String(tab.dataset.stageId === suggested && progress.counts.completed < progress.total);
+    tab.dataset.suggested = String(tab.dataset.stageId === suggested && !allEditableComplete);
   });
   const started = progress.counts.completed + progress.counts.in_progress > 0;
   const suggestedIndex = stageIndex(suggested);
-  $('continue-card').textContent = progress.counts.completed === progress.total
+  $('continue-card').textContent = allEditableComplete
     ? L('חזרה לתשובות', 'العودة إلى الإجابات')
     : started ? L('ממשיכות לשלב ' + (suggestedIndex + 1), 'نتابع المرحلة ' + (suggestedIndex + 1))
       : L('מתחילות לחקור', 'نبدأ البحث');
-  $('continue-card').dataset.target = progress.counts.completed === progress.total ? stageId : suggested;
+  $('continue-card').dataset.target = allEditableComplete ? 'decision' : suggested;
 }
 
 function setView(next, scroll = false) {
@@ -322,6 +338,7 @@ async function flush() {
 }
 
 async function navigate(nextId) {
+  if (!editableStages.includes(nextId)) return;
   if (rosterDirty && !(await flush())) return;
   const previous = stageId;
   setView('editor');
@@ -374,8 +391,9 @@ $('card-overview-back').addEventListener('click', async () => {
 });
 $('prev').addEventListener('click', () => navigate(stageIds[currentIndex() - 1]));
 $('next').addEventListener('click', () => {
-  if (currentIndex() < stageIds.length - 1) navigate(stageIds[currentIndex() + 1]);
+  if (stageId !== 'decision') navigate(editableStages[currentIndex() + 1]);
   else {
+    if (!decisionReady(collect())) return;
     clearTimeout(timer);
     void flush().then(ok => {
       if (ok) {
@@ -401,6 +419,8 @@ function onQuestionEdit(event) {
   }
   refreshFlow();
   refreshOtherDetails();
+  refreshDecision();
+  window.updateProductJourney?.();
   schedule();
 }
 form.addEventListener('input', onQuestionEdit);

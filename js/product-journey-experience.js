@@ -46,7 +46,15 @@
   function refresh() {
     const stageTabs = tabs();
     const stageSections = sections();
-    if (!stageTabs.length || stageTabs.length !== stageSections.length) return;
+    if (!stageTabs.length || !stageSections.length) return;
+    const future = stageTabs.find(tab => tab.disabled);
+    if (future) {
+      let label = future.querySelector('.step-status');
+      if (!label) { label = document.createElement('span'); label.className = 'step-status'; future.append(label); }
+      label.textContent = ar ? 'لاحقًا' : 'בהמשך';
+      future.dataset.status = 'not_started';
+      future.dataset.complete = 'false';
+    }
     let finished = 0;
     let underway = 0;
     stageSections.forEach(section => {
@@ -73,7 +81,7 @@
       if (complete) finished += 1;
       else if (begun) underway += 1;
     });
-    const total = stageSections.length;
+    const total = stageTabs.length;
     const waiting = total - finished - underway;
     fill.style.width = Math.round(finished / total * 100) + "%";
     progress.setAttribute("aria-valuemin", "0");

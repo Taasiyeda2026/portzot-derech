@@ -158,8 +158,8 @@ export const onSnapshot=(ref,callback)=>{let active=true;const run=async()=>{con
  await p.locator('dialog button[type="submit"], dialog button.primary').click();
  await p.waitForURL(u=>u.pathname.endsWith('/ar/steps/prd-card.html'));
  await p.locator('#card-workspace').waitFor();
- assert.equal(await p.locator('.step-tab .tab-icon').count(),6);
- assert.equal(await p.locator('.stage-icon').count(),6);
+ assert.equal(await p.locator('.step-tab .tab-icon').count(),8);
+ assert.equal(await p.locator('.stage-icon').count(),7);
  assert.equal(await p.locator('.step-example').count(),3);
  assert.equal(await p.locator('#card-workspace').getAttribute('data-view'),'overview');
  assert.equal(await p.locator('#card-editor').evaluate(el=>el.hidden),true);

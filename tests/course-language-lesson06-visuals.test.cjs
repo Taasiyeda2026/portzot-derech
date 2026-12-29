@@ -34,12 +34,14 @@ test('editorial illustration is translated and offers a visual story instead of 
   assert.match(read(pairs[0][0]), /dialogue-scene/);
   assert.match(read(pairs[1][0]), /phone-task/);
 });
-test('both cards preserve the six steps and require the same group workspace', () => {
+test('both cards preserve six specification steps, add the decision and a disabled prompt card', () => {
   const he = read('steps/prd-card.html'), ar = read('ar/steps/prd-card.html');
   for (const page of [he,ar]) {
-    assert.equal((page.match(/<section class="step(?: active)?" data-step="/g)||[]).length, 6);
-    assert.equal((page.match(/class="stage-icon"/g)||[]).length, 6);
-    assert.equal((page.match(/class="tab-icon"/g)||[]).length, 6);
+    assert.equal((page.match(/<section class="step(?: active)?" data-step="/g)||[]).length, 7);
+    assert.equal((page.match(/class="stage-icon"/g)||[]).length, 7);
+    assert.equal((page.match(/class="tab-icon"/g)||[]).length, 8);
+    assert.match(page, /data-stage-id="visualization" disabled aria-disabled="true"/);
+    assert.doesNotMatch(page, /<section[^>]+data-stage-id="visualization"/);
     assert.equal((page.match(/class="step-example"/g)||[]).length, 3);
     assert.match(page, /id="journey-meter-track"/);
     assert.match(page, /id="journey-meter-fill"/);

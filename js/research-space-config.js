@@ -1,8 +1,7 @@
 // Central configuration for the Portzot Derech group research space.
 // Stage and question ids stay stable if display order changes. Answers are stored
 // under those ids, so adding a stage or reordering stages does not drop saved work.
-// The six stages below are the current opening of the research process, not the
-// finished course journey. Add later stages here and in the matching page markup.
+// Six existing specification stages, a team decision, and a non-interactive future prompt card.
 
 export const RESEARCH_SPACE = {
   program: 'portzot-derech',
@@ -47,6 +46,19 @@ export const RESEARCH_SPACE = {
       questions: ['unique_value', 'unique_value_choices', 'unique_value_detail', 'check_problem', 'check_features', 'check_flow', 'check_tech', 'topic_fit'],
       required: ['check_problem', 'check_features', 'check_flow', 'check_tech'],
     },
+    {
+      id: 'decision',
+      title: { he: 'ישיבת ההכרעה', ar: 'اجتماع اتخاذ القرار' },
+      questions: ['decision_change', 'decision_change_note', 'team_decision', 'decision_reason'],
+      required: ['decision_change', 'team_decision', 'decision_reason'],
+    },
+    {
+      id: 'visualization',
+      title: { he: 'פרומפט להדמיה', ar: 'موجّه للتصوّر البصري' },
+      questions: [],
+      required: [],
+      placeholder: true,
+    },
   ],
   // Existing poster fields. A later mapping can add keys; filled poster answers stay untouched.
   posterMap: [
@@ -88,7 +100,19 @@ export function stageAnswers(card, stage) {
   return Object.fromEntries(stage.questions.map(id => [id, source[id]]));
 }
 
+export function decisionReady(card = {}) {
+  return ['keep', 'refine'].includes(card.decision_change)
+    && ['go', 'no_go'].includes(card.team_decision)
+    && answerFilled(card.decision_reason)
+    && (card.decision_change !== 'refine' || answerFilled(card.decision_change_note));
+}
+
 export function stageStatus(card, stage) {
+  if (stage.placeholder) return 'not_started';
+  if (stage.id === 'decision') {
+    if (decisionReady(card)) return 'completed';
+    return stage.questions.some(id => answerFilled(card?.[id])) ? 'in_progress' : 'not_started';
+  }
   const answers = stageAnswers(card, stage);
   const required = stage.required?.length ? stage.required : stage.questions;
   const filledRequired = required.filter(id => answerFilled(answers[id])).length;
@@ -102,8 +126,9 @@ export function researchProgress(card, space = RESEARCH_SPACE) {
   const stages = space.stages.map(stage => ({ id: stage.id, status: stageStatus(card, stage) }));
   const counts = { completed: 0, in_progress: 0, not_started: 0 };
   for (const stage of stages) counts[stage.status] += 1;
-  const suggested = stages.find(stage => stage.status === 'in_progress')
-    || stages.find(stage => stage.status === 'not_started')
+  const actionable = stages.filter(stage => !stageById(stage.id, space)?.placeholder);
+  const suggested = actionable.find(stage => stage.status === 'in_progress')
+    || actionable.find(stage => stage.status === 'not_started')
     || null;
   return { stages, counts, total: stages.length, suggested: suggested?.id || stages[0]?.id || '' };
 }
