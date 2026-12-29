@@ -121,7 +121,7 @@ const spec = {
   assert.equal(await page.$eval('#card-workspace h1', el => el.textContent), 'מרחב החקר | פורצות דרך');
   assert.equal(await page.$('#card-progress-note'), null);
   assert.equal(await page.$('#card-overview-heading p'), null);
-  assert.equal(await page.$eval('#journey-meter-count', el => el.textContent), '0 מתוך 6');
+  assert.equal(await page.$eval('#journey-meter-count', el => el.textContent), '0 מתוך 8');
   assert.equal(await page.$eval('#team_name', el => el.textContent), 'קבוצת בדיקה');
   assert.equal(await page.$('#card-members textarea'), null);
   assert.deepEqual(await page.$$eval('#card-members input', inputs => inputs.map(input => input.value)), ['נועה', 'מאיה']);
@@ -238,7 +238,7 @@ const spec = {
   assert.equal(await page.$('#card-poster-link'), null);
   assert.equal(await page.$('#card-progress-note'), null);
   assert.equal(await page.$('#card-overview-heading p'), null);
-  assert.equal(await page.$eval('#journey-meter-count', el => el.textContent), '0 من 6');
+  assert.equal(await page.$eval('#journey-meter-count', el => el.textContent), '0 من 8');
   assert.equal(await page.$eval('#audience', el => el.value), 'תלמידות');
   assert.equal(await page.$eval('[data-choice-for="audience"][value="teens"]', el => el.checked), true);
   assert.equal(await page.$eval('[data-flow-step="5"]', el => el.hidden), false);
@@ -250,6 +250,30 @@ const spec = {
   await page.setViewport({ width: 390, height: 844 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'arabic mobile overflow');
 
+  assert.equal(await page.$eval('.step-tab[data-stage-id="visualization"]', el => el.disabled), true);
+  await page.click('.step-tab[data-stage-id="review"]');
+  await page.waitForSelector('#card-editor:not([hidden])');
+  await page.click('#next');
+  await page.waitForSelector('.step.active[data-stage-id="decision"]');
+  assert.equal(await page.$eval('#next', el => el.disabled), true);
+  await page.click('[name="decision_change"][value="refine"]');
+  await page.click('[name="team_decision"][value="no_go"]');
+  await page.$eval('#decision_reason', el => {el.value='צריך לשפר את החיבור';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  assert.equal(await page.$eval('#decision-no-go-hint', el => el.hidden), false);
+  assert.equal(await page.$eval('#next', el => el.disabled), true);
+  await page.$eval('#decision_change_note', el => {el.value='שינינו את אופן השימוש';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.waitForFunction(() => !document.querySelector('#next').disabled);
+  await page.click('#next');
+  await page.waitForSelector('#card-editor[hidden]');
+  assert.equal(spec.card.team_decision,'no_go');
+  assert.equal(spec.card.decision_change_note,'שינינו את אופן השימוש');
+  await page.click('.step-tab[data-stage-id="decision"]');
+  await page.click('[name="team_decision"][value="go"]');
+  await page.click('#next');
+  await page.waitForSelector('#card-editor[hidden]');
+  assert.equal(spec.card.team_decision,'go');
+  assert.equal(await page.$eval('.step-tab[data-stage-id="visualization"]', el => el.disabled),true);
+  assert.equal(spec.card.product_name,'מנורה');
   await page.goto(base + 'poster-builder/product/digital.html?workspace=1&lang=ar', { waitUntil: 'networkidle2' });
   await page.waitForSelector('textarea[data-research="projectName"]');
   assert.equal(await page.$eval('textarea[data-research="projectName"]', el => el.value), 'שם שכבר נערך בפוסטר');

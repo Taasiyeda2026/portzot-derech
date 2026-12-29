@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   RESEARCH_SPACE,
+  decisionReady,
   mergeAnswers,
   posterPrefill,
   researchProgress,
@@ -11,7 +12,7 @@ import {
 
 test('current stages keep stable ids and the existing required answers', () => {
   assert.deepEqual(RESEARCH_SPACE.stages.map(stage => stage.id), [
-    'idea', 'product-type', 'features', 'user-flow', 'technology', 'review',
+    'idea', 'product-type', 'features', 'user-flow', 'technology', 'review', 'decision', 'visualization',
   ]);
   assert.deepEqual(RESEARCH_SPACE.stages[0].required, ['product_name', 'problem', 'audience', 'solution']);
   assert.equal(RESEARCH_SPACE.title.he, 'מרחב החקר | פורצות דרך');
@@ -61,7 +62,7 @@ test('adding a later stage keeps answers already stored under stable ids', () =>
   assert.equal(merged.future_answer, 'נשמר');
   assert.equal(merged.problem, 'חושך');
   const progress = researchProgress(merged, expanded);
-  assert.equal(progress.total, 7);
+  assert.equal(progress.total, 9);
   assert.equal(progress.stages.at(-1).status, 'completed');
   assert.equal(progress.counts.completed, 2);
 });
@@ -95,4 +96,20 @@ test('guided answer keys remain stable and partial feature classification does n
   const audience = mergeAnswers({audience:'תלמידות',audience_choices:'teens',audience_detail:'תלמידות'}, {solution:'פתרון'});
   assert.equal(audience.audience_choices,'teens');
   assert.equal(audience.audience_detail,'תלמידות');
+});
+
+
+test('decision records both outcomes without opening the future prompt stage', () => {
+  const stage = RESEARCH_SPACE.stages.find(s => s.id === 'decision');
+  const future = RESEARCH_SPACE.stages.find(s => s.id === 'visualization');
+  const go = {decision_change:'keep',team_decision:'go',decision_reason:'מוכנות'};
+  assert.equal(decisionReady(go),true);
+  assert.equal(stageStatus(go,stage),'completed');
+  assert.equal(stageStatus({...go,team_decision:'no_go'},stage),'completed');
+  assert.equal(stageStatus({...go,decision_change:'refine'},stage),'in_progress');
+  assert.equal(stageStatus({...go,decision_change:'refine',decision_change_note:'שיפור'},stage),'completed');
+  assert.equal(stageStatus({...go,team_decision:'invalid'},stage),'in_progress');
+  assert.equal(stageStatus(go,future),'not_started');
+  assert.equal(future.placeholder,true);
+  assert.deepEqual(future.questions,[]);
 });
