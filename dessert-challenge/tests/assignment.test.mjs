@@ -69,3 +69,85 @@ test('real PostgreSQL migration: allocation for all 35 class sizes, secrecy, sta
   }
  }finally{await db.close();}
 });
+
+test('browser integration: teacher distributes cards, students reveal only their own, refresh and reset',async()=>{
+ const {default:puppeteer}=await import('puppeteer');
+ const {createServer}=await import('node:http');
+ const {resolve,extname}=await import('node:path');
+ const {fileURLToPath}=await import('node:url');
+ const {db,rpc}=await database();
+ const root=resolve(fileURLToPath(new URL('../..',import.meta.url)));
+ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
+ let origin;
+ const server=createServer(async(req,res)=>{
+  try{
+   const url=new URL(req.url,origin);
+   if(url.pathname==='/inspiration/common.js'){
+    res.setHeader('Content-Type',types['.js']);
+    return res.end('export const SUPABASE_URL=location.origin,PUBLISHABLE_KEY="test";export async function dashboardLogin(){sessionStorage.setItem("inspiration-teacher-access","test")};');
+   }
+   if(url.pathname==='/functions/v1/dessert-challenge'){
+    let body='';for await(const chunk of req)body+=chunk;
+    const {action,payload,token}=JSON.parse(body);
+    const actor=action.startsWith('teacher.')&&req.headers.authorization==='Bearer test'?owner:null;
+    try{const data=await rpc(action,actor,token,payload);res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(data))}
+    catch(e){res.statusCode=409;return res.end(JSON.stringify({error:e.message}))}
+   }
+   const name=resolve(root,'.'+decodeURIComponent(url.pathname)+(url.pathname.endsWith('/')?'index.html':''));
+   if(!name.startsWith(root+'/'))throw Error('invalid path');
+   res.setHeader('Content-Type',types[extname(name)]||'application/octet-stream');
+   res.end(await readFile(name));
+  }catch{res.statusCode=404;res.end('not found')}
+ });
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ origin='http://127.0.0.1:'+server.address().port;
+ let browser;
+ const errors=[];
+ try{
+  browser=await puppeteer.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+  async function page(staff=false){
+   const ctx=await browser.createBrowserContext();const p=await ctx.newPage();
+   await p.setViewport(staff?{width:1366,height:768}:{width:390,height:844,isMobile:true,hasTouch:true});
+   p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
+   if(staff)await p.evaluateOnNewDocument(()=>sessionStorage.setItem('inspiration-teacher-access','test'));
+   return p;
+  }
+  const teacher=await page(true);await teacher.goto(origin+'/dessert-challenge/');await teacher.waitForSelector('#count');
+  await teacher.$eval('#count',el=>{el.value=2;el.dispatchEvent(new Event('input',{bubbles:true}))});
+  await teacher.click('[data-act=create]');
+  await teacher.waitForSelector('#qr');
+  const invite=await teacher.$eval('a[target="_blank"]',a=>a.href);
+  const a=await page(),b=await page();
+  await Promise.all([a.goto(invite),b.goto(invite)]);
+  await teacher.waitForSelector('[data-act=activate]:not([disabled])');
+  await teacher.click('[data-act=activate]');await teacher.waitForSelector('.team-desserts');
+  assert.equal(await teacher.$$eval('.team-desserts img',els=>els.length),3);
+  const [pa,pb]=await Promise.all([a,b].map(async p=>{
+   await p.waitForSelector('.secret-card');
+   assert.equal(await p.$('.interest-art'),null);
+   assert.equal(await p.$eval('.secret-card',el=>el.getAttribute('aria-expanded')),'false');
+   await p.click('.secret-card');await p.waitForSelector('.interest-card');
+   const assigned=await p.$eval('.interest-art',img=>img.getAttribute('src'));
+   assert.match(assigned,/^interest\/interest_0[1-8]\.webp$/);
+   await p.waitForFunction(()=>{const img=document.querySelector('.interest-art');return img&&img.complete});
+   assert.ok(await p.evaluate(()=>!document.querySelector('.interest-art').hidden||!document.querySelector('.interest-copy').hidden));
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
+   await p.click('.secret-card');assert.equal(await p.$('.interest-art'),null);
+   await p.reload();await p.waitForSelector('.secret-card');
+   assert.equal(await p.$('.interest-art'),null);
+   await p.click('.secret-card');await p.waitForSelector('.interest-art');
+   assert.equal(await p.$eval('.interest-art',img=>img.getAttribute('src')),assigned);
+   await p.click('#lang');await p.waitForFunction(()=>document.documentElement.lang==='ar');
+   assert.equal(await p.$('.interest-art'),null);await p.waitForSelector('.interest-copy');
+   return assigned;
+  }));
+  assert.notEqual(pa,pb);
+  await teacher.click('[data-act=reset]');await teacher.waitForSelector('[data-act=activate]:not([disabled])');
+  await a.waitForFunction(()=>!document.querySelector('.secret-card'));
+  await teacher.click('[data-act=activate]');await teacher.waitForSelector('.team-desserts');
+  await a.waitForSelector('.secret-card');assert.equal(await a.$eval('.secret-card',el=>el.getAttribute('aria-expanded')),'false');
+  await teacher.click('[data-act=close]');await teacher.waitForSelector('[data-act=new]');
+  await a.waitForFunction(()=>!document.querySelector('.secret-card'));
+  assert.deepEqual(errors,[]);
+ }finally{await browser?.close();await new Promise(r=>server.close(r));await db.close();}
+});
