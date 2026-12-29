@@ -30,7 +30,7 @@ test('real PostgreSQL migration: allocation for all 35 class sizes, secrecy, sta
    await db.exec('delete from public.conflict_rooms');
    let r=await rpc('teacher.create',owner,null,{expected:n});
    const act=command=>rpc('teacher.control',owner,null,{room:r.room,revision:r.revision,command});
-   for(let i=1;i<=n;i++){const s=await rpc('player.join',null,token(i),{code:r.code});assert.equal(s.stage,-1);assert.equal(s.card,undefined);}
+   for(let i=1;i<=n;i++){const s=await rpc('player.join',null,token(i),{code:r.code});assert.equal(s.stage,-1);assert.equal(s.card,undefined);assert.equal(s.desserts,undefined);}
    r=await rpc('teacher.state',owner,null,{room:r.room});
    assert.equal(r.joined,n);
    r=await act('activate');
@@ -42,7 +42,7 @@ test('real PostgreSQL migration: allocation for all 35 class sizes, secrecy, sta
    const assigned=Array.from({length:count},()=>[]);
    for(let i=1;i<=n;i++){
     const s=await rpc('player.state',null,token(i),{room:r.room});
-    assert.ok(s.card>=1&&s.card<=8);assert.equal(s.cards,undefined);assert.equal(s.teams,undefined);assert.equal(s.desserts,undefined);
+    assert.ok(s.card>=1&&s.card<=8);assert.equal(s.cards,undefined);assert.equal(s.teams,undefined);assert.deepEqual(s.desserts,r.teams.find(t=>t.id===s.team).desserts);
     assigned[s.team-1].push(s.card);
    }
    for(const [i,t] of r.teams.entries()){
@@ -56,10 +56,10 @@ test('real PostgreSQL migration: allocation for all 35 class sizes, secrecy, sta
    await assert.rejects(()=>rpc('teacher.state',other,null,{room:r.room}),/forbidden/);
    if(n>=27)orders.add(keys.join('|'));
    r=await act('reset');assert.equal(r.stage,-1);assert.equal(r.joined,n);
-   assert.equal((await rpc('player.state',null,token(1),{room:r.room})).card,undefined);
+   {const hidden=await rpc('player.state',null,token(1),{room:r.room});assert.equal(hidden.card,undefined);assert.equal(hidden.desserts,undefined);}
    r=await act('activate');assert.equal(r.joined,n);
    r=await act('close');assert.equal(r.stage,7);
-   assert.equal((await rpc('player.state',null,token(1),{room:r.room})).card,undefined);
+   {const hidden=await rpc('player.state',null,token(1),{room:r.room});assert.equal(hidden.card,undefined);assert.equal(hidden.desserts,undefined);}
   }
   assert.ok(orders.size>1,'plan order must vary');
   for(const role of ['anon','authenticated']){
@@ -122,8 +122,12 @@ test('browser integration: teacher distributes cards, students reveal only their
   await teacher.waitForSelector('[data-act=activate]:not([disabled])');
   await teacher.click('[data-act=activate]');await teacher.waitForSelector('.team-desserts');
   assert.equal(await teacher.$$eval('.team-desserts img',els=>els.length),3);
+  const teacherDesserts=await teacher.$$eval('.team-desserts img',els=>els.map(x=>x.getAttribute('src')));
   const [pa,pb]=await Promise.all([a,b].map(async p=>{
    await p.waitForSelector('.secret-card');
+   await p.waitForSelector('.student-desserts');
+   assert.deepEqual(await p.$$eval('.student-desserts img',els=>els.map(x=>x.getAttribute('src'))),teacherDesserts);
+   assert.deepEqual(await p.$$eval('.student-desserts a',els=>els.map(x=>x.getAttribute('href'))),teacherDesserts);
    assert.equal(await p.$('.interest-art'),null);
    assert.equal(await p.$eval('.secret-card',el=>el.getAttribute('aria-expanded')),'false');
    await p.click('.secret-card');await p.waitForSelector('.interest-card');
@@ -134,6 +138,7 @@ test('browser integration: teacher distributes cards, students reveal only their
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
    await p.click('.secret-card');assert.equal(await p.$('.interest-art'),null);
    await p.reload();await p.waitForSelector('.secret-card');
+   assert.deepEqual(await p.$$eval('.student-desserts img',els=>els.map(x=>x.getAttribute('src'))),teacherDesserts);
    assert.equal(await p.$('.interest-art'),null);
    await p.click('.secret-card');await p.waitForSelector('.interest-art');
    assert.equal(await p.$eval('.interest-art',img=>img.getAttribute('src')),assigned);
@@ -143,11 +148,11 @@ test('browser integration: teacher distributes cards, students reveal only their
   }));
   assert.notEqual(pa,pb);
   await teacher.click('[data-act=reset]');await teacher.waitForSelector('[data-act=activate]:not([disabled])');
-  await a.waitForFunction(()=>!document.querySelector('.secret-card'));
+  await a.waitForFunction(()=>!document.querySelector('.secret-card')&&!document.querySelector('.student-desserts'));
   await teacher.click('[data-act=activate]');await teacher.waitForSelector('.team-desserts');
-  await a.waitForSelector('.secret-card');assert.equal(await a.$eval('.secret-card',el=>el.getAttribute('aria-expanded')),'false');
+  await a.waitForSelector('.secret-card');await a.waitForSelector('.student-desserts');assert.equal(await a.$eval('.secret-card',el=>el.getAttribute('aria-expanded')),'false');
   await teacher.click('[data-act=close]');await teacher.waitForSelector('[data-act=new]');
-  await a.waitForFunction(()=>!document.querySelector('.secret-card'));
+  await a.waitForFunction(()=>!document.querySelector('.secret-card')&&!document.querySelector('.student-desserts'));
   assert.deepEqual(errors,[]);
  }finally{await browser?.close();await new Promise(r=>server.close(r));await db.close();}
 });
