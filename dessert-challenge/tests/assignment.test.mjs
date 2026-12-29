@@ -122,7 +122,7 @@ test('browser integration: teacher distributes cards, students reveal only their
   await teacher.waitForSelector('[data-act=activate]:not([disabled])');
   await teacher.click('[data-act=activate]');await teacher.waitForSelector('.team-desserts');
   assert.equal(await teacher.$$eval('.team-desserts img',els=>els.length),3);
-  const teacherDesserts=await teacher.$eval('.team-desserts img',els=>els.map(x=>x.getAttribute('src')));
+  const teacherDesserts=await teacher.$$eval('.team-desserts img',els=>els.map(x=>x.getAttribute('src')));
   await teacher.click('.team-desserts [data-dessert-index="2"]');await teacher.waitForSelector('.dessert-dialog[open]');
   assert.equal(await teacher.$eval('.dessert-large',img=>img.getAttribute('src')),teacherDesserts[2]);
   await teacher.click('.dessert-dialog .dessert-close');await teacher.waitForFunction(()=>!document.querySelector('.dessert-dialog').open);
@@ -130,7 +130,7 @@ test('browser integration: teacher distributes cards, students reveal only their
    await p.waitForSelector('.secret-card');
    await p.waitForSelector('.student-desserts');
    assert.deepEqual(await p.$$eval('.student-desserts img',els=>els.map(x=>x.getAttribute('src'))),teacherDesserts);
-   assert.equal(await p.$eval('.student-desserts button[data-dessert-index]',els=>els.length),3);
+   assert.equal(await p.$$eval('.student-desserts button[data-dessert-index]',els=>els.length),3);
    assert.equal(await p.$('.student-desserts a'),null);
    const before=p.url();
    await p.click('.student-desserts [data-dessert-index="0"]');
