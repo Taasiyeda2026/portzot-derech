@@ -394,6 +394,21 @@ body.card-connected .hero.prd-hero,body.card-connected .article-return{display:n
 @media(max-width:560px){.prd-question-page .flow-concept{padding:11px}.prd-question-page .flow-concept .flow .field{grid-template-columns:1fr;gap:5px;padding:10px 0}.prd-question-page .flow-concept .flow .field:not(:first-child)::after{top:-6px}.prd-question-page .flow-concept .guided-options{grid-template-columns:1fr}}
 [data-stage-id="visualization"].step-tab:disabled{opacity:.65;cursor:not-allowed;transform:none}#decision-change-panel[hidden],#decision-no-go-hint[hidden]{display:none!important}
 @media(max-width:760px){#card-workspace[data-view="overview"] .progress{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* GO / NO GO: restrained color and immediate selection feedback. */
+#product-form .decision-choices{background:transparent;border:0;padding:0;gap:12px}
+#product-form .decision-choices label.decision-option{--decision:#16734a;--decision-tint:#edf8f1;--decision-border:#a6d6b9;position:relative;min-height:88px;align-items:center;gap:12px;padding:14px 18px;border:1.5px solid var(--decision-border);background:var(--decision-tint);box-shadow:0 2px 0 var(--decision-border);transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .12s ease}
+#product-form .decision-choices label.decision-option[data-outcome="no_go"]{--decision:#ad3446;--decision-tint:#fff1f2;--decision-border:#e6b2b9}
+#product-form .decision-choices label.decision-option input{accent-color:var(--decision)}
+#product-form .decision-choices .decision-copy{display:flex;flex:1;flex-direction:column;gap:1px;text-align:center}
+#product-form .decision-choices .decision-copy strong{font-size:1.45rem;line-height:1.3;color:var(--decision);letter-spacing:.035em}
+#product-form .decision-choices .decision-copy span{color:var(--decision);font-size:.95rem;font-weight:700}
+#product-form .decision-choices label.decision-option:hover{border-color:var(--decision);background:var(--decision-tint);transform:translateY(-1px);box-shadow:0 3px 0 var(--decision-border)}
+#product-form .decision-choices label.decision-option:has(input:checked){background:var(--decision-tint);border-color:var(--decision);box-shadow:inset 0 0 0 1px var(--decision),0 3px 0 var(--decision-border);animation:decision-selected .22s ease-out}
+#product-form .decision-choices label.decision-option:active{transform:translateY(2px) scale(.985);box-shadow:0 0 0 var(--decision-border)}
+#product-form .decision-choices label.decision-option:has(input:focus-visible){outline:2px solid var(--decision);outline-offset:3px}
+@keyframes decision-selected{0%{transform:scale(.98)}65%{transform:scale(1.015)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#product-form .decision-choices label.decision-option{transition:none!important;animation:none!important;transform:none!important}}
 </style>
 <link rel="stylesheet" href="../css/product-journey-experience.css?v=1">
 </head>
@@ -532,7 +547,7 @@ body.card-connected .hero.prd-hero,body.card-connected .article-return{display:n
 <div class="choice-list twocol"><label class="choice"><input type="radio" data-save data-required name="decision_change" value="keep" data-question-id="decision_change"><span>השארנו את האפיון כפי שהוא</span></label><label class="choice"><input type="radio" data-save data-required name="decision_change" value="refine" data-question-id="decision_change"><span>שינינו או דייקנו חלק באפיון</span></label></div>
 <div class="field" id="decision-change-panel" hidden><label for="decision_change_note">מה שיניתן או דייקתן?</label><textarea data-save id="decision_change_note" data-question-id="decision_change_note" maxlength="500" rows="2" class="compact-answer"></textarea></div>
 <div class="question">מה ההחלטה של הצוות?</div>
-<div class="choice-list twocol"><label class="choice"><input type="radio" data-save data-required name="team_decision" value="go" data-question-id="team_decision"><span>GO – ממשיכות קדימה</span></label><label class="choice"><input type="radio" data-save data-required name="team_decision" value="no_go" data-question-id="team_decision"><span>NO GO – עוצרות לשיפור</span></label></div>
+<div class="choice-list twocol decision-choices"><label class="choice decision-option" data-outcome="go"><input type="radio" data-save data-required name="team_decision" value="go" data-question-id="team_decision"><span class="decision-copy"><strong dir="ltr">GO</strong><span>ממשיכות קדימה</span></span></label><label class="choice decision-option" data-outcome="no_go"><input type="radio" data-save data-required name="team_decision" value="no_go" data-question-id="team_decision"><span class="decision-copy"><strong dir="ltr">NO GO</strong><span>עוצרות לשיפור</span></span></label></div>
 <div class="field"><label for="decision_reason">מה השיקול המרכזי שהוביל להחלטה?</label><textarea data-save id="decision_reason" data-question-id="decision_reason" data-required maxlength="700" rows="2" class="compact-answer"></textarea></div>
 <p class="hint" id="decision-no-go-hint" hidden>אם בחרתן NO GO, ציינו גם מה נדרש לשפר. לאחר השיפור חזרו לכאן ועדכנו את ההחלטה.</p>
 <p class="hint">אם שיניתן את המוצר, עדכנו רק את הסעיף המתאים בכרטיס האפיון.</p>
