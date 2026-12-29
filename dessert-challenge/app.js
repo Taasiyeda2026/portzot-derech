@@ -39,8 +39,78 @@ app.addEventListener('load',event=>{
 },true);
 function teamDesserts(ids){
  if(!Array.isArray(ids)||ids.length!==3||new Set(ids).size!==3||ids.some(id=>!cardAsset('dessert',id)))return '';
- return '<div class="team-desserts">'+ids.map(id=>'<a href="'+cardAsset('dessert',id)+'" target="_blank" rel="noopener" class="dessert-preview"><img loading="lazy" src="'+cardAsset('dessert',id)+'" alt="'+esc(tr(dessertNames[id]))+'"><span>'+String(id).padStart(2,'0')+' · '+esc(tr(dessertNames[id]))+'</span></a>').join('')+'</div>';
+ return '<div class="team-desserts">'+ids.map((id,i)=>'<button type="button" class="dessert-preview" data-dessert-index="'+i+'" aria-haspopup="dialog" aria-label="'+esc(T('הגדלת כרטיס ','تكبير بطاقة ')+tr(dessertNames[id]))+'"><img loading="lazy" src="'+cardAsset('dessert',id)+'" alt="'+esc(tr(dessertNames[id]))+'"><span>'+String(id).padStart(2,'0')+' · '+esc(tr(dessertNames[id]))+'</span></button>').join('')+'</div>';
 }
+
+// Native modal stays outside the polling-driven app markup. No new tab or navigation.
+const dessertDialog=document.createElement('dialog');
+dessertDialog.className='dessert-dialog';
+dessertDialog.setAttribute('aria-labelledby','dessert-view-title');
+document.body.append(dessertDialog);
+let dessertView=null,touchStart=null;
+function showDessertView(){
+ if(!dessertView)return;
+ const {ids,index,zoom}=dessertView,id=ids[index];
+ dessertDialog.innerHTML='<div class="dessert-modal"><div class="dessert-modal-head"><div><h2 id="dessert-view-title">'+esc(tr(dessertNames[id]))+'</h2><p class="dessert-position" aria-live="polite">'+T('קינוח ','الحلوى ')+(index+1)+T(' מתוך ',' من ')+ids.length+'</p></div><button type="button" data-view="close" class="dessert-close" aria-label="'+T('סגירה','إغلاق')+'">×</button></div><div class="dessert-image-scroll'+(zoom?' is-zoomed':'')+'"><img class="dessert-large" src="'+cardAsset('dessert',id)+'" alt="'+esc(tr(dessertNames[id]))+'" draggable="false"></div><div class="dessert-modal-controls"><button type="button" data-view="prev" aria-label="'+T('הקינוח הקודם','الحلوى السابقة')+'">→</button><div class="dessert-dots" aria-label="'+T('מיקום בסדרה','الموضع في المجموعة')+'">'+ids.map((v,i)=>'<button type="button" data-view="jump" data-index="'+i+'" aria-label="'+T('קינוח ','الحلوى ')+(i+1)+'" aria-current="'+(i===index?'true':'false')+'">'+(i===index?'●':'○')+'</button>').join('')+'</div><button type="button" data-view="next" aria-label="'+T('הקינוח הבא','الحلوى التالية')+'">←</button></div><div class="dessert-modal-footer"><button type="button" data-view="zoom" aria-pressed="'+zoom+'">'+(zoom?T('הקטנה −','تصغير −'):T('הגדלה +','تكبير +'))+'</button><button type="button" data-view="close">'+T('חזרה למשחק','العودة إلى اللعبة')+'</button></div></div>';
+ const scroll=dessertDialog.querySelector('.dessert-image-scroll');
+ scroll.scrollTop=0;
+}
+function openDessertView(button){
+ const grid=button.closest('.team-desserts');
+ if(!grid||!state||state.stage<0||state.stage===7)return;
+ const ids=Array.from(grid.querySelectorAll('[data-dessert-index]'),el=>{
+  const match=el.querySelector('img')?.getAttribute('src')?.match(/^dessert\/dessert_(\d{2})\.webp$/);
+  return match?Number(match[1]):null;
+ });
+ const index=Number(button.dataset.dessertIndex);
+ if(ids.length!==3||new Set(ids).size!==3||ids.some(id=>!cardAsset('dessert',id))||!Number.isInteger(index)||index<0||index>=ids.length)return;
+ dessertView={ids,index,zoom:false,trigger:button,revision:state.revision};
+ showDessertView();
+ dessertDialog.showModal();
+ document.body.classList.add('dessert-modal-open');
+ dessertDialog.querySelector('.dessert-close').focus({preventScroll:true});
+}
+function closeDessertView(){
+ if(dessertDialog.open)dessertDialog.close();
+}
+function moveDessertView(index,focusAction){
+ if(!dessertView)return;
+ dessertView.index=(index+dessertView.ids.length)%dessertView.ids.length;
+ dessertView.zoom=false;showDessertView();
+ if(focusAction)dessertDialog.querySelector('[data-view="'+focusAction+'"]')?.focus({preventScroll:true});
+}
+dessertDialog.addEventListener('close',()=>{
+ const trigger=dessertView?.trigger;
+ dessertView=null;touchStart=null;
+ document.body.classList.remove('dessert-modal-open');
+ if(trigger?.isConnected)trigger.focus({preventScroll:true});
+});
+dessertDialog.addEventListener('click',e=>{
+ if(e.target===dessertDialog){closeDessertView();return;}
+ const b=e.target.closest('[data-view]');if(!b||!dessertView)return;
+ switch(b.dataset.view){
+  case 'close':closeDessertView();break;
+  case 'prev':moveDessertView(dessertView.index-1,'prev');break;
+  case 'next':moveDessertView(dessertView.index+1,'next');break;
+  case 'jump':moveDessertView(Number(b.dataset.index));dessertDialog.querySelector('[data-view="jump"][aria-current="true"]')?.focus({preventScroll:true});break;
+  case 'zoom':dessertView.zoom=!dessertView.zoom;showDessertView();dessertDialog.querySelector('[data-view="zoom"]')?.focus({preventScroll:true});break;
+ }
+});
+dessertDialog.addEventListener('keydown',e=>{
+ if(!dessertView||dessertView.zoom)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();moveDessertView(dessertView.index+(e.key==='ArrowLeft'?1:-1),e.key==='ArrowLeft'?'next':'prev');}
+});
+dessertDialog.addEventListener('touchstart',e=>{
+ touchStart=null;
+ if(!dessertView||dessertView.zoom||e.touches.length!==1||!e.target.closest('.dessert-image-scroll'))return;
+ touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};
+},{passive:true});
+dessertDialog.addEventListener('touchend',e=>{
+ if(!touchStart||!dessertView||dessertView.zoom)return;
+ const t=e.changedTouches[0],dx=t.clientX-touchStart.x,dy=t.clientY-touchStart.y;touchStart=null;
+ if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)moveDessertView(dessertView.index+(dx>0?1:-1));
+},{passive:true});
+dessertDialog.addEventListener('touchcancel',()=>{touchStart=null;});
 
 function sizes(n){const k=n===5?2:Math.max(1,Math.floor(n/3));return Array.from({length:k},(_,i)=>Math.floor(n/k)+(i<n%k?1:0))}
 function summary(n){return sizes(n).map((v,i)=>'<span class="team">'+T('צוות','فريق')+' '+(i+1)+' · '+v+'</span>').join('')}
@@ -59,7 +129,7 @@ function challengeIntro(){
 }
 function studentDesserts(ids){
  const previews=teamDesserts(ids);
- return previews?'<section class="panel student-desserts"><h2>'+T('הקינוחים של הצוות שלך','حلويات فريقكِ')+'</h2><p>'+T('לחצי על קינוח כדי להציג את הכרטיס בגודל מלא.','اضغطي على الحلوى لعرض بطاقتها بالحجم الكامل.')+'</p>'+previews+'</section>':'';
+ return previews?'<section class="panel student-desserts"><h2>'+T('הקינוחים של הצוות שלך','حلويات فريقكِ')+'</h2><p>'+T('לחצי על קינוח כדי להגדיל את הכרטיס. אפשר לעבור בין שלושת הקינוחים ולחזור למשחק.','اضغطي على الحلوى لتكبير بطاقتها. يمكنكِ التنقّل بين الحلويات الثلاث والعودة إلى اللعبة.')+'</p>'+previews+'</section>':'';
 }
 function studentCard(p){
  return '<div class="participant-screen">'+challengeIntro()+'<section class="team-number"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>'+T('הצוות שלך','فريقكِ')+'</span><strong>'+String(p.team).padStart(2,'0')+'</strong></section><button type="button" class="secret-card '+(revealed?'is-revealed':'')+'" data-act="toggle-card" aria-expanded="'+revealed+'">'+(revealed?cardHTML(p.card)+'<span>'+T('לחצי להסתרת הכרטיס','اضغطي لإخفاء البطاقة')+'</span>':'<span class="secret-lock" aria-hidden="true"><svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="10" y="21" width="28" height="22" rx="5"/><path d="M16 21v-7a8 8 0 0 1 16 0v7"/><circle cx="24" cy="30" r="2"/><path d="M24 32v4"/></svg></span><strong>'+T('האינטרס הסודי שלי','مصلحتي السرّية')+'</strong><span class="reveal-label">'+T('לחצי לחשיפת הכרטיס','اضغطي لكشف البطاقة')+'</span>')+'</button><p class="center muted">'+T('שמרי על הכרטיס בסוד. המשיכי בהתאם להנחיות המדריכה.','حافظي على سرية البطاقة وتابعي وفق تعليمات المرشدة.')+'</p>'+studentDesserts(p.desserts)+'</div>';
@@ -83,6 +153,7 @@ function render(force=false){
  app.innerHTML=state.admin?teacherTeams(state.teams):studentCard(state);
 }
 function accept(s){
+ if(dessertView&&(s.revision!==dessertView.revision||s.stage<0||s.stage===7||s.team!==state?.team))closeDessertView();
  if(!state||state.revision!==s.revision||state.team!==s.team||state.card!==s.card||s.stage<0||s.stage===7)revealed=false;
  state=s;room=s.room||room;render();
 }
@@ -90,6 +161,7 @@ async function authenticate(){await api('teacher.me');authorized=true;render(tru
 async function refresh(){if(busy||(!student&&(!authorized||!room)))return;if(document.hidden)return;busy=true;try{accept(await api(student?(room?'player.state':'player.join'):'teacher.state'));$('#error').textContent=''}catch(e){error(e);if(e.message==='unauthorized'&&!student){authorized=false;loginPanel()}}finally{busy=false}}
 
 app.addEventListener('click',async e=>{
+ const dessert=e.target.closest('[data-dessert-index]');if(dessert){openDessertView(dessert);return;}
  let b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='toggle-card'){revealed=!revealed;render(true);return}
  if(a==='copy'){try{await navigator.clipboard.writeText(invite());b.textContent=T('הועתק','تم النسخ')}catch{prompt(T('העתיקי את הקישור','انسخي الرابط'),invite())}return}
