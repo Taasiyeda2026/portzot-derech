@@ -172,6 +172,18 @@ test('browser integration: teacher distributes cards, students reveal only their
    return assigned;
   }));
   assert.notEqual(pa,pb);
+  await teacher.waitForSelector('.game-dashboard [data-game-clock]');
+  await teacher.click('[data-act=timer_pause]');await teacher.waitForSelector('[data-act=timer_start]');
+  await teacher.click('[data-act=stage_1]');await teacher.waitForFunction(()=>document.querySelector('.game-stages [aria-current="step"]').textContent.includes('משא ומתן'));
+  await teacher.click('.game-dashboard > [data-act=twist]');
+  await Promise.all([a,b].map(p=>p.waitForSelector('.twist-dialog[open]')));
+  for(const p of [a,b]){
+   assert.ok(await p.$eval('.twist-dialog',el=>el.textContent.includes('25%')));
+   assert.ok(await p.$eval('.twist-dialog [data-game-clock]',el=>/^05:|^06:/.test(el.textContent)));
+   await p.click('[data-twist-dismiss]');await p.waitForFunction(()=>!document.querySelector('.twist-dialog').open);
+   assert.ok(await p.$('.participant-screen .twist-reminder'));
+  }
+  await a.reload();await a.waitForSelector('.student-desserts');assert.equal(await a.$('.twist-dialog[open]'),null);assert.ok(await a.$('.twist-reminder'));
   await a.click('.student-desserts [data-dessert-index="0"]');await a.waitForSelector('.dessert-dialog[open]');
   await teacher.click('[data-act=reset]');await teacher.waitForSelector('[data-act=activate]:not([disabled])');
   await a.waitForFunction(()=>!document.querySelector('.secret-card')&&!document.querySelector('.student-desserts')&&!document.querySelector('.dessert-dialog').open);
@@ -181,4 +193,34 @@ test('browser integration: teacher distributes cards, students reveal only their
   await a.waitForFunction(()=>!document.querySelector('.secret-card')&&!document.querySelector('.student-desserts'));
   assert.deepEqual(errors,[]);
  }finally{await browser?.close();await new Promise(r=>server.close(r));await db.close();}
+});
+
+test('shared stage timer and twist event persist, never change assignments, teacher only',async()=>{
+ const {db,rpc}=await database();
+ try{
+  let r=await rpc('teacher.create',owner,null,{expected:2});
+  await rpc('player.join',null,token(1),{code:r.code});await rpc('player.join',null,token(2),{code:r.code});
+  const act=command=>rpc('teacher.control',owner,null,{room:r.room,revision:r.revision,command});
+  const player=()=>rpc('player.state',null,token(1),{room:r.room});
+  r=await act('activate');assert.equal(r.stage,0);assert.equal(r.running,true);assert.equal(r.remaining,300);
+  const original=await player();assert.equal(original.deadline_ms,r.deadline_ms);assert.equal(original.twist_revision,null);
+  await assert.rejects(()=>rpc('teacher.control',other,null,{room:r.room,revision:r.revision,command:'twist'}),/forbidden/);
+  await assert.rejects(()=>rpc('teacher.control',null,token(1),{room:r.room,revision:r.revision,command:'twist'}),/forbidden/);
+  r=await act('timer_pause');assert.equal(r.running,false);assert.equal(r.deadline_ms,null);
+  r=await act('timer_reset');assert.equal(r.remaining,300);assert.equal(r.running,false);
+  r=await act('stage_1');assert.equal(r.stage,1);assert.equal(r.remaining,480);assert.equal(r.running,false);
+  r=await act('timer_start');assert.equal(r.running,true);assert.equal((await player()).deadline_ms,r.deadline_ms);
+  r=await act('twist');assert.equal(r.stage,2);assert.equal(r.remaining,360);assert.equal(r.running,true);
+  const twist=await player();assert.equal(twist.twist_revision,r.revision);assert.equal(twist.deadline_ms,r.deadline_ms);assert.deepEqual(twist.desserts,original.desserts);assert.equal(twist.card,original.card);
+  r=await act('timer_pause');assert.equal(r.twist_revision,twist.twist_revision);
+  r=await act('timer_reset');assert.equal(r.twist_revision,twist.twist_revision);
+  r=await act('stage_3');assert.equal(r.remaining,360);assert.equal(r.twist_revision,twist.twist_revision);
+  r=await act('timer_start');
+  await db.query("update public.conflict_rooms set started=clock_timestamp()-interval '10 minutes' where id=$1",[r.room]);
+  const expired=await player();assert.equal(expired.remaining,0);assert.equal(expired.running,false);
+  r=await act('timer_reset');assert.equal(r.running,false);assert.equal(r.remaining,360);
+  r=await act('reset');assert.equal(r.twist_revision,null);assert.equal((await player()).desserts,undefined);
+  r=await act('activate');assert.equal(r.twist_revision,null);
+  r=await act('close');assert.equal(r.twist_revision,null);assert.equal(r.running,false);
+ }finally{await db.close();}
 });

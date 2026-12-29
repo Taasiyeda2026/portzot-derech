@@ -51,7 +51,8 @@ let dessertView=null,touchStart=null;
 function showDessertView(){
  if(!dessertView)return;
  const {ids,index,zoom}=dessertView,id=ids[index];
- dessertDialog.innerHTML='<div class="dessert-modal"><div class="dessert-modal-head"><div><h2 id="dessert-view-title">'+esc(tr(dessertNames[id]))+'</h2><p class="dessert-position" aria-live="polite">'+T('קינוח ','الحلوى ')+(index+1)+T(' מתוך ',' من ')+ids.length+'</p></div><button type="button" data-view="close" class="dessert-close" aria-label="'+T('סגירה','إغلاق')+'">×</button></div><div class="dessert-image-scroll'+(zoom?' is-zoomed':'')+'"><img class="dessert-large" src="'+cardAsset('dessert',id)+'" alt="'+esc(tr(dessertNames[id]))+'" draggable="false"></div><div class="dessert-modal-controls"><button type="button" data-view="prev" aria-label="'+T('הקינוח הקודם','الحلوى السابقة')+'">→</button><div class="dessert-dots" aria-label="'+T('מיקום בסדרה','الموضع في المجموعة')+'">'+ids.map((v,i)=>'<button type="button" data-view="jump" data-index="'+i+'" aria-label="'+T('קינוח ','الحلوى ')+(i+1)+'" aria-current="'+(i===index?'true':'false')+'">'+(i===index?'●':'○')+'</button>').join('')+'</div><button type="button" data-view="next" aria-label="'+T('הקינוח הבא','الحلوى التالية')+'">←</button></div><div class="dessert-modal-footer"><button type="button" data-view="zoom" aria-pressed="'+zoom+'">'+(zoom?T('הקטנה −','تصغير −'):T('הגדלה +','تكبير +'))+'</button><button type="button" data-view="close">'+T('חזרה למשחק','العودة إلى اللعبة')+'</button></div></div>';
+ dessertDialog.innerHTML='<div class="dessert-modal"><div class="dessert-modal-head"><div><h2 id="dessert-view-title">'+esc(tr(dessertNames[id]))+'</h2><p class="dessert-position" aria-live="polite">'+T('קינוח ','الحلوى ')+(index+1)+T(' מתוך ',' من ')+ids.length+' · '+clockHTML()+'</p></div><button type="button" data-view="close" class="dessert-close" aria-label="'+T('סגירה','إغلاق')+'">×</button></div><div class="dessert-image-scroll'+(zoom?' is-zoomed':'')+'"><img class="dessert-large" src="'+cardAsset('dessert',id)+'" alt="'+esc(tr(dessertNames[id]))+'" draggable="false"></div><div class="dessert-modal-controls"><button type="button" data-view="prev" aria-label="'+T('הקינוח הקודם','الحلوى السابقة')+'">→</button><div class="dessert-dots" aria-label="'+T('מיקום בסדרה','الموضع في المجموعة')+'">'+ids.map((v,i)=>'<button type="button" data-view="jump" data-index="'+i+'" aria-label="'+T('קינוח ','الحلوى ')+(i+1)+'" aria-current="'+(i===index?'true':'false')+'">'+(i===index?'●':'○')+'</button>').join('')+'</div><button type="button" data-view="next" aria-label="'+T('הקינוח הבא','الحلوى التالية')+'">←</button></div><div class="dessert-modal-footer"><button type="button" data-view="zoom" aria-pressed="'+zoom+'">'+(zoom?T('הקטנה −','تصغير −'):T('הגדלה +','تكبير +'))+'</button><button type="button" data-view="close">'+T('חזרה למשחק','العودة إلى اللعبة')+'</button></div></div>';
+ paintClocks();
  const scroll=dessertDialog.querySelector('.dessert-image-scroll');
  scroll.scrollTop=0;
 }
@@ -127,16 +128,72 @@ function lobby(){
 function challengeIntro(){
  return '<section class="panel challenge-intro"><img src="restaurant.webp" alt="'+T('מסעדת עפות לחלל','مطعم نحلّق إلى الفضاء')+'" width="1646" height="928">'+(lang==='ar'?'<div class="translated-title"><h1>'+T('מתכון לקונפליקט','وصفة لتضارب المصالح')+'</h1><h2>'+T('מסעדת ״עפות לחלל״','مطعم «نحلّق إلى الفضاء»')+'</h2></div>':'')+'<div class="intro-copy"><p><strong>'+T('ברוכה הבאה למסעדה הכי מדוברת בחלל!','أهلًا بكِ في أكثر المطاعم التي يتحدّث عنها الجميع في الفضاء!')+'</strong></p><p>'+T('לקראת השקת התפריט החדש, המסעדה מחפשת קינוח דגל מקורי ומפתיע. אתן צוות הקונדיטוריות שנבחר למשימה, אבל יש טוויסט בעלילה...','استعدادًا لإطلاق قائمة الطعام الجديدة، يبحث المطعم عن حلوى مميّزة ومبتكرة ومفاجئة تكون علامةً فارقةً له. أنتنّ فريق صانعات الحلويات الذي اختير لهذه المهمة، لكن هناك مفاجأة في القصة...')+'</p><p>'+T('כל אחת מכן תיכנס לנעליה של דמות אחרת בצוות. בכרטיס הסודי שלך תגלי מי את, מה חשוב לך ואיזה קינוח היית רוצה שייבחר. במהלך המשחק תצטרכי לייצג את הדמות שלך ולשכנע את חברות הצוות להתחשב ברצונות שלה.','ستتقمّص كل واحدة منكنّ دور شخصية مختلفة في الفريق. في بطاقتكِ السرّية ستكتشفين من أنتِ، وما الذي يهمّكِ، وأيّ حلوى ترغبين في اختيارها. خلال اللعبة، ستمثّلين شخصيتكِ وتحاولين إقناع زميلاتكِ بمراعاة رغباتها.')+'</p><p>'+T('ומה מסתתר בכרטיסים של חברות הצוות? את זה תצטרכי לגלות במהלך המשחק...','وماذا تخفي بطاقات زميلاتكِ في الفريق؟ هذا ما ستكتشفينه خلال اللعبة...')+'</p><div class="intro-section"><h2>'+T('האתגר שלכן','تحدّيكنّ')+'</h2><p>'+T('לבחור קינוח אחד מתוך שלושת הקינוחים שקיבלתן ולהגיע להחלטה שכולכן מסכימות עליה.','اختيار حلوى واحدة من الحلويات الثلاث التي حصلتنّ عليها والتوصّل إلى قرار توافقن عليه جميعًا.')+'</p></div><div class="intro-section"><h2>'+T('איך מתחילים?','كيف نبدأ؟')+'</h2><p>'+T('מצאי את הצוות שלך והתיישבי עם חברות הצוות. פתחי את הכרטיס הסודי, קראי אותו בשקט ואל תראי אותו לאף אחת.','اعثري على فريقكِ واجلسي مع زميلاتكِ. افتحي بطاقتكِ السرّية واقرئيها بصمت ولا تريها لأيّ واحدة.')+'</p><p>'+T('המתיני להנחיית המדריכה לתחילת האתגר.','انتظري تعليمات المرشدة لبدء التحدّي.')+'</p></div></div></section>';
 }
+const gameStages=[
+ {name:['הבחירה האישית','الاختيار الشخصي'],minutes:5,task:['קראי את האינטרס הסודי ובחרי את הקינוח המתאים לדמות שלך. עדיין לא משתפות.','اقرئي مصلحتكِ السرّية واختاري الحلوى الأنسب لشخصيتكِ. لا تشاركي اختياركِ بعد.']},
+ {name:['משא ומתן','التفاوض'],minutes:8,task:['כל אחת מציגה את בחירתה ומנמקת. נסו להגיע להחלטה משותפת בלי לחשוף את הכרטיסים.','تعرض كل واحدة اختيارها وتبرّره. حاولن التوصّل إلى قرار مشترك دون كشف البطاقات.']},
+ {name:['תפנית בעלילה','مفاجأة في القصة'],minutes:6,task:['בחנו מחדש את ההחלטה בהתאם לדרישות החדשות של המסעדה.','أعدن النظر في قراركنّ وفق المتطلّبات الجديدة للمطعم.']},
+ {name:['רגע החשיפה','لحظة الكشف'],minutes:6,task:['חשפו את האינטרסים שלכן ושוחחו על הדרך שבה קיבלתן את ההחלטה.','اكشفن عن مصالحكنّ وتحدّثن عن كيفية التوصّل إلى القرار.']}
+];
+let clockAnchor=0,clockBase=0,clockRunning=false;
+const remainingMs=()=>Math.max(0,clockBase-(clockRunning?performance.now()-clockAnchor:0));
+const clockText=()=>{const n=Math.ceil(remainingMs()/1000);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
+function syncClock(s){
+ clockAnchor=performance.now();clockRunning=Boolean(s.running);
+ clockBase=clockRunning&&Number.isFinite(s.deadline_ms)&&Number.isFinite(s.server_ms)?Math.max(0,s.deadline_ms-s.server_ms):Math.max(0,Number(s.remaining)||0)*1000;
+}
+function paintClocks(){
+ const zero=remainingMs()<=0;
+ document.querySelectorAll('[data-game-clock]').forEach(el=>{el.textContent=clockText();el.classList.toggle('time-up',zero)});
+ document.querySelectorAll('[data-clock-status]').forEach(el=>{el.textContent=zero?T('הזמן הסתיים','انتهى الوقت'):clockRunning?T('הטיימר פועל','المؤقّت يعمل'):T('מושהה','متوقّف مؤقتًا')});
+ const control=app.querySelector('[data-timer-control]');
+ if(control){const running=clockRunning&&!zero;control.dataset.act=running?'timer_pause':'timer_start';control.textContent=running?T('השהיה','إيقاف مؤقت'):T('הפעלה','تشغيل');control.disabled=zero;}
+}
+const clockHTML=()=>'<span class="game-clock" data-game-clock dir="ltr">'+clockText()+'</span>';
+const activeStage=()=>gameStages[state?.stage]||gameStages[0];
+function twistContent(){
+ return '<p>'+T('הביקוש לקינוח שלכן צפוי להיות גבוה במיוחד. הנהלת המסעדה מציבה בפניכן דרישות חדשות:','من المتوقّع أن يكون الطلب على حلواكنّ مرتفعًا جدًا. تضع إدارة المطعم أمامكنّ متطلّبات جديدة:')+'</p><ul><li>'+T('הפחיתו את עלות ההכנה ב־25%.','خفّضن تكلفة التحضير بنسبة 25%.')+'</li><li>'+T('קצרו את זמן ההכנה.','قلّصن وقت التحضير.')+'</li><li>'+T('שמרו על הייחודיות של הקינוח.','حافظن على تميّز الحلوى.')+'</li></ul><p>'+T('האם תישארו עם הקינוח שבחרתן או שתשנו את ההחלטה?','هل ستبقين على الحلوى التي اخترتنّها أم ستغيّرن القرار؟')+'</p>';
+}
+function twistReminder(){
+ return state?.twist_revision!=null?'<section class="twist-reminder"><h3>'+T('תפנית בעלילה!','مفاجأة في القصة!')+'</h3>'+twistContent()+'</section>':'';
+}
+function studentStage(){
+ const s=activeStage();
+ return '<section class="student-stage"><div><span class="stage-kicker">'+T('שלב ','المرحلة ')+(state.stage+1)+T(' מתוך 4',' من 4')+'</span><h2>'+tr(s.name)+'</h2></div>'+clockHTML()+'<p>'+tr(s.task)+'</p><span class="stage-status" data-clock-status></span></section>';
+}
+function teacherDashboard(teams){
+ const stage=activeStage();
+ return '<section class="panel game-dashboard"><h1>'+T('מתכון לקונפליקט','وصفة لتضارب المصالح')+'</h1><div class="game-metrics">'+[[state.expected,T('משתתפות','مشاركات')],[teams.length,T('צוותים','فرق')],[state.joined+'/'+state.expected,T('הצטרפו','انضممن')]].map(([n,label])=>'<div><strong dir="ltr">'+n+'</strong><span>'+label+'</span></div>').join('')+'</div><div class="game-timer-panel"><span class="stage-kicker">'+T('שלב ','المرحلة ')+(state.stage+1)+T(' מתוך 4',' من 4')+'</span><h2>'+tr(stage.name)+'</h2>'+clockHTML()+'<span data-clock-status class="stage-status"></span><div class="timer-actions">'+btn('timer_reset',T('איפוס הטיימר','إعادة ضبط المؤقّت'))+'<button type="button" data-timer-control data-act="timer_start">'+T('הפעלה','تشغيل')+'</button></div></div><div class="game-stages">'+gameStages.map((item,i)=>'<button type="button" data-act="'+(i===2?'twist':'stage_'+i)+'" '+(i===state.stage?'disabled aria-current="step"':'')+'><strong>'+(i+1)+'. '+tr(item.name)+'</strong><span>'+item.minutes+T(' דקות',' دقائق')+'</span></button>').join('')+'</div>'+btn('twist',T('⚡ הפעלת הטוויסט','⚡ إطلاق المفاجأة'),state.stage===2)+twistReminder()+'</section>';
+}
+// The twist is a persisted server event; dismissing it is local to each device.
+const twistDialog=document.createElement('dialog');
+twistDialog.className='twist-dialog';twistDialog.setAttribute('aria-labelledby','twist-title');document.body.append(twistDialog);
+let displayedTwist=null;
+const twistKey=()=>state?.twist_revision==null?null:'conflict:twist:'+state.room+':'+state.twist_revision;
+function maybeShowTwist(){
+ if(!student)return;
+ const key=state?.stage>=2&&state.stage<=3?twistKey():null;
+ if(!key){if(twistDialog.open)twistDialog.close();return;}
+ if(displayedTwist===key&&twistDialog.open)return;
+ if(sessionStorage.getItem(key)==='seen')return;
+ if(dessertDialog.open)closeDessertView();
+ displayedTwist=key;
+ twistDialog.innerHTML='<div class="twist-modal"><div class="twist-kicker">'+T('הודעה מהנהלת המסעדה','رسالة من إدارة المطعم')+'</div><h2 id="twist-title">'+T('⚡ תפנית בעלילה!','⚡ مفاجأة في القصة!')+'</h2>'+twistContent()+clockHTML()+'<button type="button" data-twist-dismiss>'+T('הבנתי, חוזרת לצוות','فهمت، أعود إلى فريقي')+'</button></div>';
+ if(!twistDialog.open)twistDialog.showModal();
+ twistDialog.querySelector('button').focus({preventScroll:true});paintClocks();
+}
+twistDialog.addEventListener('click',e=>{if(e.target.closest('[data-twist-dismiss]'))twistDialog.close()});
+twistDialog.addEventListener('close',()=>{if(displayedTwist)sessionStorage.setItem(displayedTwist,'seen');displayedTwist=null});
+
 function studentDesserts(ids){
  const previews=teamDesserts(ids);
  return previews?'<section class="panel student-desserts"><h2>'+T('הקינוחים של הצוות שלך','حلويات فريقكِ')+'</h2><p>'+T('לחצי על קינוח כדי להגדיל את הכרטיס. אפשר לעבור בין שלושת הקינוחים ולחזור למשחק.','اضغطي على الحلوى لتكبير بطاقتها. يمكنكِ التنقّل بين الحلويات الثلاث والعودة إلى اللعبة.')+'</p>'+previews+'</section>':'';
 }
 function studentCard(p){
- return '<div class="participant-screen">'+challengeIntro()+'<section class="team-number"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>'+T('הצוות שלך','فريقكِ')+'</span><strong>'+String(p.team).padStart(2,'0')+'</strong></section><button type="button" class="secret-card '+(revealed?'is-revealed':'')+'" data-act="toggle-card" aria-expanded="'+revealed+'">'+(revealed?cardHTML(p.card)+'<span>'+T('לחצי להסתרת הכרטיס','اضغطي لإخفاء البطاقة')+'</span>':'<span class="secret-lock" aria-hidden="true"><svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="10" y="21" width="28" height="22" rx="5"/><path d="M16 21v-7a8 8 0 0 1 16 0v7"/><circle cx="24" cy="30" r="2"/><path d="M24 32v4"/></svg></span><strong>'+T('האינטרס הסודי שלי','مصلحتي السرّية')+'</strong><span class="reveal-label">'+T('לחצי לחשיפת הכרטיס','اضغطي لكشف البطاقة')+'</span>')+'</button><p class="center muted">'+T('שמרי על הכרטיס בסוד. המשיכי בהתאם להנחיות המדריכה.','حافظي على سرية البطاقة وتابعي وفق تعليمات المرشدة.')+'</p>'+studentDesserts(p.desserts)+'</div>';
+ return '<div class="participant-screen">'+studentStage()+challengeIntro()+'<section class="team-number"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>'+T('הצוות שלך','فريقكِ')+'</span><strong>'+String(p.team).padStart(2,'0')+'</strong></section><button type="button" class="secret-card '+(revealed?'is-revealed':'')+'" data-act="toggle-card" aria-expanded="'+revealed+'">'+(revealed?cardHTML(p.card)+'<span>'+T('לחצי להסתרת הכרטיס','اضغطي لإخفاء البطاقة')+'</span>':'<span class="secret-lock" aria-hidden="true"><svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="10" y="21" width="28" height="22" rx="5"/><path d="M16 21v-7a8 8 0 0 1 16 0v7"/><circle cx="24" cy="30" r="2"/><path d="M24 32v4"/></svg></span><strong>'+T('האינטרס הסודי שלי','مصلحتي السرّية')+'</strong><span class="reveal-label">'+T('לחצי לחשיפת הכרטיס','اضغطي لكشف البطاقة')+'</span>')+'</button><p class="center muted">'+T('שמרי על הכרטיס בסוד. המשיכי בהתאם להנחיות המדריכה.','حافظي على سرية البطاقة وتابعي وفق تعليمات المرشدة.')+'</p>'+twistReminder()+studentDesserts(p.desserts)+'</div>';
 }
 function teacherTeams(teams,resetAct='reset',closeAct='close'){
  const assigned=teams.every(t=>Array.isArray(t.desserts)&&t.desserts.length===3);
- return '<section class="panel"><h2>'+T('חלוקת הצוותים','تقسيم الفرق')+'</h2><div class="grid">'+teams.map(t=>'<div class="team">'+T('צוות','فريق')+' '+t.id+' · '+t.size+teamDesserts(t.desserts)+'</div>').join('')+'</div><p>'+(assigned?T('החלוקה הושלמה. שלושת כרטיסי הקינוחים מופיעים גם אצל כל משתתפת בצוות. אפשר להיעזר בכרטיסים מודפסים ולהמשיך בהנחיית הפעילות בכיתה.','اكتمل التقسيم. تظهر بطاقات الحلويات الثلاث أيضًا لدى كل مشاركة في الفريق. يمكنكِ الاستعانة بالبطاقات المطبوعة ومتابعة إرشاد النشاط في الصف.'):T('לחדר הזה טרם שויכו קינוחים. איפוס החלוקה יאפשר חלוקה חדשה לאחר עדכון המערכת.','لم تُخصّص حلويات لهذه الغرفة بعد. تتيح إعادة التقسيم تخصيصًا جديدًا بعد تحديث النظام.'))+'</p><div class="row">'+btn(resetAct,T('איפוס החלוקה','إعادة التقسيم'))+btn(closeAct,T('סגירת המשחק','إغلاق اللعبة'))+'</div></section>';
+ return teacherDashboard(teams)+'<section class="panel teacher-teams"><h2>'+T('חלוקת הצוותים','تقسيم الفرق')+'</h2><div class="grid">'+teams.map(t=>'<div class="team"><div class="team-heading"><strong>'+T('צוות','فريق')+' '+String(t.id).padStart(2,'0')+'</strong><span>'+t.size+T(' משתתפות',' مشاركات')+'</span></div>'+teamDesserts(t.desserts)+'</div>').join('')+'</div><p>'+(assigned?T('החלוקה הושלמה. שלושת כרטיסי הקינוחים מופיעים גם אצל כל משתתפת בצוות. אפשר להיעזר בכרטיסים מודפסים ולהמשיך בהנחיית הפעילות בכיתה.','اكتمل التقسيم. تظهر بطاقات الحلويات الثلاث أيضًا لدى كل مشاركة في الفريق. يمكنكِ الاستعانة بالبطاقات المطبوعة ومتابعة إرشاد النشاط في الصف.'):T('לחדר הזה טרם שויכו קינוחים. איפוס החלוקה יאפשר חלוקה חדשה לאחר עדכון המערכת.','لم تُخصّص حلويات لهذه الغرفة بعد. تتيح إعادة التقسيم تخصيصًا جديدًا بعد تحديث النظام.'))+'</p><div class="row">'+btn(resetAct,T('איפוס החלוקה','إعادة التقسيم'))+btn(closeAct,T('סגירת המשחק','إغلاق اللعبة'))+'</div></section>';
 }
 function closed(admin,newAct='new'){
  return '<section class="panel center"><h1>'+T('המשחק הסתיים','انتهت اللعبة')+'</h1>'+(admin?btn(newAct,T('משחק חדש','لعبة جديدة')):'')+'</section>';
@@ -146,16 +203,18 @@ function render(force=false){
  if(!room&&!student){home();return}
  if(!state){app.innerHTML='<section class="panel center">'+T('מתחברות למשחק…','جارٍ الاتصال باللعبة…')+'</section>';return}
  const phase=state.stage===7?7:state.stage<0?-1:0;
- const k=JSON.stringify([lang,phase,state.revision,state.team,state.joined,state.expected,state.card,state.teams,state.desserts,revealed]);
- if(!force&&k===last)return;last=k;
+ const k=JSON.stringify([lang,phase,state.stage,state.revision,state.team,state.joined,state.expected,state.card,state.teams,state.desserts,state.twist_revision,revealed]);
+ document.body.classList.toggle('teacher-active',Boolean(state.admin&&phase===0));
+ if(!force&&k===last){paintClocks();return;}last=k;
  if(phase===-1){lobby();return}
  if(phase===7){app.innerHTML=closed(state.admin);return}
- app.innerHTML=state.admin?teacherTeams(state.teams):studentCard(state);
+ app.innerHTML=state.admin?teacherTeams(state.teams):studentCard(state);paintClocks();
 }
 function accept(s){
- if(dessertView&&(s.revision!==dessertView.revision||s.stage<0||s.stage===7||s.team!==state?.team))closeDessertView();
- if(!state||state.revision!==s.revision||state.team!==s.team||state.card!==s.card||s.stage<0||s.stage===7)revealed=false;
- state=s;room=s.room||room;render();
+ const assignmentChanged=!state||state.room!==s.room||state.team!==s.team||state.card!==s.card||JSON.stringify(state.desserts)!==JSON.stringify(s.desserts)||JSON.stringify(state.teams)!==JSON.stringify(s.teams);
+ if(dessertView&&(assignmentChanged||s.stage<0||s.stage===7))closeDessertView();
+ if(assignmentChanged||s.stage<0||s.stage===7||state?.stage<0)revealed=false;
+ syncClock(s);state=s;room=s.room||room;render();maybeShowTwist();paintClocks();
 }
 async function authenticate(){await api('teacher.me');authorized=true;render(true);if(room)await refresh()}
 async function refresh(){if(busy||(!student&&(!authorized||!room)))return;if(document.hidden)return;busy=true;try{accept(await api(student?(room?'player.state':'player.join'):'teacher.state'));$('#error').textContent=''}catch(e){error(e);if(e.message==='unauthorized'&&!student){authorized=false;loginPanel()}}finally{busy=false}}
@@ -174,4 +233,4 @@ app.addEventListener('click',async e=>{
  }catch(e){error(e)}finally{busy=false}
 });
 if(student){render(true);refresh()}else{render(true);if(sessionStorage.getItem('inspiration-teacher-access'))authenticate().catch(error)}
-pollTimer=setInterval(refresh,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+pollTimer=setInterval(refresh,2000);setInterval(paintClocks,250);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
