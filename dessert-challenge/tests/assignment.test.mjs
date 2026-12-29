@@ -121,13 +121,13 @@ test('browser integration: teacher distributes cards, students reveal only their
   await Promise.all([a.goto(invite),b.goto(invite)]);
   await teacher.waitForSelector('[data-act=activate]:not([disabled])');
   await teacher.click('[data-act=activate]');await teacher.waitForSelector('.team-desserts');
-  assert.equal(await teacher.$eval('.team-desserts img',els=>els.length),3);
-  const teacherDesserts=await teacher.$eval('.team-desserts img',els=>els.map(x=>x.getAttribute('src')));
+  assert.equal(await teacher.$$eval('.team-desserts img',els=>els.length),3);
+  const teacherDesserts=await teacher.$$eval('.team-desserts img',els=>els.map(x=>x.getAttribute('src')));
   const [pa,pb]=await Promise.all([a,b].map(async p=>{
    await p.waitForSelector('.secret-card');
    await p.waitForSelector('.student-desserts');
-   assert.deepEqual(await p.$eval('.student-desserts img',els=>els.map(x=>x.getAttribute('src'))),teacherDesserts);
-   assert.deepEqual(await p.$eval('.student-desserts a',els=>els.map(x=>x.getAttribute('href'))),teacherDesserts);
+   assert.deepEqual(await p.$$eval('.student-desserts img',els=>els.map(x=>x.getAttribute('src'))),teacherDesserts);
+   assert.deepEqual(await p.$$eval('.student-desserts a',els=>els.map(x=>x.getAttribute('href'))),teacherDesserts);
    assert.equal(await p.$('.interest-art'),null);
    assert.equal(await p.$eval('.secret-card',el=>el.getAttribute('aria-expanded')),'false');
    await p.click('.secret-card');await p.waitForSelector('.interest-card');
@@ -138,7 +138,7 @@ test('browser integration: teacher distributes cards, students reveal only their
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
    await p.click('.secret-card');assert.equal(await p.$('.interest-art'),null);
    await p.reload();await p.waitForSelector('.secret-card');
-   assert.deepEqual(await p.$eval('.student-desserts img',els=>els.map(x=>x.getAttribute('src'))),teacherDesserts);
+   assert.deepEqual(await p.$$eval('.student-desserts img',els=>els.map(x=>x.getAttribute('src'))),teacherDesserts);
    assert.equal(await p.$('.interest-art'),null);
    await p.click('.secret-card');await p.waitForSelector('.interest-art');
    assert.equal(await p.$eval('.interest-art',img=>img.getAttribute('src')),assigned);
