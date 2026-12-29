@@ -1,0 +1,27 @@
+name: Conflict game checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'dessert-challenge/**'
+      - 'supabase/migrations/*conflict*'
+      - 'supabase/functions/dessert-challenge/**'
+      - '.github/workflows/conflict.yml'
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: node --check dessert-challenge/app.js
+      - run: node --test dessert-challenge/tests/*.test.mjs

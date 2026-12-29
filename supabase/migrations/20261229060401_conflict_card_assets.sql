@@ -3,6 +3,7 @@ alter table public.conflict_players drop constraint conflict_players_card_check;
 alter table public.conflict_players add constraint conflict_players_card_check check(card between 1 and 8);
 alter table public.conflict_rooms add column card_plan_version integer not null default 1 check(card_plan_version in (1,2));
 alter table public.conflict_rooms alter column card_plan_version set default 2;
+alter table public.conflict_rooms add column team_plan_ids integer[];
 create or replace function public.conflict_rpc(p_action text,p_actor uuid,p_token text,p_payload jsonb)
 returns jsonb language plpgsql security invoker set search_path='' as $$
 declare
@@ -10,8 +11,9 @@ declare
  staff public.users;
  p public.conflict_players;
  n int; k int; i int; j int; sz int; ix int:=1;
- ts text[]; ids int[]; plan_idx int;
- sets int[][]:=array[array[1,2,3,4],array[3,6,7,8],array[2,4,6,7],array[1,4,5,7],array[1,2,3,4],array[2,4,6,7],array[1,4,5,7],array[1,2,3,4],array[3,6,7,8]];
+ ts text[]; ids int[]; plan_idx int; plan_cycle int[];
+ -- Preserve the proposed interest sets; order the contrasting interests first for small teams.
+ sets int[][]:=array[array[1,2,3,4],array[3,6,8,7],array[2,7,4,6],array[1,5,7,4],array[3,4,1,2],array[2,7,6,4],array[1,5,4,7],array[3,4,1,2],array[3,6,8,7]];
  dessert_sets int[][]:=array[array[1,2,3],array[4,5,6],array[7,2,8],array[1,4,10],array[3,9,11],array[5,12,4],array[7,11,6],array[10,8,9],array[1,12,8]];
  result jsonb; c text; cmd text; left_sec int;
  dur int[]:=array[180,120,300,300,300,420,180,0];
@@ -64,11 +66,22 @@ begin
       if r.stage<>-1 or n<>r.expected or n not between 1 and 35 then raise exception 'not_ready'; end if;
       k:=case when n=5 then 2 else greatest(1,n/3) end;
       select array_agg(token order by random()) into ts from public.conflict_players where room_id=r.id;
+      -- Shuffle without replacement for the first nine teams; repeat only if necessary.
+      select array_agg(v order by random()) into r.team_plan_ids from generate_series(1,9) v;
+      if k>9 then
+       select array_agg(v order by random()) into plan_cycle from generate_series(1,9) v where v<>r.team_plan_ids[9];
+       r.team_plan_ids:=r.team_plan_ids||plan_cycle;
+      end if;
+      r.team_plan_ids:=r.team_plan_ids[1:k];
       for i in 1..k loop
        sz:=n/k+case when i<=n%k then 1 else 0 end;
-       plan_idx:=1+(i-1)%9;
+       plan_idx:=r.team_plan_ids[i];
        ids:=array[sets[plan_idx][1],sets[plan_idx][2],sets[plan_idx][3],sets[plan_idx][4]];
-       if sz=2 then ids:=ids[1:2]; end if;
+       if sz=1 then
+        ids:=array[ids[1+floor(random()*4)::int]];
+       else
+        ids:=ids[1:sz];
+       end if;
        select array_agg(v order by random()) into ids from unnest(ids) v;
        for j in 1..sz loop
         update public.conflict_players set team=i,card=ids[j] where room_id=r.id and token=ts[ix];
@@ -79,15 +92,15 @@ begin
      when 'reset' then
       if r.stage not between 0 and 6 then raise exception 'invalid_phase'; end if;
       update public.conflict_players set team=null,card=null where room_id=r.id;
-      r.stage:=-1;r.remaining:=0;r.started:=null;r.hat:=0;
+      r.stage:=-1;r.remaining:=0;r.started:=null;r.hat:=0;r.team_plan_ids:=null;
      when 'close' then
       if r.stage=7 then raise exception 'invalid_phase'; end if;
       update public.conflict_players set team=null,card=null where room_id=r.id;
-      r.stage:=7;r.remaining:=0;r.started:=null;r.hat:=0;
+      r.stage:=7;r.remaining:=0;r.started:=null;r.hat:=0;r.team_plan_ids:=null;
      else raise exception 'invalid_request';
     end case;
     r.revision:=r.revision+1;
-    update public.conflict_rooms set expected=r.expected,stage=r.stage,hat=r.hat,remaining=r.remaining,started=r.started,revision=r.revision,card_plan_version=r.card_plan_version where id=r.id;
+    update public.conflict_rooms set expected=r.expected,stage=r.stage,hat=r.hat,remaining=r.remaining,started=r.started,revision=r.revision,card_plan_version=r.card_plan_version,team_plan_ids=r.team_plan_ids where id=r.id;
    elsif p_action<>'teacher.state' then raise exception 'invalid_request';
    end if;
   else
@@ -102,7 +115,7 @@ begin
  end if;
  result:=jsonb_build_object('room',r.id,'stage',r.stage,'hat',r.hat,'revision',r.revision,'remaining',greatest(0,r.remaining-coalesce(floor(extract(epoch from clock_timestamp()-r.started))::int,0)),'running',r.started is not null,'admin',is_staff);
  if is_staff then
-  return result||jsonb_build_object('code',r.code,'expected',r.expected,'joined',(select count(*) from public.conflict_players where room_id=r.id),'teams',coalesce((select jsonb_agg(jsonb_build_object('id',x.team,'size',x.sz)||case when r.card_plan_version=2 then jsonb_build_object('desserts',to_jsonb(array[dessert_sets[1+((x.team)-1)%9][1],dessert_sets[1+((x.team)-1)%9][2],dessert_sets[1+((x.team)-1)%9][3]])) else '{}'::jsonb end order by x.team) from (select team,count(*) sz from public.conflict_players where room_id=r.id and team is not null group by team) x),'[]'::jsonb));
+  return result||jsonb_build_object('code',r.code,'expected',r.expected,'joined',(select count(*) from public.conflict_players where room_id=r.id),'teams',coalesce((select jsonb_agg(jsonb_build_object('id',x.team,'size',x.sz)||case when r.card_plan_version=2 then jsonb_build_object('desserts',to_jsonb(array[dessert_sets[r.team_plan_ids[x.team]][1],dessert_sets[r.team_plan_ids[x.team]][2],dessert_sets[r.team_plan_ids[x.team]][3]])) else '{}'::jsonb end order by x.team) from (select team,count(*) sz from public.conflict_players where room_id=r.id and team is not null group by team) x),'[]'::jsonb));
  end if;
  return result||case when r.stage between 0 and 6 then jsonb_build_object('team',p.team,'card',p.card) else '{}'::jsonb end;
 end $$;
