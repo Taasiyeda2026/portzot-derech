@@ -234,3 +234,15 @@ export function mountPosterNavigation(flush) {
   document.body.prepend(nav);
   return show;
 }
+
+// Reuse the central poster's private, content-addressed image client.
+export async function journeyMedia() {
+  const activeGroup = session();
+  if (!activeGroup || !configuration) throw Error('denied');
+  const { projectMedia } = await import(new URL('modules/biomimicry/media.js', RUNTIME).href);
+  return projectMedia({
+    access: { program: COURSE, session: activeGroup.session },
+    poster: { id: activeGroup.id },
+    runtime: { url: PROJECT, publishableKey: await configuration },
+  }, false);
+}

@@ -1,0 +1,152 @@
+-- Local additive extension. Keep operational data behind the existing workspace RPC.
+create table if not exists central_poster_private.journey_meetings (
+ activity text not null, meeting smallint check(meeting between 6 and 13),
+ opened timestamptz not null default now(), actor uuid not null, primary key(activity,meeting)
+);
+create table if not exists central_poster_private.journey_versions (
+ poster uuid references central_poster_private.research_groups(poster_id),
+ stage smallint check(stage between 7 and 14), version bigint not null,
+ payload jsonb not null, source jsonb not null, saved timestamptz not null default now(),
+ primary key(poster,stage,version)
+);
+create table if not exists central_poster_private.journey_assignments (
+ activity text not null, reviewer uuid primary key references central_poster_private.research_groups(poster_id),
+ recipient uuid unique not null references central_poster_private.research_groups(poster_id),
+ snapshot jsonb not null, delivered jsonb, check(reviewer<>recipient)
+);
+alter table central_poster_private.journey_meetings enable row level security;
+alter table central_poster_private.journey_versions enable row level security;
+alter table central_poster_private.journey_assignments enable row level security;
+revoke all on central_poster_private.journey_meetings,central_poster_private.journey_versions,central_poster_private.journey_assignments from public,anon,authenticated;
+
+create or replace function central_poster_private.journey_state(pid uuid)
+returns jsonb language plpgsql stable set search_path=pg_catalog,central_poster_private as $$
+declare g research_groups; m int; d jsonb; r jsonb; v jsonb; a journey_assignments; incoming jsonb;
+ go_ok boolean; research_ok boolean; visual_ok boolean; base jsonb; result jsonb; complete_count int;
+begin
+ select * into strict g from research_groups where poster_id=pid and program='portzot-derech';
+ select max(meeting) into m from journey_meetings where activity=g.activity_row_id;
+ if m is null then return null; end if;
+ select coalesce(jsonb_object_agg(stage,jsonb_build_object('data',payload,'version',version,'source',source)),'{}')
+ into d from (select distinct on(stage) * from journey_versions where poster=pid order by stage,version desc) j;
+ base:=coalesce(g.portzot_card,'{}');
+ go_ok:=coalesce(portzot_card_status(base)='completed' and base->>'team_decision'='go'
+  and base->>'decision_change' in ('keep','refine') and btrim(base->>'decision_reason')<>''
+  and (base->>'decision_change'='keep' or btrim(base->>'decision_change_note')<>'')
+  and d#>'{7,data}'=base,false);
+ r:=d#>'{8,data}'; v:=d#>'{9,data}';
+ select count(*) into complete_count from generate_series(1,3) i where r->>('status'||i)='done';
+ research_ok:=coalesce(go_ok and d#>'{8,source,card}'=base and r->>'approved'='yes'
+  and btrim(r->>'question')<>'' and btrim(r->>'findings')<>'' and complete_count>0 and not exists(
+   select from generate_series(1,3) i where not coalesce(case r->>('status'||i)
+    when 'done' then btrim(r->>('action'||i))<>'' and btrim(r->>('source'||i))<>''
+    when 'missing' then btrim(r->>('reason'||i))<>''
+    when 'not_done' then btrim(r->>('reason'||i))<>'' else false end,false)),false);
+ visual_ok:=coalesce(research_ok and d#>'{9,source,card}'=base and d#>'{9,source,research}'=r
+  and v->>'plan'='yes' and v->>'quality'='yes' and btrim(v->>'style')<>''
+  and case base->>'product_type' when 'digital' then v->>'route' in ('app','website')
+    else v->>'route'=base->>'product_type' end
+  and (v->>'route'<>'website' or btrim(v->>'flow')<>'')
+  and not exists(select from generate_series(1,case when v->>'route'='physical' then 2 else 3 end) i
+   where not coalesce(length(v->>('image'||i))=64 and btrim(v->>('prompt'||i))<>'',false)),false);
+ select * into a from journey_assignments where reviewer=pid;
+ select delivered into incoming from journey_assignments where recipient=pid;
+ result:=jsonb_build_object('meeting',m,'drafts',d,'go',go_ok,'research',research_ok,
+ 'partial',research_ok and complete_count<3,'visual',visual_ok,'snapshot',a.snapshot,
+ 'sent',a.delivered is not null,'received',incoming,
+ 'available',jsonb_build_array(m>=8 and go_ok,m>=8 and research_ok,m>=9 and a.snapshot is not null,
+ m>=9 and incoming is not null,m>=10 and go_ok,m>=11 and go_ok,m>=12));
+ return result;
+end $$;
+
+create or replace function central_poster_private.journey_manage(action text,p jsonb)
+returns jsonb language plpgsql set search_path=pg_catalog,central_poster_private as $$
+declare aid text:=p->>'activityId'; authz jsonb; m int; t timestamptz; n int;
+begin
+ if auth.uid() is null or p->>'program' is distinct from 'portzot-derech' then return '{"error":"denied"}'; end if;
+ authz:=public.research_group_workspace('list',p);
+ if authz is null or authz ? 'error' or not exists(select from research_groups where activity_row_id=aid and program='portzot-derech') then return '{"error":"denied"}'; end if;
+ perform pg_advisory_xact_lock(hashtextextended(aid,0));
+ if action='journey_open' then
+  if coalesce(p->>'meeting','') !~ '^([6-9]|1[0-3])$' then return '{"error":"invalid"}'; end if;
+  insert into journey_meetings(activity,meeting,actor) values(aid,(p->>'meeting')::int,auth.uid()) on conflict do nothing;
+ end if;
+ select meeting,opened into m,t from journey_meetings where activity=aid order by meeting desc limit 1;
+ if action='journey_assign' and not exists(select from journey_assignments where activity=aid) then
+  if coalesce(m,0)<9 then return '{"error":"locked"}'; end if;
+  with eligible as materialized (
+   select poster_id,group_no,portzot_card c,journey_state(poster_id) j from research_groups
+   where program='portzot-derech' and activity_row_id=aid and journey_state(poster_id)->>'visual'='true'
+   order by group_no,poster_id for update
+  ), ring as (select *,coalesce(lead(poster_id) over w,first_value(poster_id) over w) recipient
+    from eligible window w as (order by group_no,poster_id))
+  insert into journey_assignments(activity,reviewer,recipient,snapshot)
+  select aid,r.poster_id,e.poster_id,jsonb_build_object('card',(select jsonb_object_agg(key,value) from jsonb_each(e.c)
+    where key in ('product_name','problem','audience','solution','essential_1','essential_2','essential_3','flow_1','flow_2','flow_3','flow_4','flow_5','flow_6','input_data','processing','output_data')),
+    'research',jsonb_build_object('question',e.j#>'{drafts,8,data,question}','findings',e.j#>'{drafts,8,data,findings}'),'version',e.j#>'{drafts,9,version}')
+    from ring r join eligible e on e.poster_id=r.recipient where r.poster_id<>r.recipient;
+  get diagnostics n=row_count;
+  if n<2 then return '{"error":"insufficient"}'; end if;
+ end if;
+ return jsonb_build_object('meeting',m,'opened',t,'groups',(select coalesce(jsonb_agg(jsonb_build_object(
+ 'number',group_no,'go',j->'go','research',j->'research','partial',j->'partial','visual',j->'visual','assigned',j->'snapshot' is not null and j->'snapshot'<>'null'::jsonb,'sent',j->'sent') order by group_no),'[]')
+ from (select group_no,journey_state(poster_id) j from research_groups where activity_row_id=aid and program='portzot-derech') q));
+end $$;
+
+create or replace function central_poster_private.journey_save(pid uuid,p jsonb)
+returns jsonb language plpgsql set search_path=pg_catalog,central_poster_private as $$
+declare g research_groups; j jsonb; step int; body jsonb:=p->'data'; src jsonb; ref text; valid boolean; pattern text;
+begin
+ select * into strict g from research_groups where poster_id=pid and program='portzot-derech' for update;
+ j:=journey_state(pid);
+ if j is null or coalesce(p->>'step','') !~ '^([7-9]|1[0-4])$' then return '{"error":"locked"}'; end if;
+ step:=(p->>'step')::int;
+ if (step=7 and (j->>'meeting')::int<7) or (step>7 and j->'available'->(step-8) is distinct from 'true'::jsonb)
+ then return '{"error":"locked"}'; end if;
+ if step=10 and j->>'sent'='true' and p->>'send'='yes' and body=j#>'{drafts,10,data}' then
+  return jsonb_build_object('version',g.version,'journey',j); end if;
+ if step=10 and j->>'sent'='true' then return '{"error":"locked"}'; end if;
+ if g.version::text is distinct from p->>'version' then return '{"error":"conflict"}'; end if;
+ pattern:=case step
+ when 7 then '^confirm$'
+ when 8 then '^(question|approved|findings|(status|action|source|date|reason)[1-3])$'
+ when 9 then '^(route|style|colors|flow|plan|quality|interface|visual[1-9]|(image|prompt|gap)[1-3])$'
+ when 10 then '^(rating[1-6]|strength|gap|suggestion)$'
+ when 11 then '^(decision|reason|task|owner|due|target|change|effect|state)[12]$'
+ when 12 then '^(model|period|evidence|conclusion|source|vary|alternative|fixed|unit|produced|sold|price|users|paying|rate|months|service|funding)$'
+ when 13 then '^(primary|secondary|logo|slogan|poster([1-9]|1[0-9]|2[0-3]))$'
+ when 14 then '^((seen|practiced)[1-6]|groupPracticeConfirmed)$' end;
+ if step=14 and jsonb_typeof(body)='object' then
+  if exists(select from jsonb_each_text(body) where value not in ('yes','no')) then return '{"error":"invalid"}'; end if;
+ end if;
+ if jsonb_typeof(body) is distinct from 'object' or octet_length(body::text)>115000 then return '{"error":"invalid"}'; end if;
+ if exists(select from jsonb_each(body) f where f.key !~ pattern or jsonb_typeof(f.value)<>'string' or length(f.value#>>'{}')>5000) then return '{"error":"invalid"}'; end if;
+ if step=7 then
+  body:=g.portzot_card;
+  if not coalesce(body->>'team_decision' in ('go','no_go') and btrim(body->>'decision_reason')<>''
+    and (body->>'decision_change'='keep' or (body->>'decision_change'='refine' and btrim(body->>'decision_change_note')<>''))
+    and (body->>'team_decision'='no_go' or portzot_card_status(body)='completed'),false)
+    then return '{"error":"incomplete"}'; end if;
+ end if;
+ if step in (9,13) then
+  for ref in select value from jsonb_each_text(body) where key ~ '^(image[1-3]|logo)$' and value<>'' loop
+   if ref !~ '^[a-f0-9]{64}$' or to_regclass('storage.objects') is null then return '{"error":"asset"}'; end if;
+   execute 'select exists(select from storage.objects where bucket_id=$1 and name=$2)' into valid using 'central-posters',pid::text||'/'||ref;
+   if not valid then return '{"error":"asset"}'; end if;
+  end loop;
+ end if;
+ if step=10 and p->>'send'='yes' then
+  if exists(select from generate_series(1,6) i where coalesce(body->>('rating'||i),'') not in ('strength','improve_or_clarify','insufficient_information'))
+    or exists(select from unnest(array['strength','gap','suggestion']) k where btrim(coalesce(body->>k,''))='')
+    then return '{"error":"incomplete"}'; end if;
+  update journey_assignments set delivered=body where reviewer=pid and delivered is null;
+  if not found then return '{"error":"locked"}'; end if;
+ end if;
+ src:=jsonb_build_object('card',g.portzot_card,'revision',g.version);
+ if step in (9,13) then src:=src||jsonb_build_object('research',j#>'{drafts,8,data}'); end if;
+ if step in (11,13) then src:=src||jsonb_build_object('feedback',j->'received'); end if;
+ insert into journey_versions values(pid,step,g.version+1,body,src,now());
+ update research_groups set version=version+1 where poster_id=pid;
+ return jsonb_build_object('version',g.version+1,'journey',journey_state(pid));
+end $$;
+revoke all on function central_poster_private.journey_state(uuid),central_poster_private.journey_manage(text,jsonb),central_poster_private.journey_save(uuid,jsonb) from public,anon,authenticated;
