@@ -8,7 +8,10 @@ def patch(anchor,new):
  assert sql.count(anchor)==1,anchor
  sql=sql.replace(anchor,new)
 patch("case when p_action='portzot_poster_save' then 6000000","case when p_action in ('portzot_poster_save','portzot_export') then 6000000")
-patch("  if p_action='available'", """  if p_action in ('journey_open','journey_status','journey_assign','journey_result') then
+patch("  if p_action='available'", """  if p_action in ('space_open','space_status') then
+    return central_poster_private.space_manage(p_action,p);
+  end if;
+  if p_action in ('journey_open','journey_status','journey_assign','journey_result') then
     return central_poster_private.journey_manage(p_action,p);
   end if;
   if p_action='available'""")
@@ -41,8 +44,10 @@ patch("  if p_action='portzot_poster_save' then","""  if p_action in ('portzot_r
 patch("'card',g.portzot_card,'step',","'journey',central_poster_private.journey_state(group_id),'card',g.portzot_card,'step',")
 patch("'project',g.portzot_poster,","'journey',central_poster_private.journey_state(group_id),'project',g.portzot_poster,")
 patch("'journey',central_poster_private.journey_state(group_id),'card',g.portzot_card,","'school',activity.school,'className',coalesce(nullif(activity.class_group,''),activity.grade),'journey',central_poster_private.journey_state(group_id),'card',g.portzot_card,")
+patch("'linked',true,'number',g.group_no,'name',g.group_name,", "'linked',true,'number',g.group_no,'name',g.group_name,'spaceMeeting',case when course='spacetech' then central_poster_private.space_meeting(g.activity_row_id) end,")
 print('begin;')
 print((root/'finals.sql').read_text())
 print((root/'journey.sql').read_text())
+print((root/'space.sql').read_text())
 print(sql)
 print('commit;')
