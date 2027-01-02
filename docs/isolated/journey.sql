@@ -21,7 +21,7 @@ revoke all on central_poster_private.journey_meetings,central_poster_private.jou
 
 create or replace function central_poster_private.journey_state(pid uuid)
 returns jsonb language plpgsql stable set search_path=pg_catalog,central_poster_private as $$
-declare g research_groups; m int; d jsonb; r jsonb; v jsonb; a journey_assignments; incoming jsonb;
+declare f journey_finals; g research_groups; m int; d jsonb; r jsonb; v jsonb; a journey_assignments; incoming jsonb;
  go_ok boolean; research_ok boolean; visual_ok boolean; base jsonb; result jsonb; complete_count int;
 begin
  select * into strict g from research_groups where poster_id=pid and program='portzot-derech';
@@ -51,7 +51,11 @@ begin
    where not coalesce(length(v->>('image'||i))=64 and btrim(v->>('prompt'||i))<>'',false)),false);
  select * into a from journey_assignments where reviewer=pid;
  select delivered into incoming from journey_assignments where recipient=pid;
- result:=jsonb_build_object('meeting',m,'drafts',d,'go',go_ok,'research',research_ok,
+ select * into f from journey_finals where poster=pid order by revision desc limit 1;
+ result:=jsonb_build_object('final',case when f.poster is not null then jsonb_build_object(
+  'revision',f.revision,'fields',f.snapshot->'fields','locale',f.snapshot->'locale','checksum',f.checksum) end,
+ 'currentFinal',f.poster is not null and f.snapshot->'card'=base and f.snapshot->'members'=g.members
+   and f.snapshot->'sources'=d-'14' and f.snapshot->'feedback'=incoming,'meeting',m,'drafts',d,'go',go_ok,'research',research_ok,
  'partial',research_ok and complete_count<3,'visual',visual_ok,'snapshot',a.snapshot,
  'sent',a.delivered is not null,'received',incoming,
  'available',jsonb_build_array(m>=8 and go_ok,m>=8 and research_ok,m>=9 and a.snapshot is not null,
@@ -101,6 +105,7 @@ begin
  j:=journey_state(pid);
  if j is null or coalesce(p->>'step','') !~ '^([7-9]|1[0-4])$' then return '{"error":"locked"}'; end if;
  step:=(p->>'step')::int;
+ if step=13 and j->>'final' is not null then return '{"error":"locked"}'; end if;
  if (step=7 and (j->>'meeting')::int<7) or (step>7 and j->'available'->(step-8) is distinct from 'true'::jsonb)
  then return '{"error":"locked"}'; end if;
  if step=10 and j->>'sent'='true' and p->>'send'='yes' and body=j#>'{drafts,10,data}' then

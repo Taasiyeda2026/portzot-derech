@@ -302,6 +302,14 @@ export function installJourney(initial,{collect,schedule,flush,navigate,overview
     compute();
   }
   function branding(card) {
+    if(state.final){
+      hint(panel,state.currentFinal?L('הפוסטר הסופי נעול','الملصق النهائي مقفل'):L('מקורות הפוסטר השתנו. נדרשת בדיקה','تغيّرت المصادر. تلزم المراجعة'));
+      if(state.currentFinal)button(panel,L('פתיחת הפוסטר הסופי','فتح الملصق النهائي'),openEditor);
+      return;
+    }
+    function openEditor(){
+      location.assign(new URL('../poster-builder/product/editor.html?workspace=journey&lang='+(ar?'ar':'he'),import.meta.url));
+    }
     const identity=block(L('זהות המיזם','هوية المشروع'));
     hint(identity,card.product_name);
     button(identity,L('דיוק שם בשלב 1','تعديل الاسم في المرحلة 1'),()=>navigate('idea'));
@@ -330,7 +338,7 @@ export function installJourney(initial,{collect,schedule,flush,navigate,overview
     });
     if(route==='hybrid'||!route)hint(poster,L('אין תבנית מאומתת למסלול זה','لا يوجد قالب معتمد لهذا المسار'));
     else button(poster,L('שמירה ומעבר לעורך הפוסטר','حفظ وفتح محرر الملصق'),async()=>{
-      if(await flush())location.assign('/poster-builder/?workspace=1&stage=poster&lang='+(ar?'ar':'he'));
+      if(await flush())openEditor();
     },true);
   }
   function pitch(card) {

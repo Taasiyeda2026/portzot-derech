@@ -646,6 +646,10 @@
   import { renderHTMLPoster, exportHTMLPosterToPDF, printPoster } from '../src/canvas/html-poster.js';
 
   const params = new URLSearchParams(window.location.search);
+  if (params.get('workspace')==='journey') {
+    const {bindJourneyEditor}=await import('../src/shared/journey-editor.js');
+    await bindJourneyEditor(renderHTMLPoster,exportHTMLPosterToPDF);
+  } else {
   const validTypes = new Set(['app', 'physical', 'website', 'digital']);
   const rawType = (params.get('type') || '').toLowerCase().trim();
   const productType = validTypes.has(rawType) ? rawType : 'website';
@@ -698,6 +702,7 @@
   });
 
 
+  }
   function updatePosterScale() {
     const wrapper = document.querySelector('.poster-scale-wrapper');
     // Scale only by available width — poster scrolls vertically like a real document.
