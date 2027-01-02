@@ -70,6 +70,15 @@ begin
  if auth.uid() is null or p->>'program' is distinct from 'portzot-derech' then return '{"error":"denied"}'; end if;
  authz:=public.research_group_workspace('list',p);
  if authz is null or authz ? 'error' or not exists(select from research_groups where activity_row_id=aid and program='portzot-derech') then return '{"error":"denied"}'; end if;
+ if action='journey_result' then
+  return coalesce((select jsonb_build_object('pdf',encode(f.pdf,'base64'),'checksum',f.checksum,
+    'pitch',case when j#>>'{drafts,14,source,finalized}'='true' then j#>'{drafts,14,data}' end,
+    'members',g.members,'name',f.snapshot#>>'{fields,0}')
+    from research_groups g join journey_finals f on f.poster=g.poster_id
+    cross join lateral journey_state(g.poster_id) j
+    where g.activity_row_id=aid and g.program='portzot-derech' and g.group_no::text=p->>'number'
+      and j->>'currentFinal'='true' and j#>>'{final,revision}'=f.revision::text),'{"error":"denied"}'::jsonb);
+ end if;
  perform pg_advisory_xact_lock(hashtextextended(aid,0));
  if action='journey_open' then
   if coalesce(p->>'meeting','') !~ '^([6-9]|1[0-3])$' then return '{"error":"invalid"}'; end if;
@@ -95,7 +104,7 @@ begin
   if n<2 then return '{"error":"insufficient"}'; end if;
  end if;
  return jsonb_build_object('meeting',m,'opened',t,'groups',(select coalesce(jsonb_agg(jsonb_build_object(
- 'number',group_no,'go',j->'go','research',j->'research','partial',j->'partial','visual',j->'visual','assigned',j->'snapshot' is not null and j->'snapshot'<>'null'::jsonb,'sent',j->'sent') order by group_no),'[]')
+ 'number',group_no,'posterReady',j->'currentFinal','pitchReady',j->>'currentFinal'='true' and j#>>'{drafts,14,source,finalized}'='true','go',j->'go','research',j->'research','partial',j->'partial','visual',j->'visual','assigned',j->'snapshot' is not null and j->'snapshot'<>'null'::jsonb,'sent',j->'sent') order by group_no),'[]')
  from (select group_no,journey_state(poster_id) j from research_groups where activity_row_id=aid and program='portzot-derech') q));
 end $$;
 
