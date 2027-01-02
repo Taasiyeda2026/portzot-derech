@@ -240,6 +240,15 @@ export function installJourney(initial,{collect,schedule,flush,navigate,overview
     const source=block(L('המיזם שנבחן','المشروع قيد المراجعة'));
     hint(source,Object.values(snap.card).filter(Boolean).join('\n'));
     hint(source,[snap.research.question,snap.research.findings].join('\n'));
+    for(const [i,hash] of (snap.images||[]).entries()){
+      const img=item(source,'img');img.hidden=true;
+      img.alt=L('הדמיה ','صورة ')+(i+1);
+      journeyMedia().then(api=>api.readReview(hash)).then(async file=>{
+        if(!img.isConnected)return;
+        const url=URL.createObjectURL(file);
+        try{img.src=url;await img.decode();img.hidden=false;}finally{URL.revokeObjectURL(url);}
+      }).catch(()=>hint(source,L('ההדמיה אינה זמינה','الصورة غير متاحة')));
+    }
     const b=block(L('משוב אחד של הקבוצה · ללא ציון','ملاحظات جماعية واحدة بلا تقييم رقمي'));
     [['התאמה לצורך ולקהל היעד','ملاءمة الحاجة والجمهور'],['שימושיות','سهولة الاستخدام'],['היתכנות טכנולוגית','الجدوى التكنولوجية'],
       ['ערך וייחודיות','القيمة والتميّز'],['בהירות ההמחשה','وضوح التصوّر'],['סיכונים ומגבלות','المخاطر والقيود']].forEach(([h,a],i)=>

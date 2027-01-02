@@ -87,6 +87,8 @@ begin
   insert into journey_assignments(activity,reviewer,recipient,snapshot)
   select aid,r.poster_id,e.poster_id,jsonb_build_object('card',(select jsonb_object_agg(key,value) from jsonb_each(e.c)
     where key in ('product_name','problem','audience','solution','essential_1','essential_2','essential_3','flow_1','flow_2','flow_3','flow_4','flow_5','flow_6','input_data','processing','output_data')),
+    'images',(select jsonb_agg(e.j->'drafts'->'9'->'data'->('image'||i) order by i)
+      from generate_series(1,case when e.j#>>'{drafts,9,data,route}'='physical' then 2 else 3 end) i),
     'research',jsonb_build_object('question',e.j#>'{drafts,8,data,question}','findings',e.j#>'{drafts,8,data,findings}'),'version',e.j#>'{drafts,9,version}')
     from ring r join eligible e on e.poster_id=r.recipient where r.poster_id<>r.recipient;
   get diagnostics n=row_count;
