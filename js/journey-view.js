@@ -153,7 +153,7 @@ export function installJourney(initial,{collect,schedule,flush,navigate,overview
         if(!valid)throw Error('ratio');
         const api=await journeyMedia();
         const hash=await api.upload(file);
-        await show(await api.read(hash));
+        await show(file);
         if(!picker.isConnected)return;
         set(key,hash);
         if(step===9){data.quality='no';panel.querySelector('[data-key=quality]').checked=false;}

@@ -12,11 +12,18 @@ patch("  if p_action='available'", """  if p_action in ('journey_open','journey_
     return central_poster_private.journey_manage(p_action,p);
   end if;
   if p_action='available'""")
-patch("if p_action not in ('load','save','portzot_card_load'", "if p_action not in ('portzot_review_image','portzot_export','portzot_stage_save','load','save','portzot_card_load'")
-patch("if p_action in ('portzot_card_save','portzot_poster_save','portzot_poster_load')", "if p_action in ('portzot_review_image','portzot_export','portzot_stage_save','portzot_card_save','portzot_poster_save','portzot_poster_load')")
-patch("  if p_action='portzot_poster_save' then","""  if p_action='portzot_review_image' then
+patch("if p_action not in ('load','save','portzot_card_load'", "if p_action not in ('portzot_own_image','portzot_review_image','portzot_export','portzot_stage_save','load','save','portzot_card_load'")
+patch("if p_action in ('portzot_card_save','portzot_poster_save','portzot_poster_load')", "if p_action in ('portzot_own_image','portzot_review_image','portzot_export','portzot_stage_save','portzot_card_save','portzot_poster_save','portzot_poster_load')")
+patch("  if p_action='portzot_poster_save' then","""  if p_action in ('portzot_review_image','portzot_own_image') then
     if p->>'mode' is distinct from 'read' or coalesce(p->>'hash','') !~ '^[a-f0-9]{64}$' then
       return '{"allowed":false}';
+    end if;
+    if p_action='portzot_own_image' then
+      return jsonb_build_object('allowed',exists(
+        select from central_poster_private.journey_versions v
+        where v.poster=group_id and ((v.stage=9 and p->>'hash' in
+          (v.payload->>'image1',v.payload->>'image2',v.payload->>'image3'))
+         or (v.stage=13 and v.payload->>'logo'=p->>'hash'))));
     end if;
     return coalesce((select jsonb_build_object('allowed',true,'sourceId',a.recipient)
        from central_poster_private.journey_assignments a
