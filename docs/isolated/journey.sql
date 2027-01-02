@@ -99,7 +99,7 @@ end $$;
 
 create or replace function central_poster_private.journey_save(pid uuid,p jsonb)
 returns jsonb language plpgsql set search_path=pg_catalog,central_poster_private as $$
-declare g research_groups; j jsonb; step int; body jsonb:=p->'data'; src jsonb; ref text; valid boolean; pattern text;
+declare g research_groups; j jsonb; step int; body jsonb:=p->'data'; src jsonb; ref text; valid boolean; pattern text; units jsonb;
 begin
  select * into strict g from research_groups where poster_id=pid and program='portzot-derech' for update;
  j:=journey_state(pid);
@@ -111,6 +111,8 @@ begin
  if step=10 and j->>'sent'='true' and p->>'send'='yes' and body=j#>'{drafts,10,data}' then
   return jsonb_build_object('version',g.version,'journey',j); end if;
  if step=10 and j->>'sent'='true' then return '{"error":"locked"}'; end if;
+ if step=14 and j#>>'{drafts,14,source,finalized}'='true' and p->>'send'='yes' and body=j#>'{drafts,14,data}' then
+  return jsonb_build_object('version',g.version,'journey',j); end if;
  if g.version::text is distinct from p->>'version' then return '{"error":"conflict"}'; end if;
  pattern:=case step
  when 7 then '^confirm$'
@@ -120,9 +122,44 @@ begin
  when 11 then '^(decision|reason|task|owner|due|target|change|effect|state)[12]$'
  when 12 then '^(model|period|evidence|conclusion|source|vary|alternative|fixed|unit|produced|sold|price|users|paying|rate|months|service|funding)$'
  when 13 then '^(primary|secondary|logo|slogan|poster([1-9]|1[0-9]|2[0-3]))$'
- when 14 then '^((seen|practiced)[1-6]|groupPracticeConfirmed)$' end;
+ when 14 then '^((seen|practiced)[1-6]|groupPracticeConfirmed|part[1-5]|posterRef|locale|segments|requestId)$' end;
  if step=14 and jsonb_typeof(body)='object' then
-  if exists(select from jsonb_each_text(body) where value not in ('yes','no')) then return '{"error":"invalid"}'; end if;
+  if j#>>'{drafts,14,source,finalized}'='true' then
+   if p->>'send'='yes' and body=j#>'{drafts,14,data}' then return jsonb_build_object('version',g.version,'journey',j); end if;
+   return '{"error":"locked"}';
+  end if;
+  if exists(select from jsonb_each_text(body) where key ~ '^(seen|practiced|groupPracticeConfirmed)' and value not in ('yes','no')) then return '{"error":"invalid"}'; end if;
+  if body ? 'segments' or p->>'send'='yes' then
+   if j->>'currentFinal' is distinct from 'true' or body->>'posterRef' is distinct from j#>>'{final,revision}'
+    or body->>'locale' is distinct from j#>>'{final,locale}' then return '{"error":"stale"}'; end if;
+   begin units:=(body->>'segments')::jsonb; exception when data_exception then return '{"error":"invalid"}'; end;
+   if jsonb_typeof(units) is distinct from 'array' then return '{"error":"invalid"}'; end if;
+   if jsonb_array_length(units) not between 5 and 16 or exists(
+    select from jsonb_array_elements(units) u where jsonb_typeof(u)<>'object'
+     or coalesce(u->>'section','') !~ '^[1-5]$' or jsonb_typeof(u->'section') is distinct from 'number'
+     or jsonb_typeof(u->'seconds') is distinct from 'number' or jsonb_typeof(u->'speaker') is distinct from 'string'
+     or jsonb_typeof(u->'keywords') is distinct from 'string' or jsonb_typeof(u->'transition') is distinct from 'string'
+     or length(u->>'keywords')>130 or length(u->>'transition')>130
+   ) then return '{"error":"invalid"}'; end if;
+   if p->>'send'='yes' then
+    if body->>'groupPracticeConfirmed' is distinct from 'yes' or coalesce(body->>'requestId','') !~ '^[0-9a-f-]{36}$'
+     or exists(select from generate_series(1,6) i where body->>('seen'||i) is distinct from 'yes')
+     or not exists(select from generate_series(1,6) i where body->>('practiced'||i)='yes')
+     or exists(select from generate_series(1,5) i where btrim(coalesce(body->>('part'||i),''))=''
+       or not exists(select from jsonb_array_elements(units) u where u->>'section'=i::text))
+     or exists(select from jsonb_array_elements(units) u where u->>'seconds' !~ '^[1-9][0-9]{0,2}$'
+       or u->>'speaker' !~ '^[1-8]$' or btrim(u->>'transition')=''
+       or btrim(u->>'keywords') !~ '^\S+(\s+\S+){1,3}$')
+     then return '{"error":"incomplete"}'; end if;
+    if (select sum((u->>'seconds')::int) from jsonb_array_elements(units) u)<>180
+     or exists(select from jsonb_array_elements(units) u where (u->>'speaker')::int>jsonb_array_length(g.members))
+     or exists(select from generate_series(1,jsonb_array_length(g.members)) i where not exists(
+       select from jsonb_array_elements(units) u where u->>'speaker'=i::text))
+     or exists(select from jsonb_array_elements(units) with ordinality x(u,i) where i>1 and u->>'section'<units->(i::int-2)->>'section')
+     then return '{"error":"incomplete"}'; end if;
+   end if;
+  elsif exists(select from jsonb_object_keys(body) k where k ~ '^(part|locale|requestId|posterRef)') then return '{"error":"locked"}';
+  end if;
  end if;
  if jsonb_typeof(body) is distinct from 'object' or octet_length(body::text)>115000 then return '{"error":"invalid"}'; end if;
  if exists(select from jsonb_each(body) f where f.key !~ pattern or jsonb_typeof(f.value)<>'string' or length(f.value#>>'{}')>5000) then return '{"error":"invalid"}'; end if;
@@ -150,6 +187,9 @@ begin
  src:=jsonb_build_object('card',g.portzot_card,'revision',g.version);
  if step in (9,13) then src:=src||jsonb_build_object('research',j#>'{drafts,8,data}'); end if;
  if step in (11,13) then src:=src||jsonb_build_object('feedback',j->'received'); end if;
+ if step=14 and body ? 'segments' then
+  src:=src||jsonb_build_object('finalized',coalesce(p->>'send'='yes',false),'members',g.members,'poster',j#>>'{final,revision}');
+ end if;
  insert into journey_versions values(pid,step,g.version+1,body,src,now());
  update research_groups set version=version+1 where poster_id=pid;
  return jsonb_build_object('version',g.version+1,'journey',journey_state(pid));

@@ -1,3 +1,4 @@
+import { mountPitch } from './journey-pitch.js';
 import { stages, slots, prompts, scenario, posterFields } from './journey-model.js';
 import { trWorkspace as L, journeyMedia } from './research-workspace.js';
 
@@ -424,6 +425,15 @@ export function installJourney(initial,{collect,schedule,flush,navigate,overview
     });
     const parts=block(L('מבנה הפיץ׳ · 180 שניות לתרגול','بنية العرض · 180 ثانية للتدريب'));
     [['פתיחה והבעיה','المقدمة والمشكلة',30],['קהל יעד','الجمهور',20],['המיזם והפתרון','المبادرة والحل',40],['אופן פעולה, חקר והדמיה','آلية العمل والبحث والصور',55],['הערך וסיום','القيمة والختام',35]].forEach(([h,a,time],i)=>item(parts,'p',(i+1)+' · '+L(h,a)+' · '+time+L(' שניות',' ثانية')));
+    if(state.drafts[14]?.source?.finalized)b.querySelectorAll('input,button').forEach(el=>el.disabled=true);
+    if(state.currentFinal){
+      mountPitch({state,data,members:initial.members,block,button,item,field,hint,set,draw,commit:async()=>{
+        if(!await flush())return;
+        send=true;set('requestId',crypto.randomUUID());panel.inert=true;
+        try {if(await flush())draw();} finally {send=false;panel.inert=false;}
+      }});
+      return;
+    }
     hint(parts,L('בניית הפיץ׳ הסופי דורשת פוסטר סופי וקובץ PDF מאומת.','يتطلب العرض النهائي ملصقًا نهائيًا وملف PDF تم التحقق منه.'));
   }
   function draw(){
