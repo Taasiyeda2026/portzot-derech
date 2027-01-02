@@ -28,6 +28,24 @@ export async function bindJourneyEditor(render,generate){
   try {
     const {state}=await requireWorkspace('portzot_card_load');
     const j=state.journey,brand=j?.drafts[13]?.data||{},visual=j?.drafts[9]?.data;
+    let url;
+    function download(blob){
+      if(url)URL.revokeObjectURL(url);
+      url=URL.createObjectURL(blob);
+      const link=document.createElement('a');
+      link.href=url;link.download='poster.pdf';link.click();
+    }
+    window.addEventListener('pagehide',()=>{if(url)URL.revokeObjectURL(url);},{once:true});
+    if(j?.final){
+      if(!j.currentFinal)throw Error('stale');
+      const saved=await workspaceRequest('portzot_export',{mode:'read'});
+      const blob=new Blob([Uint8Array.from(atob(saved.pdf),ch=>ch.charCodeAt(0))],{type:'application/pdf'});
+      if(await checksum(blob)!==j.final.checksum)throw Error('pdf');
+      pdf.textContent=L('הורדת PDF סופי','تنزيل PDF النهائي');
+      pdf.onclick=()=>download(blob);pdf.disabled=false;approve.hidden=true;
+      status.textContent=L('גרסה נעולה ','نسخة مقفلة ')+j.final.revision;
+      return;
+    }
     if(!j?.available[5] || !['physical','app','website'].includes(visual?.route))throw Error('locked');
     const content=mappedPoster(state),fields=posterIds.map(id=>content[id]);
     const media=await journeyMedia();
@@ -44,24 +62,6 @@ export async function bindJourneyEditor(render,generate){
       logo.style.cssText='height:44px;max-width:80px;object-fit:contain;position:absolute;inset-inline-start:8px';
       byId('ph-footer').append(logo);
       await logo.decode();
-    }
-    let url;
-    function download(blob){
-      if(url)URL.revokeObjectURL(url);
-      url=URL.createObjectURL(blob);
-      const link=document.createElement('a');
-      link.href=url;link.download='poster.pdf';link.click();
-    }
-    window.addEventListener('pagehide',()=>{if(url)URL.revokeObjectURL(url);},{once:true});
-    if(j.final){
-      if(!j.currentFinal)throw Error('stale');
-      const saved=await workspaceRequest('portzot_export',{mode:'read'});
-      const blob=new Blob([Uint8Array.from(atob(saved.pdf),ch=>ch.charCodeAt(0))],{type:'application/pdf'});
-      if(await checksum(blob)!==j.final.checksum)throw Error('pdf');
-      pdf.textContent=L('הורדת PDF סופי','تنزيل PDF النهائي');
-      pdf.onclick=()=>download(blob);pdf.disabled=false;approve.hidden=true;
-      status.textContent=L('גרסה נעולה ','نسخة مقفلة ')+j.final.revision;
-      return;
     }
     const missing=fields.flatMap((v,i)=>v.trim()?[]:[i+1]);
     if(missing.length || !j.visual || !brand.logo || fields[4]===fields[15]){
