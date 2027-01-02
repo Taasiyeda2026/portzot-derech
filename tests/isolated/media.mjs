@@ -1,5 +1,5 @@
-// Run from the shared isolated workspace. PostgreSQL rolls back; bytes live only in a private temp directory.
-import {spawn} from 'node:child_process';
+// Run from the shared isolated workspace. PostgreSQL rolls back; pass --storage for the disposable local Storage API, otherwise use temporary files.
+import {spawn,execFileSync} from 'node:child_process';
 import {createInterface} from 'node:readline';
 import {readFile,mkdtemp,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -53,16 +53,48 @@ try{
    assert.ok(match);accesses++;
    const file=join(folder,match[2]+'-'+match[3]);
    if(opts.method==='POST'){
-     assert.ok(!match[1]);await writeFile(file,opts.body,{flag:'wx'});
+     assert.ok(!match[1]);
+     if(live){
+       const uploaded=storage(url.pathname.slice(11),'POST',new Uint8Array(await new Response(opts.body).arrayBuffer()));
+       if(!uploaded.ok)return uploaded;
+       // Mirror only the confirmed object key into the uncommitted RPC fixture.
+       assert.ok(storage(url.pathname.slice(11)).ok);
+     }else await writeFile(file,opts.body,{flag:'wx'});
      await sql("reset role;insert into storage.objects(bucket_id,name) values('"+bucket+"','"+match[2]+"/"+match[3]+"');");
      return new Response(null,{status:201});
    }
    assert.ok(match[1]);
+   if(live)return storage(url.pathname.slice(11));
    try{return new Response(await readFile(file),{headers:{'content-type':'image/png'}});}
    catch(e){if(e.code==='ENOENT')return new Response(null,{status:404});throw e;}
  };
  const bytes=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64');
  const file=new Blob([bytes],{type:'image/png'});
+// Opt in only with a disposable, local Storage container on the fixture network.
+// Credentials never leave that container. The RPC transaction has its own metadata schema.
+const live=process.argv.includes('--storage');
+function storage(path,method='GET',body,role='SERVICE_KEY'){
+ const run=`
+ const [path,method,role]=process.argv.slice(1);
+ if(process.env.TENANT_ID!=='local'||process.env.STORAGE_BACKEND!=='file'||process.env.DATABASE_URL!=='postgres://postgres@biomimicry-p0-db:5432/mediaqa')throw Error('Expected isolated mediaqa fixture');
+ const key=process.env[role];
+ const headers={'content-type':'image/png'};
+ if(key)headers.authorization='Bearer '+key;
+ fetch('http://127.0.0.1:5000'+path,{method,headers,redirect:'error',
+   body:['PUT','POST'].includes(method)?require('fs').readFileSync(0):undefined})
+ .then(async r=>console.log(JSON.stringify([r.status,r.headers.get('content-type'),Buffer.from(await r.arrayBuffer()).toString('base64')])));
+ `;
+ const [status,type,data]=JSON.parse(execFileSync('docker',['exec','-i','station-storage','node','-e',run,path,method,role],{input:body??Buffer.alloc(0)}));
+ return new Response(status===204?null:Buffer.from(data,'base64'),{status,headers:{'content-type':type}});
+}
+function corrupt(hash){
+ if(!live)return writeFile(join(folder,id+'-'+hash),bytes.subarray(0,24));
+ const path='/object/'+bucket+'/'+id+'/'+hash;
+ assert.ok([400,401,403,404].includes(storage(path,'GET',null,'ANON_KEY').status));
+ assert.ok([400,401,403,404].includes(storage(path.replace('/object/','/object/public/'),'GET',null,'').status));
+ assert.ok([400,401,403,404].includes(storage(path,'PUT',bytes,'ANON_KEY').status));
+ assert.equal(storage(path,'PUT',bytes.subarray(0,24)).ok,true);
+}
  if(space){
    const hash=Buffer.from(await crypto.subtle.digest('SHA-256',bytes)).toString('hex');
    const call=(method,group=id,token=session)=>handler(new Request(origin+'/functions/v1/poster-media?id='+group+'&image='+hash,{
@@ -81,7 +113,7 @@ try{
    assert.equal((await call('PUT',other)).status,403);
    assert.equal((await call('GET',id,'0'.repeat(64))).status,403);
    assert.equal(accesses,before);
-   await writeFile(join(folder,id+'-'+hash),bytes.subarray(0,24));
+   await corrupt(hash);
    assert.equal((await call('GET')).status,502);
    console.log('PASS SpaceTech session, deduplication, save, reload, readback, cross-group denial and corruption');
  }else{
@@ -101,7 +133,7 @@ try{
  await assert.rejects(client(id,'0'.repeat(64)).read(hash));
  await assert.rejects(client().readReview(hash));
  assert.equal(accesses,reads);
- await writeFile(join(folder,id+'-'+hash),bytes.subarray(0,24));
+ await corrupt(hash);
  await assert.rejects(client().read(hash));
  console.log('PASS authenticated upload, deduplication, persisted revision, exact readback, historical read, cross-group/session denial and corruption');
  }
