@@ -1042,7 +1042,7 @@ export async function printPoster() {
   }
 }
 
-export async function exportHTMLPosterToPDF() {
+export async function exportHTMLPosterToPDF(options = {}) {
   const poster = document.getElementById('poster-html');
   if (!poster) return;
 
@@ -1133,6 +1133,7 @@ export async function exportHTMLPosterToPDF() {
     }
 
     const blob = await response.blob();
+    if (options.returnBlob) return blob;
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -1144,6 +1145,7 @@ export async function exportHTMLPosterToPDF() {
 
   } catch (error) {
     poster.style.removeProperty('overflow');
+    if (options.returnBlob) throw error;
     showPosterExportError(error);
   }
 }

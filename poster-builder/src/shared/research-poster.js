@@ -1,3 +1,4 @@
+import { mappedPoster } from '../../../js/journey-model.js';
 import { mountPosterNavigation, hideOnRestore, requireWorkspace, trWorkspace as L, workspaceRequest } from '../../../js/research-workspace.js';
 import { posterPrefill } from '../../../js/research-space-config.js';
 
@@ -55,6 +56,11 @@ export async function openResearchPoster(root) {
 }
 
 export function prefillResearchAnswers(answers, state) {
+  if(state.journey?.available?.[5] && state.journey.drafts[9]?.data.route !== "hybrid") {
+    const mapped=mappedPoster(state);
+    for(const id of Object.keys(answers)) if (!answers[id] && mapped[id]) answers[id]=mapped[id];
+    return;
+  }
   const filled = posterPrefill(answers, state);
   for (const key of Object.keys(answers)) answers[key] = filled[key];
 }

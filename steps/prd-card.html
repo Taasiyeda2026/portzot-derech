@@ -344,7 +344,7 @@ body.card-connected .hero.prd-hero,body.card-connected .article-return{display:n
 #card-workspace .card-save-line{margin:0 0 14px;justify-content:flex-start}
 #card-workspace{overflow-x:clip;max-width:100%}
 @media(max-width:540px){#card-workspace[data-view="overview"] .progress{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#card-workspace[data-view="overview"] .step-tab{min-height:112px;font-size:14px}}
-@media print{#card-workspace #card-editor[hidden]{display:block!important}.card-overview-heading,.card-continue-row,#card-overview-back{display:none!important}}
+@media print{#card-workspace #card-editor[hidden]{display:block!important}.card-overview-heading,.card-continue-row,#card-overview-back,#resume-field{display:none!important}}
 #card-workspace .product-meter{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;row-gap:8px;align-items:center}
 #card-workspace .product-meter .meter-count{white-space:nowrap;text-align:end;unicode-bidi:isolate}
 .guided-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:7px;margin:6px 0 10px}.guided-options .choice{margin:0;min-height:42px;align-items:center;padding:7px 10px}.guided-options .choice input{margin:0}.compact-answer{min-height:47px!important;resize:vertical;line-height:1.5}.guided-detail-label{font-size:.88rem!important;color:var(--muted);font-weight:600!important}.guided-feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;align-items:center}.guided-feature select{font:inherit;min-width:0;width:100%;height:47px;border:1.5px solid #cbd1e1;background:#fff;color:var(--navy);border-radius:12px;padding:8px}.guided-feature input{min-width:0}@media(max-width:540px){.guided-feature{grid-template-columns:1fr}.guided-options{grid-template-columns:repeat(2,minmax(0,1fr))}.guided-options .choice{font-size:.87rem;overflow-wrap:anywhere}}
@@ -411,6 +411,7 @@ body.card-connected .hero.prd-hero,body.card-connected .article-return{display:n
 @media(prefers-reduced-motion:reduce){#product-form .decision-choices label.decision-option{transition:none!important;animation:none!important;transform:none!important}}
 </style>
 <link rel="stylesheet" href="../css/product-journey-experience.css?v=1">
+<link rel="stylesheet" href="../css/research-journey.css">
 </head>
 <body class="prd-card-page">
 <header class="masthead"><div class="bar"><a class="brand" href="../strongermenu-2026.html" translate="no" lang="he" dir="rtl"><img src="../icon/logo.png" alt="פורצות דרך"><span>פורצות דרך</span></a><div class="tools"><nav class="course-lang-switch" aria-label="בחירת שפה"><a href="?lang=he" data-course-language="he" lang="he">עברית</a><span class="lang-separator" aria-hidden="true">|</span><a href="?lang=ar" data-course-language="ar" lang="ar">العربية</a></nav><a class="home" href="../strongermenu-2026.html">עמוד הבית</a></div></div></header>
@@ -418,8 +419,8 @@ body.card-connected .hero.prd-hero,body.card-connected .article-return{display:n
 <section class="hero prd-hero">
 <div class="prd-hero__copy"><span class="hero-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="5" width="18" height="23" rx="3"/><rect x="12" y="3" width="8" height="5" rx="2"/><path d="m11 15 2 2 4-4M19 16h3M11 23h11"/></svg></span>
 <div class="kicker eyebrow">פורצות דרך · מפגש 06</div>
-<h1>כרטיס אפיון מוצר</h1>
-<p class="lead">כאן הרעיון שלכן מתחיל להפוך לתוכנית ברורה של מוצר. בכל שלב בשיעור נחזור לכרטיס, נחשוב יחד ונשלים חלק נוסף.</p>
+<h1>מרחב החקר שלנו</h1>
+<p class="lead">מהרעיון ועד להצגת המיזם</p>
 <p class="hero-note">לא צריך לדעת הכול מראש. אפשר לתקן ולשפר את התשובות בהמשך.</p>
 </div>
 <div class="prd-hero__visual" aria-hidden="true"><div class="prd-hero__symbol"><svg viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="63" y="22" width="146" height="179" rx="18" fill="white" stroke="#9472b1" stroke-width="3"/><rect x="108" y="14" width="56" height="22" rx="8" fill="#f5e5f0" stroke="#9472b1" stroke-width="3"/><path d="M88 73l9 9 15-18M123 74h61M88 113l9 9 15-18M123 114h61M88 153l9 9 15-18M123 154h49" stroke="#73529e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="199" cy="166" r="24" fill="#ffeef6" stroke="#b4527f" stroke-width="3"/><path d="M191 166h16M199 158v16" stroke="#b4527f" stroke-width="3" stroke-linecap="round"/><circle cx="59" cy="149" r="22" fill="#e0f6fa" stroke="#218ca6" stroke-width="3"/><path d="M50 149h18M59 140v18" stroke="#218ca6" stroke-width="3"/></svg></div></div>
@@ -560,7 +561,7 @@ body.card-connected .hero.prd-hero,body.card-connected .article-return{display:n
 </div>
 </main>
 <footer class="site-footer">מרחב החקר | פורצות דרך</footer>
-<script type="module" src="../js/research-product-card.js?v=11"></script>
+<script type="module" src="../js/research-product-card.js?v=14"></script>
 <script src="../js/product-journey-experience.js?v=6" defer></script>
 </body>
 </html>

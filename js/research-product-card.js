@@ -1,9 +1,13 @@
+import { installJourney } from './journey-view.js';
+import { unresolved } from './journey-model.js';
+let journey;
 import { hideOnRestore, leaveWorkspace, requireWorkspace, trWorkspace as L, workspaceRequest } from './research-workspace.js';
 import {
   RESEARCH_SPACE,
   decisionReady,
   languageOf,
   mergeAnswers,
+  pendingFields,
   researchProgress,
   resolveStageId,
   stageIndex,
@@ -244,12 +248,52 @@ function show(nextId, scroll = false) {
     `שלב ${index + 1} מתוך ${stageIds.length}`,
     `المرحلة ${index + 1} من ${stageIds.length}`,
   );
-  if (scroll) $('card-editor').scrollIntoView({ block: 'start' });
+  if (scroll) $('card-editor').scrollIntoView({ block: 'start', behavior: 'instant' });
   updateSuggestion();
+  if(journey && ['review','decision'].includes(stageId)) {
+    const page=pages()[index], card=collect();
+    page.querySelector('.journey-summary')?.remove();
+    const brief=document.createElement('div');
+    brief.className='journey-summary';
+    if(stageId==='decision') {
+      const prompt=document.createElement('strong');
+      prompt.textContent=L('צורך אמיתי · יכולות חיוניות · ייחודיות · בהירות','حاجة حقيقية · قدرات أساسية · تميّز · وضوح');
+      brief.append(prompt);
+    }
+    for(const stage of RESEARCH_SPACE.stages.slice(0,5)){
+      const row=document.createElement('p');
+      row.textContent=stage.title[languageOf()]+' · '+stage.required.map(k=>card[k]||L('חסר','ناقص')).join(' · ');
+      const edit=document.createElement('button');
+      edit.type='button';edit.className='btn';edit.textContent=L('דיוק','تعديل');
+      edit.onclick=()=>navigate(stage.id);row.append(' ',edit);brief.append(row);
+    }
+    if(card.unique_value)brief.append(document.createTextNode(card.unique_value));
+    page.querySelector('.step-head').after(brief);
+    if(stageId==='review' && !journey.available(7))$('next').textContent=L('חזרה למרחב החקר','العودة إلى مساحة البحث');
+  }
 }
 
+const resumeField = document.createElement('button');
+resumeField.type = 'button';
+resumeField.className = 'btn';
+resumeField.id = 'resume-field';
+$('card-overview-back').after(resumeField);
+resumeField.addEventListener('click', () => {
+  const key = resumeField.dataset.field;
+  const target = key.startsWith('essential_') ? $(key)
+    : form.querySelector('[data-choice-for="' + key + '"], [name="' + key + '"]') || $(key);
+  if (!target) return;
+  (target.closest('.field') || target).scrollIntoView({ block: 'center' });
+  target.focus({ preventScroll: true });
+});
+
 function updateSuggestion() {
-  const progress = researchProgress(collect());
+  const card = collect();
+  const progress = researchProgress(card);
+  const pending = pendingFields(card, RESEARCH_SPACE.stages[currentIndex()]);
+  resumeField.hidden = !pending.length;
+  resumeField.dataset.field = pending[0] || '';
+  resumeField.textContent = L('לשדה החסר הבא · נותרו ', 'إلى الحقل الناقص التالي · المتبقي ') + pending.length;
   const suggested = progress.suggested;
   const allEditableComplete = progress.stages.filter(stage => editableStages.includes(stage.id)).every(stage => stage.status === 'completed');
   tabs().forEach(tab => {
@@ -266,16 +310,19 @@ function updateSuggestion() {
     : started ? L('ממשיכות לשלב ' + (suggestedIndex + 1), 'نتابع المرحلة ' + (suggestedIndex + 1))
       : L('מתחילות לחקור', 'نبدأ البحث');
   $('continue-card').dataset.target = allEditableComplete ? 'decision' : suggested;
+  journey?.paint(progress);
+  if(journey?.active) resumeField.hidden=true;
 }
 
 function setView(next, scroll = false) {
+  journey?.close();
   view = next;
   workspace.dataset.view = next;
   $('card-editor').hidden = next !== 'editor';
   $('card-overview-heading').hidden = next !== 'overview';
   $('card-continue-row').hidden = next !== 'overview';
   show(stageId, scroll && next === 'editor');
-  if (scroll && next === 'overview') workspace.scrollIntoView({ block: 'start' });
+  if (scroll && next === 'overview') workspace.scrollIntoView({ block: 'start', behavior: 'instant' });
 }
 
 document.addEventListener('product-card-progress', updateSuggestion);
@@ -289,6 +336,7 @@ function schedule() {
 }
 
 async function flush() {
+  if (journey?.busy) return false;
   if (saving) return (await saving) ? flush() : false;
   if (!dirty && !rosterDirty) return true;
   saving = (async () => {
@@ -296,14 +344,19 @@ async function flush() {
     try {
       if (dirty) {
         dirty = false;
-        const card = collect();
         try {
+          if(journey?.active) await journey.persist();
+          else {
+          const card = collect();
           const result = await workspaceRequest('portzot_card_save', {
             version, step: currentIndex(), stage: stageId, card,
           });
           version = result.version;
           proposal = result.proposal || proposal;
           retained = mergeAnswers(retained, card);
+          journey?.update(result.journey);
+          if(journey)updateSuggestion();
+          }
         } catch (error) { dirty = true; throw error; }
       }
       if (rosterDirty) {
@@ -338,12 +391,14 @@ async function flush() {
 }
 
 async function navigate(nextId) {
-  if (!editableStages.includes(nextId)) return;
+  if(journey?.jump(nextId))return;
+  if (!editableStages.includes(nextId) || (journey && !journey.available(stageIndex(nextId)+1))) return;
+  if (journey && !await flush())return;
   if (rosterDirty && !(await flush())) return;
   const previous = stageId;
   setView('editor');
   show(nextId, true);
-  if (stageId !== previous) schedule();
+  if (!journey && stageId !== previous) schedule();
 }
 
 async function start() {
@@ -368,7 +423,10 @@ async function start() {
     const product = { 'מוצר פיזי חכם': 'physical', 'מוצר דיגיטלי': 'digital', 'מוצר משולב': 'hybrid' }[state.proposal?.product_type];
     if (product) previous.product_type = product;
     if (state.proposal?.technology) previous.tech_other = state.proposal.technology;
-    restore(state.card || previous);
+    if(state.journey) {
+      journey=installJourney(state,{collect,schedule,flush,navigate,refresh:updateSuggestion,overview:()=>setView('overview',true),save:saveStage});
+      restore(unresolved(state.card||{},previous));
+    } else restore(state.card || previous);
     stageId = resolveStageId(state.stage, state.step);
     setView('overview');
     document.body.classList.add('card-connected');
@@ -381,6 +439,20 @@ async function start() {
   } finally { button.disabled = false; }
 }
 
+async function saveStage(step,data,send=false) {
+  const result=await workspaceRequest('portzot_stage_save',{step,data,version,send:send?'yes':'no'});
+  version=result.version;
+  journey.update(result.journey);
+  return result;
+}
+document.addEventListener('visibilitychange', async()=>{
+  if(!journey || !groupId || document.hidden || dirty || saving || rosterDirty)return;
+  try{
+    const result=await workspaceRequest('portzot_card_load');
+    if(result.version===version){journey.update(result.journey);updateSuggestion();}
+    else setStatus('error',L('קיימת גרסה חדשה. יש לרענן לפני העריכה.','توجد نسخة أحدث. حدّثن الصفحة قبل التعديل.'));
+  }catch{setStatus('error',L('לא ניתן לרענן את הזמינות','تعذّر تحديث الإتاحة'));}
+});
 $('enter-card').addEventListener('click', start);
 if (new URLSearchParams(location.search).has('groupHandoff')) void start();
 tabs().forEach(tab => tab.addEventListener('click', () => navigate(tab.dataset.stageId)));
@@ -391,9 +463,24 @@ $('card-overview-back').addEventListener('click', async () => {
 });
 $('prev').addEventListener('click', () => navigate(stageIds[currentIndex() - 1]));
 $('next').addEventListener('click', () => {
+  if (journey && stageId==='review' && !journey.available(7)) {
+    void flush().then(ok=>{if(ok)setView('overview',true);});return;
+  }
   if (stageId !== 'decision') navigate(editableStages[currentIndex() + 1]);
   else {
     if (!decisionReady(collect())) return;
+    if(journey){
+      void (async()=>{
+        if(!await flush())return;
+        $('next').disabled=true;
+        try {
+          await saveStage(7,{});
+          setView('overview',true);
+        }catch(error){
+          setStatus('error',error.message==='incomplete'?L('לפני GO השלימו את שלבים 1–6','أكملن المراحل 1–6 قبل GO'):L('ההחלטה לא אושרה. בדקו את הגרסה והחיבור.','لم يتم تأكيد القرار. تحقّقن من النسخة والاتصال.'));
+        }finally{refreshDecision();}
+      })();return;
+    }
     clearTimeout(timer);
     void flush().then(ok => {
       if (ok) {
@@ -415,7 +502,9 @@ function onQuestionEdit(event) {
   if (match && !event.target.value.trim()) {
     // A deliberately erased flow step is no longer a friction location.
     const checkbox = form.querySelector('[data-choice-for="friction_detail"][value="' + match[1] + '"]');
-    if (checkbox) checkbox.checked = false;
+    if (checkbox?.checked && journey) {
+      setStatus('error',L('שלב שנבחר כנקודת קושי נמחק. בדקו את הבחירה.','حُذفت خطوة مرتبطة بصعوبة. راجعن الاختيار.'));
+    } else if (checkbox) checkbox.checked = false;
   }
   refreshFlow();
   refreshOtherDetails();

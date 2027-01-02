@@ -100,11 +100,21 @@ export function stageAnswers(card, stage) {
   return Object.fromEntries(stage.questions.map(id => [id, source[id]]));
 }
 
+export function pendingFields(card, stage) {
+  if (stage.placeholder) return [];
+  const required = [...(stage.required?.length ? stage.required : stage.questions)];
+  if (stage.id === 'decision' && card.decision_change === 'refine') {
+    required.splice(1, 0, 'decision_change_note');
+  }
+  return required.filter(key => {
+    if (key === 'decision_change') return !['keep', 'refine'].includes(card[key]);
+    if (key === 'team_decision') return !['go', 'no_go'].includes(card[key]);
+    return !answerFilled(card[key]);
+  });
+}
+
 export function decisionReady(card = {}) {
-  return ['keep', 'refine'].includes(card.decision_change)
-    && ['go', 'no_go'].includes(card.team_decision)
-    && answerFilled(card.decision_reason)
-    && (card.decision_change !== 'refine' || answerFilled(card.decision_change_note));
+  return !pendingFields(card, stageById('decision')).length;
 }
 
 export function stageStatus(card, stage) {
@@ -115,9 +125,8 @@ export function stageStatus(card, stage) {
   }
   const answers = stageAnswers(card, stage);
   const required = stage.required?.length ? stage.required : stage.questions;
-  const filledRequired = required.filter(id => answerFilled(answers[id])).length;
   const started = stage.questions.some(id => answerFilled(answers[id]));
-  if (required.length && filledRequired === required.length) return 'completed';
+  if (required.length && !pendingFields(answers, stage).length) return 'completed';
   if (started) return 'in_progress';
   return 'not_started';
 }

@@ -109,7 +109,7 @@ const spec = {
       }
       return reply(spec);
     }
-    return request.continue();
+    return request.url().startsWith('http://127.0.0.1:8766/') ? request.continue() : request.abort();
   });
 
   const base = 'http://127.0.0.1:8766/';
@@ -161,6 +161,10 @@ const spec = {
   await page.click('[data-stage-id="idea"]');
   await page.waitForSelector('#card-editor:not([hidden])');
   assert.equal(await page.$$eval('[data-choice-for="audience"]', els => els.length), 9);
+  assert.equal(await page.$eval('#resume-field', el => el.dataset.field), 'audience');
+  if (process.env.RESEARCH_EVIDENCE) await page.screenshot({path: process.env.RESEARCH_EVIDENCE + '/portzot.png'});
+  await page.click('#resume-field');
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.choiceFor), 'audience');
   await page.click('[data-choice-for="audience"][value="teens"]');
   await page.$eval('#audience', el => { el.value = 'תלמידות'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.waitForFunction(() => document.querySelector('#save-status').textContent.includes('נשמר'));
@@ -261,8 +265,12 @@ const spec = {
   await page.$eval('#decision_reason', el => {el.value='צריך לשפר את החיבור';el.dispatchEvent(new Event('input',{bubbles:true}));});
   assert.equal(await page.$eval('#decision-no-go-hint', el => el.hidden), false);
   assert.equal(await page.$eval('#next', el => el.disabled), true);
+  assert.equal(await page.$eval('#resume-field', el => el.dataset.field), 'decision_change_note');
+  await page.click('#resume-field');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'decision_change_note');
   await page.$eval('#decision_change_note', el => {el.value='שינינו את אופן השימוש';el.dispatchEvent(new Event('input',{bubbles:true}));});
   await page.waitForFunction(() => !document.querySelector('#next').disabled);
+  assert.equal(await page.$eval('#resume-field', el => el.hidden), true);
   await page.click('#next');
   await page.waitForSelector('#card-editor[hidden]');
   assert.equal(spec.card.team_decision,'no_go');
